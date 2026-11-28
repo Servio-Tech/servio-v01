@@ -26,6 +26,13 @@ const makeOrder = (overrides = {}) => ({
   ...overrides,
 });
 
+const choosePaymentMethod = async (label) => {
+  fireEvent.click(screen.getByRole("button", { name: "تسجيل السداد" }));
+  expect(await screen.findByText("تسجيل سداد الطلب")).toBeTruthy();
+  fireEvent.mouseDown(screen.getByRole("combobox", { name: "طريقة الدفع" }));
+  fireEvent.click(screen.getByRole("option", { name: label }));
+};
+
 beforeEach(() => {
   jest.clearAllMocks();
   useOrders.mockReturnValue({ updateOrderStatus, updateOrderPaymentStatus });
@@ -35,48 +42,43 @@ beforeEach(() => {
   updateOrderStatus.mockResolvedValue({ data: { id: "order-1" }, error: null });
 });
 
-test("يعرض نافذة اختيار السداد حتى إذا كانت طريقة الدفع محددة مسبقًا", async () => {
+test("يسجل السداد فور اختيار الطريقة من النافذة دون زر تأكيد إضافي", async () => {
   render(<OrderItemCard order={makeOrder({ status: "preparing", payment_method: "cash" })} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "مدفوع" }));
-  expect(await screen.findByText("تسجيل سداد الطلب")).toBeTruthy();
-  fireEvent.mouseDown(screen.getByRole("combobox", { name: "طريقة الدفع" }));
-  fireEvent.click(screen.getByRole("option", { name: "نقد" }));
-  fireEvent.click(screen.getByRole("button", { name: "تأكيد السداد" }));
+  await choosePaymentMethod("نقد");
   await waitFor(() => expect(updateOrderPaymentStatus).toHaveBeenCalledWith("order-1", "paid", { method: "cash" }));
+  expect(updateOrderStatus).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "تأكيد السداد" })).toBeNull();
+});
+
+test("يوفر خيار غير محدد ويسجله مدفوعًا دون اختلاق طريقة دفع", async () => {
+  render(<OrderItemCard order={makeOrder({ status: "ready" })} />);
+
+  await choosePaymentMethod("غير محدد");
+  await waitFor(() => expect(updateOrderPaymentStatus).toHaveBeenCalledWith("order-1", "paid", { method: "unspecified" }));
   expect(updateOrderStatus).not.toHaveBeenCalled();
 });
 
-test("يطلب طريقة الدفع داخل نافذة تسجيل السداد ولا يشترط اختيارها مسبقًا", async () => {
-  render(<OrderItemCard order={makeOrder()} />);
+test("يبقي الطلب المسلّم غير المدفوع قابلًا للتحصيل دون تغيير حالة التسليم عند السداد", async () => {
+  render(<OrderItemCard order={makeOrder({ status: "served", payment_status: "unpaid" })} />);
 
-  expect(screen.queryByRole("button", { name: "مدفوع" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "غير مدفوع" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "تسجيل السداد" }));
-  expect(await screen.findByText("تسجيل سداد الطلب")).toBeTruthy();
-  const paymentSelect = screen.getByRole("combobox", { name: "طريقة الدفع" });
-  fireEvent.mouseDown(paymentSelect);
-  expect(screen.getAllByRole("option").map((option) => option.textContent)).toContain("نقد");
-  fireEvent.click(screen.getByRole("option", { name: "نقد" }));
+  expect(screen.getByText("تم التسليم — بانتظار السداد")).toBeTruthy();
+  await choosePaymentMethod("شبكة/بطاقة");
+  await waitFor(() => expect(updateOrderPaymentStatus).toHaveBeenCalledWith("order-1", "paid", { method: "card" }));
+  expect(updateOrderStatus).not.toHaveBeenCalled();
+});
+
+test("يعرض إجراء استلام الطلب الجاهز حتى عندما يكون غير مدفوع", async () => {
+  render(<OrderItemCard order={makeOrder({ status: "ready", payment_status: "unpaid" })} />);
+
+  expect(screen.getByRole("button", { name: "received" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "تسجيل السداد" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "received" }));
+  await waitFor(() => expect(updateOrderStatus).toHaveBeenCalledWith("order-1", "served"));
   expect(updateOrderPaymentStatus).not.toHaveBeenCalled();
-
-  fireEvent.click(screen.getByRole("button", { name: "تأكيد السداد" }));
-  await waitFor(() => expect(updateOrderPaymentStatus).toHaveBeenCalledWith("order-1", "paid", { method: "cash" }));
-  expect(updateOrderStatus).not.toHaveBeenCalled();
 });
 
-test("يسمح بتغيير الدفع إلى غير مدفوع", async () => {
-  render(<OrderItemCard order={makeOrder({
-    status: "preparing",
-    payment_status: "paid",
-    payment_method: "cash",
-  })} />);
-
-  fireEvent.click(screen.getByRole("button", { name: "غير مدفوع" }));
-  await waitFor(() => expect(updateOrderPaymentStatus).toHaveBeenCalledWith("order-1", "unpaid"));
-});
-
-test("يعيد تفعيل إجراءات الطلب ويعرض خطأ عند فشل تحديث الحالة", async () => {
+test("يعيد تفعيل إجراء بدء التحضير ويعرض خطأ عند فشل تحديث الحالة", async () => {
   updateOrderStatus.mockRejectedValueOnce(new Error("network unavailable"));
   render(<OrderItemCard order={makeOrder({ status: "pending" })} />);
 
@@ -85,10 +87,4 @@ test("يعيد تفعيل إجراءات الطلب ويعرض خطأ عند ف�
 
   expect(await screen.findByText("تعذر تحديث حالة الطلب. تحقق من الاتصال ثم أعد المحاولة.")).toBeTruthy();
   expect(startButton.disabled).toBe(false);
-});
-
-test("يعرض إجراء تسجيل السداد للطلب الجاهز غير المدفوع", () => {
-  render(<OrderItemCard order={makeOrder({ status: "ready", payment_status: "unpaid" })} />);
-
-  expect(screen.getByRole("button", { name: "تسجيل السداد" })).toBeTruthy();
 });

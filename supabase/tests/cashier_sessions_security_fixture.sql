@@ -32,7 +32,11 @@ CREATE UNIQUE INDEX cashier_sessions_one_open_per_cashier ON public.cashier_sess
 CREATE TABLE public.orders(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL REFERENCES public.tenants,
  branch_id uuid NOT NULL REFERENCES public.branches, cashier_session_id uuid REFERENCES public.cashier_sessions ON DELETE SET NULL,
  status text, payment_status text, total_price numeric, payment_method text, cash_amount numeric,card_amount numeric,
- is_completed boolean DEFAULT false,completed_at timestamptz);
+ items jsonb, paid_at timestamptz, is_completed boolean DEFAULT false,completed_at timestamptz);
+CREATE TABLE public.menu_items(
+ id uuid PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES public.tenants,
+ branch_id uuid NOT NULL REFERENCES public.branches, available boolean, price numeric
+);
 ALTER TABLE public.cashier_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 -- Model wide deployment grants and also PUBLIC inheritance and column grants.

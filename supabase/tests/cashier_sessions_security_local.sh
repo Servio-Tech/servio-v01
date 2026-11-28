@@ -68,6 +68,18 @@ echo 'PASS: inherited column-only service privileges preserved without expansion
 "${P[@]}" -f "$ROOT/supabase/tests/cashier_sessions_security_checks.sql" >/dev/null
 echo 'PASS: post-migration authorization, ACL/RLS, subscription and sales checks'
 
+# The fulfillment/payment migration may replace private implementations, but the
+# public RPC wrappers must remain byte-for-byte identical, including the gate.
+"${P[@]}" -c "CREATE TABLE public.fulfillment_payment_wrapper_snapshot AS SELECT p.oid,p.proowner,p.proacl,p.prosecdef,p.proconfig,md5(pg_get_functiondef(p.oid)) AS definition FROM pg_proc p WHERE p.oid IN ('public.close_cashier_session(uuid,numeric,text)'::regprocedure,'public.refresh_cashier_session_totals(uuid)'::regprocedure)" >/dev/null
+"${P[@]}" -f "$ROOT/supabase/migrations/20261128181423_separate_order_fulfillment_payment.sql" >/dev/null
+"${P[@]}" -c "DO \$\$ BEGIN IF (SELECT count(*) FROM public.fulfillment_payment_wrapper_snapshot)<>2 OR EXISTS (SELECT 1 FROM public.fulfillment_payment_wrapper_snapshot s LEFT JOIN pg_proc p ON p.oid=s.oid WHERE p.oid IS NULL OR p.proowner IS DISTINCT FROM s.proowner OR p.proacl IS DISTINCT FROM s.proacl OR p.prosecdef IS DISTINCT FROM s.prosecdef OR p.proconfig IS DISTINCT FROM s.proconfig OR md5(pg_get_functiondef(p.oid)) IS DISTINCT FROM s.definition) THEN RAISE EXCEPTION 'Public cashier RPC wrapper or subscription gate changed'; END IF; END \$\$; DROP TABLE public.fulfillment_payment_wrapper_snapshot" >/dev/null
+
+# Refresh the post-migration snapshot so the security suite validates the new
+# private helpers rather than treating their intentional implementation update as drift.
+"${P[@]}" -c "TRUNCATE public.cashier_function_snapshot; INSERT INTO public.cashier_function_snapshot SELECT p.oid,n.nspname,p.proname,p.proowner,p.proacl,p.prosecdef,p.proconfig,md5(pg_get_functiondef(p.oid)) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE p.oid IN ('public.open_cashier_session(numeric)'::regprocedure,'public.close_cashier_session(uuid,numeric,text)'::regprocedure,'public.refresh_cashier_session_totals(uuid)'::regprocedure,'public.sync_cashier_session_totals_from_order()'::regprocedure,'servio_subscription_private.open_cashier_session(numeric)'::regprocedure,'servio_subscription_private.close_cashier_session(uuid,numeric,text)'::regprocedure,'servio_subscription_private.refresh_cashier_session_totals(uuid)'::regprocedure)" >/dev/null
+"${P[@]}" -f "$ROOT/supabase/tests/cashier_sessions_security_checks.sql" >/dev/null
+echo 'PASS: fulfillment/payment migration preserves gated public wrappers and cashier-session security'
+
 # An advisory lock provides a deterministic gate: the first transaction has
 # completed its RPC but cannot commit, and the second must actually block on it.
 wait_for_sql() {

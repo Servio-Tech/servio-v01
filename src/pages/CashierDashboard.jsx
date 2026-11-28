@@ -46,7 +46,6 @@ function Dashboard() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isSalesHistoryOpen, setIsSalesHistoryOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("orders");
-  const [orderType, setOrderType] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [testInvoice, setTestInvoice] = useState(null);
   const { orders = [], finishedOrders = [], ordersLoading, ordersLoadError, newTableOrderAlert } = useOrders();
@@ -300,8 +299,6 @@ function Dashboard() {
             {activeTab === "orders" ? (
               <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <LiveOrders
-                  orderTypeFilter={orderType}
-                  onOrderTypeChange={setOrderType}
                   statusFilter={statusFilter}
                   onStatusChange={setStatusFilter}
                   bell={bell}

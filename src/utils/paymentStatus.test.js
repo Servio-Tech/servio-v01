@@ -56,7 +56,7 @@ describe("payment helpers", () => {
     });
   });
 
-  test("completes an awaiting-payment order as served instead of returning it to ready", () => {
+  test("marks an awaiting-payment order paid without completing its fulfillment", () => {
     const now = () => new Date("2026-10-06T01:00:00.000Z");
     expect(createOrderPaymentSettlementUpdate(
       { status: "awaiting_payment", payment_status: "unpaid", total_price: 12.5 },
@@ -68,9 +68,9 @@ describe("payment helpers", () => {
       payment_method: "cash",
       cash_amount: 12.5,
       card_amount: 0,
-      status: "served",
-      is_completed: true,
-      completed_at: "2026-10-06T01:00:00.000Z",
+      status: "ready",
+      is_completed: false,
+      completed_at: null,
     });
   });
 
@@ -86,6 +86,9 @@ describe("payment helpers", () => {
     });
     expect(createPaymentSettlementUpdate("wallet", { total: 12.5 })).toEqual({
       payment_method: "wallet", cash_amount: 0, card_amount: 0,
+    });
+    expect(createPaymentSettlementUpdate("unspecified", { total: 12.5 })).toEqual({
+      payment_method: null, cash_amount: 0, card_amount: 0,
     });
   });
 

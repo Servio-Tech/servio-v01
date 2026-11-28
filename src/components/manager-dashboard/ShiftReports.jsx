@@ -97,7 +97,8 @@ export default function ShiftReports({ managerOnlyFeatures = false }) {
           .select("id,created_at,completed_at,status,payment_status,total_price,table_number")
           .eq("tenant_id", tenantId)
           .eq("cashier_session_id", session.id)
-          .in("status", ["ready", "served", "unclaimed"])
+          .eq("payment_status", "paid")
+          .neq("status", "cancelled")
           .order("created_at", { ascending: true })
           .order("id", { ascending: true })
           .range(offset, offset + pageSize - 1);

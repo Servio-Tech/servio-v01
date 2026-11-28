@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 
 // MUI COMPONENTS
 import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import Card from "@mui/material/Card";
 import CardActions from "@mui/material/CardActions";
 import CardContent from "@mui/material/CardContent";
@@ -35,7 +36,6 @@ import { useOrders } from "../../../context/OrdersContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useStore } from "../../../context/StoreInfoContext";
 import InvoiceModal from "../../manager-dashboard/orders/OrderPill";
-import PaymentStatusControl from "./PaymentStatusControl";
 import { getOrderType } from "./orderBellLogic.js";
 
 function OrderItemCard({ order }) {
@@ -48,13 +48,12 @@ function OrderItemCard({ order }) {
   const [paymentError, setPaymentError] = useState("");
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [paymentDialogMethod, setPaymentDialogMethod] = useState("");
-  const [confirmingStatus, setConfirmingStatus] = useState(null);
   const paymentMethodFieldId = useId();
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(order.payment_method || null);
   const [, setTimeTick] = useState(0);
   const isPaid = order.payment_status === "paid";
-  const isAwaitingPayment = order.status === "awaiting_payment" || (order.status === "ready" && !isPaid);
-  const isReady = order.status === "ready";
+  const fulfillmentStatus = order.status === "awaiting_payment" ? "ready" : order.status;
+  const isReady = fulfillmentStatus === "ready";
+  const isServed = fulfillmentStatus === "served";
   const currency = storeInfo.currency || (language === "ar" ? "ر.س" : "SAR");
   const formatMoney = (value) => `${new Intl.NumberFormat(language === "ar" ? "ar-SA" : "en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0)} ${currency}`;
   const orderType = getOrderType(order);
@@ -64,16 +63,13 @@ function OrderItemCard({ order }) {
     : orderType === "takeaway"
       ? (language === "ar" ? "سفري" : "Takeaway")
       : (language === "ar" ? "طلب كاشير" : "Cashier sale");
-  const statusVisual = order.status === "pending"
+  const statusVisual = fulfillmentStatus === "pending"
     ? { accent: "#e99462", soft: "rgba(233,148,98,.10)", label: language === "ar" ? "جديد" : "New" }
-    : order.status === "preparing"
+    : fulfillmentStatus === "preparing"
       ? { accent: "#91b6ce", soft: "rgba(145,182,206,.10)", label: language === "ar" ? "قيد التحضير" : "Preparing" }
-      : isAwaitingPayment
-      ? { accent: "#eebc6e", soft: "rgba(238,188,110,.10)", label: language === "ar" ? "ينتظر السداد" : "Awaiting payment" }
-      : { accent: "#77c6a0", soft: "rgba(119,198,160,.10)", label: language === "ar" ? "جاهز" : "Ready" };
-  useEffect(() => {
-    setSelectedPaymentMethod(order.payment_method || null);
-  }, [order.id, order.payment_method]);
+      : fulfillmentStatus === "served"
+        ? { accent: "#77c6a0", soft: "rgba(119,198,160,.10)", label: language === "ar" ? "تم التسليم" : "Handed over" }
+        : { accent: "#eebc6e", soft: "rgba(238,188,110,.10)", label: language === "ar" ? "جاهز للاستلام" : "Ready for pickup" };
   useEffect(() => {
     const timer = window.setInterval(() => setTimeTick((tick) => tick + 1), 30_000);
     return () => window.clearInterval(timer);
@@ -82,10 +78,8 @@ function OrderItemCard({ order }) {
     if (sending) return;
     setSending(true);
     setPaymentError("");
-    // لا نغيّر الصف لمجرد تعديل حالة الدفع؛ الانتقال يتم فقط عند ضغط جاهز للتسليم.
-    const nextStatus = !isPaid && status === "ready" ? "awaiting_payment" : status;
     try {
-      const result = await updateOrderStatus(order.id, nextStatus);
+      const result = await updateOrderStatus(order.id, status);
       if (result?.error) setPaymentError(language === "ar" ? "تعذر تحديث حالة الطلب. أعد المحاولة." : "Could not update the order status. Retry.");
     } catch {
       setPaymentError(language === "ar" ? "تعذر تحديث حالة الطلب. تحقق من الاتصال ثم أعد المحاولة." : "Could not update the order status. Check the connection and retry.");
@@ -93,22 +87,16 @@ function OrderItemCard({ order }) {
       setSending(false);
     }
   };
-  const changeStatus = (status) => {
-    if (status === "served") {
-      setConfirmingStatus(status);
-      return;
-    }
-    void performStatusChange(status);
-  };
+  const changeStatus = (status) => void performStatusChange(status);
   const openPaymentDialog = () => {
     if (sending || paymentSaving) return;
     setPaymentError("");
     setPaymentDialogMethod("");
     setPaymentDialogOpen(true);
   };
-  const recordSelectedPayment = async () => {
+  const recordSelectedPayment = async (selectedMethod = paymentDialogMethod) => {
     if (sending || paymentSaving) return;
-    const method = paymentDialogMethod;
+    const method = selectedMethod;
     if (!method) {
       setPaymentError(language === "ar" ? "اختر طريقة الدفع لتسجيل السداد." : "Choose a payment method to record payment.");
       return;
@@ -120,7 +108,6 @@ function OrderItemCard({ order }) {
       if (paymentResult?.error) {
         setPaymentError(language === "ar" ? "تعذر تسجيل السداد. تحقق من طريقة الدفع ثم أعد المحاولة." : "Could not record payment. Check the payment method and retry.");
       } else {
-        setSelectedPaymentMethod(method);
         setPaymentDialogOpen(false);
       }
     } catch {
@@ -129,57 +116,19 @@ function OrderItemCard({ order }) {
       setPaymentSaving(false);
     }
   };
-  const confirmReceiptAction = async () => {
-    const action = confirmingStatus;
-    setConfirmingStatus(null);
-    await performStatusChange(action);
-  };
-  const changePaymentStatus = async (status) => {
-    if (paymentSaving) return;
-    if (status === "paid") {
-      openPaymentDialog();
-      return;
-    }
-    if (isReady && status !== "paid") {
-      setPaymentError(language === "ar"
-        ? "لا يمكن تحويل طلب جاهز للاستلام إلى غير مدفوع. أعده إلى انتظار السداد قبل تعديل الدفع."
-        : "A ready-for-pickup order cannot be changed to unpaid. Move it to the payment queue first.");
-      return;
-    }
-    setPaymentSaving(true);
+  const handlePaymentMethodSelection = (event) => {
+    const method = event.target.value;
+    setPaymentDialogMethod(method);
     setPaymentError("");
-    try {
-      const result = await updateOrderPaymentStatus(order.id, status);
-      if (result?.error) setPaymentError(language === "ar" ? "تعذر حفظ حالة الدفع. أعد المحاولة." : "Could not save payment status. Retry.");
-    } catch {
-      setPaymentError(language === "ar" ? "تعذر حفظ حالة الدفع. تحقق من الاتصال ثم أعد المحاولة." : "Could not save payment status. Check the connection and retry.");
-    } finally {
-      setPaymentSaving(false);
-    }
-  };
-  const changePaymentMethod = async (method) => {
-    if (paymentSaving) return;
-    setPaymentError("");
-    setSelectedPaymentMethod(method);
-    if (!isPaid) return;
-    setPaymentSaving(true);
-    try {
-      const result = await updateOrderPaymentStatus(order.id, "paid", { method });
-      if (result?.error) {
-        setPaymentError(language === "ar" ? "تعذر حفظ طريقة الدفع. أعد المحاولة." : "Could not save payment method. Retry.");
-        setSelectedPaymentMethod(order.payment_method || null);
-      }
-    } catch {
-      setPaymentError(language === "ar" ? "تعذر حفظ طريقة الدفع. تحقق من الاتصال ثم أعد المحاولة." : "Could not save payment method. Check the connection and retry.");
-      setSelectedPaymentMethod(order.payment_method || null);
-    } finally {
-      setPaymentSaving(false);
-    }
+    if (method) void recordSelectedPayment(method);
   };
   const orderItems = Array.isArray(order?.items) ? order.items : [];
   const paymentMethodOptions = language === "ar"
-    ? [["cash", "نقد"], ["card", "شبكة/بطاقة"], ["wallet", "محفظة رقمية"], ["transfer", "تحويل بنكي"], ["other", "أخرى"]]
-    : [["cash", "Cash"], ["card", "Card / network"], ["wallet", "Digital wallet"], ["transfer", "Bank transfer"], ["other", "Other"]];
+    ? [["unspecified", "غير محدد"], ["cash", "نقد"], ["card", "شبكة/بطاقة"], ["wallet", "محفظة رقمية"], ["transfer", "تحويل بنكي"], ["other", "أخرى"]]
+    : [["unspecified", "Unspecified"], ["cash", "Cash"], ["card", "Card / network"], ["wallet", "Digital wallet"], ["transfer", "Bank transfer"], ["other", "Other"]];
+  const paymentMethodLabel = paymentMethodOptions.find(([method]) => method === (order.payment_method || "unspecified"))?.[1]
+    || order.payment_method
+    || (language === "ar" ? "غير محدد" : "Unspecified");
 
   return (
     <motion.div
@@ -254,12 +203,33 @@ function OrderItemCard({ order }) {
           </Typography>
         </Box>
 
-        <Box sx={{ mx: { xs: 1.4, sm: 1.65 }, mb: 1.2, p: 1.25, borderRadius: "12px", border: `1px solid ${statusVisual.accent}30`, bgcolor: statusVisual.soft, display: "flex", flexDirection: "column", gap: 0.7, minWidth: 0, "& .MuiToggleButton-root": { minHeight: 40, px: 1.25, fontSize: ".85rem" }, "& .MuiInputBase-root": { minHeight: 44 }, "& .MuiInputLabel-root, & .MuiTypography-caption": { fontSize: ".82rem" } }}>
-          {!isAwaitingPayment && <PaymentStatusControl value={order.payment_status} method={selectedPaymentMethod} onChange={changePaymentStatus} onMethodChange={changePaymentMethod} disabled={sending || paymentSaving || (isReady && isPaid)} language={language} />}
-          {isAwaitingPayment && <Typography variant="caption" color="warning.main" sx={{ fontWeight: 800 }}>{t("paymentRequired")}</Typography>}
-          {isReady && isPaid && <Typography variant="caption" color="success.main" sx={{ fontWeight: 800 }}>
-            {language === "ar" ? "جاهز للاستلام — حالة الدفع مثبتة حتى يتم التسليم." : "Ready for pickup — payment status is locked until delivery."}
-          </Typography>}
+        <Box sx={{ mx: { xs: 1.4, sm: 1.65 }, mb: 1.2, p: 1.25, borderRadius: "12px", border: `1px solid ${statusVisual.accent}30`, bgcolor: statusVisual.soft, display: "flex", flexDirection: "column", gap: 0.7, minWidth: 0 }}>
+          <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1, minWidth: 0 }}>
+            <Stack direction="row" sx={{ alignItems: "center", gap: .7, minWidth: 0, flexWrap: "wrap" }}>
+              <Chip
+                label={isPaid ? (language === "ar" ? "مدفوع" : "Paid") : (language === "ar" ? "غير مدفوع" : "Unpaid")}
+                size="small"
+                color={isPaid ? "success" : "warning"}
+                variant={isPaid ? "filled" : "outlined"}
+                sx={{ fontWeight: 900 }}
+              />
+              {isPaid && <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>{paymentMethodLabel}</Typography>}
+            </Stack>
+            {!isPaid && (
+              <Button
+                size="small"
+                color="success"
+                variant="contained"
+                onClick={openPaymentDialog}
+                disabled={sending || paymentSaving}
+                sx={{ flexShrink: 0, fontWeight: 900 }}
+              >
+                {language === "ar" ? "تسجيل السداد" : "Record payment"}
+              </Button>
+            )}
+          </Stack>
+          {isServed && !isPaid && <Typography variant="caption" color="warning.main" sx={{ fontWeight: 850 }}>{language === "ar" ? "تم التسليم — بانتظار السداد" : "Handed over — payment due"}</Typography>}
+          {isReady && !isPaid && <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 750 }}>{language === "ar" ? "جاهز للاستلام؛ السداد والتسليم خطوتان مستقلتان." : "Ready for pickup; payment and handoff are separate."}</Typography>}
           {paymentError && <Typography role="alert" variant="caption" color="error" sx={{ px: 0.25, overflowWrap: "anywhere" }}>{paymentError}</Typography>}
         </Box>
 
@@ -400,8 +370,8 @@ function OrderItemCard({ order }) {
             </Button>
           )}
 
-          {order.status === "ready" && isPaid && (
-            <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) auto", gap: 0.8, width: "100%", minWidth: 0, "& .MuiButton-root": { minWidth: 0, whiteSpace: "normal" } }}>
+          {isReady && (
+            <Box sx={{ display: "grid", gridTemplateColumns: isPaid ? "minmax(0,1fr) minmax(0,1fr) auto" : "minmax(0,1fr)", gap: 0.8, width: "100%", minWidth: 0, "& .MuiButton-root": { minWidth: 0, whiteSpace: "normal" } }}>
               <Button
                 color="success"
                 fullWidth
@@ -413,18 +383,20 @@ function OrderItemCard({ order }) {
               >
                 {t("received")}
               </Button>
+              {isPaid && (
               <Button
-                color={isPaid ? "primary" : "inherit"}
+                color="primary"
                 size="medium"
                 variant="outlined"
                 startIcon={<PrintRoundedIcon />}
                 onClick={() => setIsInvoiceOpen(true)}
-                disabled={!isPaid || sending}
-                title={!isPaid ? (language === "ar" ? "سجّل السداد أولًا لطباعة فاتورة الكاشير" : "Record payment before printing the cashier invoice") : undefined}
+                disabled={sending}
                 sx={{ minHeight: 48, minWidth: 0, whiteSpace: "normal" }}
               >
                 {t("printInvoice")}
               </Button>
+              )}
+              {isPaid && (
               <Button
                 color="warning"
                 size="medium"
@@ -434,28 +406,12 @@ function OrderItemCard({ order }) {
               >
                 {t("unclaimed")}
               </Button>
-            </Box>
-          )}
-          {isAwaitingPayment && (
-            <Box sx={{ width: "100%", display: "grid", gap: 0.8 }}>
-              {!isPaid && <Button color="success" variant="contained" onClick={openPaymentDialog} disabled={sending || paymentSaving}>
-                {language === "ar" ? "تسجيل السداد" : "Record payment"}
-              </Button>}
+              )}
             </Box>
           )}
         </CardActions>
       </Card>
-      <InvoiceModal open={isInvoiceOpen} onClose={() => setIsInvoiceOpen(false)} order={order} autoPrint={order.status === "pending" ? "kitchen" : false} printMode={order.status === "pending" ? "order" : "cashier"} hideKitchenReprint={order.status === "ready"} />
-      <Dialog open={Boolean(confirmingStatus)} onClose={() => !sending && setConfirmingStatus(null)} fullWidth maxWidth="xs" language={language}>
-        <DialogTitle>{language === "ar" ? "تأكيد الاستلام" : "Confirm receipt"}</DialogTitle>
-        <DialogContent>
-          {language === "ar" ? "هل تؤكد أن العميل استلم الطلب؟ سيتم نقل الطلب غير المدفوع إلى انتظار السداد." : "Confirm that the customer received the order? Unpaid orders will remain awaiting payment."}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmingStatus(null)} disabled={sending}>{language === "ar" ? "إلغاء" : "Cancel"}</Button>
-          <Button variant="contained" color="success" onClick={confirmReceiptAction} disabled={sending}>{language === "ar" ? "تأكيد الاستلام" : "Confirm receipt"}</Button>
-        </DialogActions>
-      </Dialog>
+      <InvoiceModal open={isInvoiceOpen} onClose={() => setIsInvoiceOpen(false)} order={order} autoPrint={order.status === "pending" ? "kitchen" : false} printMode={order.status === "pending" ? "order" : "cashier"} hideKitchenReprint={isReady} />
       <Dialog open={paymentDialogOpen} onClose={() => !paymentSaving && setPaymentDialogOpen(false)} fullWidth maxWidth="xs" language={language}>
         <DialogTitle>{language === "ar" ? "تسجيل سداد الطلب" : "Record order payment"}</DialogTitle>
         <DialogContent>
@@ -466,21 +422,19 @@ function OrderItemCard({ order }) {
               id={paymentMethodFieldId}
               value={paymentDialogMethod}
               label={language === "ar" ? "طريقة الدفع" : "Payment method"}
-              onChange={(event) => { setPaymentDialogMethod(event.target.value); setPaymentError(""); }}
+              onChange={handlePaymentMethodSelection}
+              disabled={paymentSaving}
             >
               <MenuItem value=""><em>{language === "ar" ? "اختر طريقة الدفع" : "Select a payment method"}</em></MenuItem>
               {paymentMethodOptions.map(([method, label]) => <MenuItem key={method} value={method}>{label}</MenuItem>)}
             </Select>
             <FormHelperText role={paymentError ? "alert" : undefined}>
-              {paymentError || (language === "ar" ? "اختيار الطريقة مطلوب لتسجيل السداد." : "A payment method is required to record payment.")}
+              {paymentError || (language === "ar" ? "سيُسجَّل الطلب مدفوعًا فور اختيار الطريقة." : "Selecting a method records the order as paid immediately.")}
             </FormHelperText>
           </FormControl>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setPaymentDialogOpen(false)} disabled={paymentSaving}>{language === "ar" ? "إلغاء" : "Cancel"}</Button>
-          <Button variant="contained" color="success" onClick={recordSelectedPayment} disabled={!paymentDialogMethod || paymentSaving}>
-            {paymentSaving ? (language === "ar" ? "جارٍ التسجيل…" : "Recording…") : (language === "ar" ? "تأكيد السداد" : "Confirm payment")}
-          </Button>
         </DialogActions>
       </Dialog>
     </motion.div>

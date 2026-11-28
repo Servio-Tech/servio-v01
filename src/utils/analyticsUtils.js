@@ -25,7 +25,8 @@ export function aggregateHourlySales(orders, schedule = {}) {
   const buckets = createWorkdayScheduleHourBuckets(schedule);
   const totals = Array(buckets.length).fill(0);
   (orders || []).forEach((order) => {
-    const saleDate = new Date(order?.completed_at || order?.created_at);
+    if (order?.payment_status !== "paid") return;
+    const saleDate = new Date(order?.paid_at || order?.completed_at || order?.created_at);
     const amount = Number(order?.total_price);
     if (Number.isNaN(saleDate.getTime()) || !Number.isFinite(amount)) return;
     const bucketIndex = getWorkdayScheduleBucketIndex(saleDate, schedule);

@@ -38,13 +38,16 @@ export function isValidSplitPayment(total, cashAmount, cardAmount) {
 }
 
 export function createPaymentSettlementUpdate(method, { total, cashAmount, cardAmount } = {}) {
-  const methodUpdate = createPaymentMethodUpdate(method);
   const normalizedTotal = Number(total);
   if (!Number.isFinite(normalizedTotal) || normalizedTotal < 0) {
     throw new Error("إجمالي الطلب غير صالح لتسجيل السداد");
   }
 
   const roundedTotal = Math.round((normalizedTotal + Number.EPSILON) * 100) / 100;
+  if (method === "unspecified") {
+    return { payment_method: null, cash_amount: 0, card_amount: 0 };
+  }
+  const methodUpdate = createPaymentMethodUpdate(method);
   if (methodUpdate.payment_method === "cash") {
     return { ...methodUpdate, cash_amount: roundedTotal, card_amount: 0 };
   }
@@ -93,8 +96,8 @@ export function createOrderPaymentSettlementUpdate(order, paymentDetails, now = 
   if (order?.status !== "awaiting_payment") return update;
   return {
     ...update,
-    status: "served",
-    is_completed: true,
-    completed_at: update.paid_at,
+    status: "ready",
+    is_completed: false,
+    completed_at: null,
   };
 }

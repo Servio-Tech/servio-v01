@@ -1,7 +1,7 @@
 import { calculateInclusiveVat, roundMoney, toMinorUnits } from "./taxUtils";
 import { createWorkdayScheduleHourBuckets, getWorkdayScheduleBucketIndex, isWithinWorkdayShifts, shiftBusinessDate } from "./workdayUtils";
 
-const SALES_STATUSES = new Set(["ready", "served", "unclaimed"]);
+const SALES_STATUSES = new Set(["pending", "preparing", "ready", "served", "unclaimed"]);
 const pad = (value) => String(value).padStart(2, "0");
 
 export function toLocalDateKey(date) {
@@ -94,7 +94,7 @@ export function aggregateSalesReport(orders = [], schedule = { startMinutes: 0, 
   for (const order of orders) {
     const saleDate = getSaleDate(order);
     if (!SALES_STATUSES.has(order?.status)
-      || (order?.status === "ready" && order?.payment_status !== "paid")
+      || order?.payment_status !== "paid"
       || !isInWorkday(saleDate, schedule)) continue;
     const amount = roundMoney(order.total_price || 0);
     const vat = calculateInclusiveVat(amount);
@@ -150,7 +150,7 @@ export function aggregateSalesReport(orders = [], schedule = { startMinutes: 0, 
 }
 
 export function createSalesSeries(orders, from, to, period, locale = "ar-SA", schedule = { startMinutes: 0, durationMinutes: 1440 }) {
-  const validOrders = (orders || []).filter((order) => SALES_STATUSES.has(order?.status) && isInWorkday(getSaleDate(order), schedule));
+  const validOrders = (orders || []).filter((order) => SALES_STATUSES.has(order?.status) && order?.payment_status === "paid" && isInWorkday(getSaleDate(order), schedule));
   if (period === "daily") {
     const buckets = createWorkdayScheduleHourBuckets(schedule).map((bucket) => ({ label: bucket.label, total: 0 }));
     validOrders.forEach((order) => {

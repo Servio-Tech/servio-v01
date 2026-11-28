@@ -3,6 +3,7 @@ ALTER TABLE public.orders
   ADD COLUMN cashier_session_id uuid,
   ADD COLUMN cashier_id uuid,
   ADD COLUMN payment_status text,
+  ADD COLUMN paid_at timestamptz,
   ADD COLUMN payment_method text,
   ADD COLUMN cash_amount numeric,
   ADD COLUMN card_amount numeric;

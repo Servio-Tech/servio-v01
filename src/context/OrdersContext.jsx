@@ -16,7 +16,6 @@ const ORDER_COLUMNS = "id,items,total_price,table_number,notes,status,is_complet
 const UPDATE_COLUMNS = "id,status,is_completed,completed_at,payment_status,paid_at,payment_method,cash_amount,card_amount";
 const RETRY_DELAYS_MS = [250, 650];
 const FINISHED_STATUSES = new Set(["served", "unclaimed", "cancelled"]);
-const SALE_STATUSES = new Set(["ready", "served", "unclaimed"]);
 
 const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
@@ -544,7 +543,7 @@ export const OrdersProvider = ({ children }) => {
       updateOrderPaymentMethod,
       finishedOrders: orders.filter((order) => (
         order.status !== "cancelled"
-        && (order.is_completed || (SALE_STATUSES.has(order.status) && order.payment_status === "paid"))
+        && order.payment_status === "paid"
       )),
       cancelledOrders: orders.filter((order) => order.status === "cancelled"),
       addOrder,

@@ -189,15 +189,15 @@ function Reports() {
       try {
         const { start, endExclusive } = getUtcDateBounds(range.from, range.to, schedule.startMinutes);
         // نقرأ الأعمدة الضرورية فقط ونقسم النتائج؛ لا نحمّل تاريخًا خارج الفترة ولا نطلب صور الأصناف.
-        const saleDateFilter = `and(payment_status.eq.paid,paid_at.gte.${start},paid_at.lt.${endExclusive}),and(or(payment_status.neq.paid,payment_status.is.null,paid_at.is.null),completed_at.gte.${start},completed_at.lt.${endExclusive}),and(or(payment_status.neq.paid,payment_status.is.null,paid_at.is.null),completed_at.is.null,created_at.gte.${start},created_at.lt.${endExclusive})`;
+        const saleDateFilter = `and(paid_at.gte.${start},paid_at.lt.${endExclusive}),and(paid_at.is.null,completed_at.gte.${start},completed_at.lt.${endExclusive}),and(paid_at.is.null,completed_at.is.null,created_at.gte.${start},created_at.lt.${endExclusive})`;
         const allRows = [];
         for (let offset = 0; active; offset += PAGE_SIZE) {
           const { data, error: queryError } = await supabase
             .from("orders")
             .select("id,created_at,completed_at,paid_at,payment_status,status,total_price,items,table_number")
             .eq("tenant_id", tenantId).eq("branch_id", branchId)
-            .in("status", ["ready", "served", "unclaimed"])
-            .or("status.neq.ready,payment_status.eq.paid")
+            .eq("payment_status", "paid")
+            .neq("status", "cancelled")
             .or(saleDateFilter)
             .order("created_at", { ascending: true })
             .order("id", { ascending: true })

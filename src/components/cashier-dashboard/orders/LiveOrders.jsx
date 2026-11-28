@@ -1,16 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Box, Button, CircularProgress, Paper, Stack, Typography } from "@mui/material";
 import OrderItemCard from "./OrderItemCard";
 import CashierQuickOrderDialog from "./CashierQuickOrderDialog";
-import OrderTypeFilters from "./OrderTypeFilters";
+import OrderQueueFilters from "./OrderQueueFilters";
 import { useOrders } from "../../../context/OrdersContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { filterCashierOrders, getActiveCashierOrders, getCashierOrderStatusCounts, sortCashierOrdersByPriority } from "./orderFilterLogic";
 
 function LiveOrders({
-  orderTypeFilter = "all",
-  onOrderTypeChange,
   statusFilter = "all",
   onStatusChange,
   bell,
@@ -19,15 +17,21 @@ function LiveOrders({
   const { orders = [], ordersLoading, ordersLoadError, reloadOrders } = useOrders();
   const { language } = useLanguage();
   const [quickOrderOpen, setQuickOrderOpen] = useState(false);
+  const [ageFilter, setAgeFilter] = useState("all");
+  const [now, setNow] = useState(() => Date.now());
 
-  const typedOrders = useMemo(() => filterCashierOrders(orders, orderTypeFilter, "all"), [orders, orderTypeFilter]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const visibleOrders = useMemo(
-    () => sortCashierOrdersByPriority(filterCashierOrders(typedOrders, "all", statusFilter)),
-    [typedOrders, statusFilter],
+    () => sortCashierOrdersByPriority(filterCashierOrders(orders, statusFilter, ageFilter, now)),
+    [orders, statusFilter, ageFilter, now],
   );
-  const statusCounts = useMemo(() => getCashierOrderStatusCounts(typedOrders), [typedOrders]);
-  const activeOrderCount = useMemo(() => getActiveCashierOrders(typedOrders).length, [typedOrders]);
-  const hasActiveFilters = orderTypeFilter !== "all" || statusFilter !== "all";
+  const statusCounts = useMemo(() => getCashierOrderStatusCounts(orders), [orders]);
+  const activeOrderCount = useMemo(() => getActiveCashierOrders(orders).length, [orders]);
+  const hasActiveFilters = statusFilter !== "all" || ageFilter !== "all";
 
   const orderNumbers = useMemo(() => new Map(
     [...orders]
@@ -35,11 +39,16 @@ function LiveOrders({
       .map((order, index) => [order.id, index + 1]),
   ), [orders]);
 
+  const clearFilters = () => {
+    setAgeFilter("all");
+    onStatusChange?.("all");
+  };
+
   return (
     <Box sx={{ minWidth: 0 }}>
-      <OrderTypeFilters
-        value={orderTypeFilter}
-        onChange={onOrderTypeChange}
+      <OrderQueueFilters
+        ageValue={ageFilter}
+        onAgeChange={setAgeFilter}
         statusValue={statusFilter}
         onStatusChange={onStatusChange}
         statusCounts={statusCounts}
@@ -84,11 +93,11 @@ function LiveOrders({
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: .35 }}>
               {hasActiveFilters
-                ? (language === "ar" ? `الطلبات النشطة ضمن النوع المختار: ${activeOrderCount}` : `Active orders for this type: ${activeOrderCount}`)
+                ? (language === "ar" ? `إجمالي الطلبات النشطة: ${activeOrderCount}` : `Total active orders: ${activeOrderCount}`)
                 : (language === "ar" ? "ستظهر الطلبات الجديدة هنا تلقائيًا." : "New orders will appear here automatically.")}
             </Typography>
             {hasActiveFilters ? (
-              <Button sx={{ mt: 1.25 }} onClick={() => { onOrderTypeChange?.("all"); onStatusChange?.("all"); }}>
+              <Button sx={{ mt: 1.25 }} onClick={clearFilters}>
                 {language === "ar" ? "عرض كل الطلبات" : "Show all orders"}
               </Button>
             ) : (

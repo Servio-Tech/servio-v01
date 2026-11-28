@@ -16,9 +16,9 @@ const buttonSx = (selected) => ({
     : { color: "#e9dac7", borderColor: "#4a4e62", "&:hover": { borderColor: "#fdba74", bgcolor: "#292e43" } }),
 });
 
-export default function OrderTypeFilters({
-  value,
-  onChange,
+export default function OrderQueueFilters({
+  ageValue = "all",
+  onAgeChange,
   statusValue = "all",
   onStatusChange,
   statusCounts = {},
@@ -35,13 +35,14 @@ export default function OrderTypeFilters({
     { value: "pending", label: ar ? "جديد" : "New" },
     { value: "preparing", label: ar ? "تحضير" : "Preparing" },
     { value: "ready", label: ar ? "جاهز" : "Ready" },
-    { value: "awaiting_payment", label: ar ? "سداد" : "Payment" },
+    { value: "payment_due", label: ar ? "سداد مطلوب" : "Payment due" },
   ];
-  const typeFilters = [
-    { value: "all", label: ar ? "الكل" : "All" },
-    { value: "table", label: ar ? "الطاولات" : "Tables" },
-    { value: "cashier", label: ar ? "محلي" : "Dine-in" },
-    { value: "takeaway", label: ar ? "سفري" : "Takeaway" },
+  const ageFilters = [
+    { value: "all", label: ar ? "كل الأعمار" : "Any age" },
+    { value: "3", label: ar ? "3+ دقائق" : "3+ min" },
+    { value: "5", label: ar ? "5+ دقائق" : "5+ min" },
+    { value: "10", label: ar ? "10+ دقائق" : "10+ min" },
+    { value: "15", label: ar ? "15+ دقيقة" : "15+ min" },
   ];
   const order = announcement?.order;
   const orderDescription = order?.order_number ? `#${order.order_number}` : (order?.table_number || "");
@@ -52,26 +53,26 @@ export default function OrderTypeFilters({
         <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1, minWidth: 0 }}>
           <Stack direction="row" sx={{ alignItems: "center", gap: .85, minWidth: 0 }}>
             {bell && (
-            <Tooltip title={ar ? "تنبيه الطلبات الجديدة" : "New order alert"}>
-              <Box
-                role="img"
-                aria-label={ar ? "جرس تنبيه الطلبات الجديدة" : "New order alert bell"}
-                data-testid="new-order-bell"
-                data-active={bell.active ? "true" : "false"}
-                data-lit={bell.lit ? "true" : "false"}
-                sx={{
-                  width: 36, height: 36, flex: "0 0 auto", display: "grid", placeItems: "center",
-                  borderRadius: "11px", border: "1px solid", borderColor: bell.lit ? "#fdba74" : "#4a4e62",
-                  color: bell.lit ? "#171a2f" : "#c4c8d2", backgroundColor: bell.lit ? "#f47920" : "#292e43",
-                  boxShadow: bell.lit ? "0 0 0 3px rgba(244,121,32,.18), 0 0 18px rgba(244,121,32,.3)" : "none",
-                  transition: "none",
-                  "@media (prefers-reduced-motion: reduce)": {
-                    borderColor: bell.active ? "#fdba74" : "#4a4e62",
-                    color: bell.active ? "#171a2f" : "#c4c8d2", backgroundColor: bell.active ? "#f47920" : "#292e43", boxShadow: "none",
-                  },
-                }}
-              ><NotificationsNoneRoundedIcon fontSize="small" /></Box>
-            </Tooltip>
+              <Tooltip title={ar ? "تنبيه الطلبات الجديدة" : "New order alert"}>
+                <Box
+                  role="img"
+                  aria-label={ar ? "جرس تنبيه الطلبات الجديدة" : "New order alert bell"}
+                  data-testid="new-order-bell"
+                  data-active={bell.active ? "true" : "false"}
+                  data-lit={bell.lit ? "true" : "false"}
+                  sx={{
+                    width: 36, height: 36, flex: "0 0 auto", display: "grid", placeItems: "center",
+                    borderRadius: "11px", border: "1px solid", borderColor: bell.lit ? "#fdba74" : "#4a4e62",
+                    color: bell.lit ? "#171a2f" : "#c4c8d2", backgroundColor: bell.lit ? "#f47920" : "#292e43",
+                    boxShadow: bell.lit ? "0 0 0 3px rgba(244,121,32,.18), 0 0 18px rgba(244,121,32,.3)" : "none",
+                    transition: "none",
+                    "@media (prefers-reduced-motion: reduce)": {
+                      borderColor: bell.active ? "#fdba74" : "#4a4e62",
+                      color: bell.active ? "#171a2f" : "#c4c8d2", backgroundColor: bell.active ? "#f47920" : "#292e43", boxShadow: "none",
+                    },
+                  }}
+                ><NotificationsNoneRoundedIcon fontSize="small" /></Box>
+              </Tooltip>
             )}
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="subtitle2" sx={{ color: "text.primary", fontWeight: 900, lineHeight: 1.25 }}>
@@ -129,20 +130,19 @@ export default function OrderTypeFilters({
             </Select>
           </FormControl>
           <FormControl size="small" sx={{ flex: 1, minWidth: 0 }}>
-            <InputLabel id="cashier-type-filter-label">{ar ? "النوع" : "Type"}</InputLabel>
+            <InputLabel id="cashier-age-filter-label">{ar ? "عمر الطلب" : "Order age"}</InputLabel>
             <Select
-              labelId="cashier-type-filter-label"
-              value={value}
-              label={ar ? "النوع" : "Type"}
-              aria-label={ar ? "فلترة حسب نوع الطلب" : "Filter by order type"}
-              onChange={(event) => onChange(event.target.value)}
+              labelId="cashier-age-filter-label"
+              value={ageValue}
+              label={ar ? "عمر الطلب" : "Order age"}
+              aria-label={ar ? "فلترة حسب عمر الطلب بالدقائق" : "Filter by order age in minutes"}
+              onChange={(event) => onAgeChange?.(event.target.value)}
             >
-              {typeFilters.map((filter) => (
-                <MenuItem key={filter.value} value={filter.value}>{filter.label}</MenuItem>
-              ))}
+              {ageFilters.map((filter) => <MenuItem key={filter.value} value={filter.value}>{filter.label}</MenuItem>)}
             </Select>
           </FormControl>
         </Stack>
+
         <Box sx={{ display: { xs: "none", md: "block" }, minWidth: 0, overflowX: "auto", scrollbarWidth: "thin", overscrollBehaviorX: "contain" }}>
           <Stack direction="row" sx={{ width: "max-content", minWidth: "100%", alignItems: "center", gap: .75 }}>
             <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 900, whiteSpace: "nowrap" }}>
@@ -166,18 +166,18 @@ export default function OrderTypeFilters({
             </Box>
             <Box aria-hidden="true" sx={{ height: 28, borderInlineStart: "1px solid", borderColor: "divider", mx: .25 }} />
             <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 900, whiteSpace: "nowrap" }}>
-              {ar ? "النوع" : "Type"}
+              {ar ? "العمر" : "Age"}
             </Typography>
-            <Box role="group" aria-label={ar ? "فلترة حسب نوع الطلب" : "Filter by order type"}>
+            <Box role="group" aria-label={ar ? "فلترة حسب عمر الطلب بالدقائق" : "Filter by order age in minutes"}>
               <Stack direction="row" spacing={.55}>
-                {typeFilters.map((filter) => (
+                {ageFilters.map((filter) => (
                   <Button
                     key={filter.value}
                     size="small"
-                    variant={value === filter.value ? "contained" : "outlined"}
-                    aria-pressed={value === filter.value}
-                    onClick={() => onChange(filter.value)}
-                    sx={{ ...buttonSx(value === filter.value), minHeight: 42, px: 1 }}
+                    variant={ageValue === filter.value ? "contained" : "outlined"}
+                    aria-pressed={ageValue === filter.value}
+                    onClick={() => onAgeChange?.(filter.value)}
+                    sx={{ ...buttonSx(ageValue === filter.value), minHeight: 42, px: 1 }}
                   >{filter.label}</Button>
                 ))}
               </Stack>

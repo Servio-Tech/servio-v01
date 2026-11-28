@@ -85,4 +85,9 @@ for drift in invoker owner; do
 done
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261122060000_harden_legacy_rpc_privileges.sql" >/dev/null
 "${PSQL[@]}" -f "$ROOT/supabase/tests/legacy_rpc_security_checks.sql" >/dev/null
-echo 'PASS: isolated legacy RPC ACLs, subscription-wrapper ordering, registration, menu/orders and cashier trigger totals'
+"${PSQL[@]}" -f "$ROOT/supabase/tests/separate_fulfillment_payment_fixture.sql" >/dev/null
+"${PSQL[@]}" -c "CREATE TABLE public.fulfillment_payment_wrapper_snapshot AS SELECT p.oid,p.proowner,p.proacl,p.prosecdef,p.proconfig,md5(pg_get_functiondef(p.oid)) AS definition FROM pg_proc p WHERE p.oid IN ('public.close_cashier_session(uuid,numeric,text)'::regprocedure,'public.refresh_cashier_session_totals(uuid)'::regprocedure)" >/dev/null
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261128181423_separate_order_fulfillment_payment.sql" >/dev/null
+"${PSQL[@]}" -c "DO \$\$ BEGIN IF (SELECT count(*) FROM public.fulfillment_payment_wrapper_snapshot)<>2 OR EXISTS (SELECT 1 FROM public.fulfillment_payment_wrapper_snapshot s LEFT JOIN pg_proc p ON p.oid=s.oid WHERE p.oid IS NULL OR p.proowner IS DISTINCT FROM s.proowner OR p.proacl IS DISTINCT FROM s.proacl OR p.prosecdef IS DISTINCT FROM s.prosecdef OR p.proconfig IS DISTINCT FROM s.proconfig OR md5(pg_get_functiondef(p.oid)) IS DISTINCT FROM s.definition) THEN RAISE EXCEPTION 'Public cashier RPC wrapper or subscription gate changed'; END IF; END \$\$; DROP TABLE public.fulfillment_payment_wrapper_snapshot" >/dev/null
+"${PSQL[@]}" -f "$ROOT/supabase/tests/order_fulfillment_payment_regression.sql" >/dev/null
+echo 'PASS: isolated legacy RPC ACLs, registration, menu/orders, cashier totals and independent fulfillment/payment states'
