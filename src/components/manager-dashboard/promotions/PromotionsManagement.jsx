@@ -5,6 +5,11 @@ import { useLanguage } from "../../../context/LanguageContext";
 import { useStore } from "../../../context/StoreInfoContext";
 import { useBranch } from "../../../context/BranchContext";
 import { useTenant } from "../../../context/TenantContext";
+import dayjs from "dayjs";
+import "dayjs/locale/ar";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
@@ -23,7 +28,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 
-const emptyForm = { id: "", name: "", startsAt: "", endsAt: "", enabled: true, items: [] };
+const emptyForm = { id: "", name: "", startsDate: "", startsTime: "", endsDate: "", endsTime: "", enabled: true, items: [] };
 const localInputValue = (value) => {
   if (!value) return "";
   const date = new Date(value);
@@ -53,7 +58,7 @@ export default function PromotionsManagement() {
   const copy = ar ? {
     eyebrow: "عروض المنيو", title: "إدارة العروض", intro: "أنشئ عروضًا محددة المدة واختر الأصناف وسعر كل صنف أثناء العرض.",
     create: "إنشاء عرض", edit: "تعديل", delete: "حذف", name: "اسم العرض", nameHint: "مثال: عرض نهاية الأسبوع",
-    start: "بداية العرض", end: "نهاية العرض", selectItems: "الأصناف المشمولة", search: "ابحث عن صنف بالاسم",
+    start: "تاريخ بداية العرض", end: "تاريخ نهاية العرض", startTime: "ساعة البداية", endTime: "ساعة النهاية", selectItems: "الأصناف المشمولة", search: "ابحث عن صنف بالاسم",
     chosen: "صنف مختار", old: "السعر الأصلي", sale: "سعر العرض", publish: "تفعيل العرض", enabled: "مفعّل", disabled: "متوقف",
     save: "حفظ العرض", cancel: "إلغاء", empty: "لا توجد عروض لهذا الفرع بعد.", loading: "جارٍ تحميل العروض…",
     scheduled: "مجدول", live: "ساري الآن", expired: "منتهي", off: "متوقف", starts: "يبدأ", ends: "ينتهي", items: "أصناف",
@@ -63,7 +68,7 @@ export default function PromotionsManagement() {
   } : {
     eyebrow: "MENU PROMOTIONS", title: "Manage promotions", intro: "Schedule limited-time offers, choose menu items and set each promotional price.",
     create: "Create promotion", edit: "Edit", delete: "Delete", name: "Promotion name", nameHint: "e.g. Weekend offer",
-    start: "Starts at", end: "Ends at", selectItems: "Included menu items", search: "Search menu items",
+    start: "Start date", end: "End date", startTime: "Start time", endTime: "End time", selectItems: "Included menu items", search: "Search menu items",
     chosen: "selected item", old: "Regular price", sale: "Offer price", publish: "Enable promotion", enabled: "Enabled", disabled: "Paused",
     save: "Save promotion", cancel: "Cancel", empty: "No promotions for this branch yet.", loading: "Loading promotions…",
     scheduled: "Scheduled", live: "Live now", expired: "Ended", off: "Paused", starts: "Starts", ends: "Ends", items: "items",
@@ -97,11 +102,15 @@ export default function PromotionsManagement() {
   const beginEdit = (promotion) => {
     setError(""); setSuccess("");
     setFormOpen(true);
+    const startsAt = localInputValue(promotion.starts_at);
+    const endsAt = localInputValue(promotion.ends_at);
     setForm({
       id: promotion.id,
       name: promotion.name || "",
-      startsAt: localInputValue(promotion.starts_at),
-      endsAt: localInputValue(promotion.ends_at),
+      startsDate: startsAt.slice(0, 10),
+      startsTime: startsAt.slice(11, 16),
+      endsDate: endsAt.slice(0, 10),
+      endsTime: endsAt.slice(11, 16),
       enabled: Boolean(promotion.enabled),
       items: (promotion.menu_promotion_items || []).map((item) => ({ menu_item_id: item.menu_item_id, sale_price: String(item.sale_price) })),
     });
@@ -124,8 +133,8 @@ export default function PromotionsManagement() {
   const handleSave = async (event) => {
     event.preventDefault(); setError(""); setSuccess("");
     if (!form.items.length) { setError(copy.itemRequired); return; }
-    const starts = new Date(form.startsAt); const ends = new Date(form.endsAt);
-    if (!form.startsAt || !form.endsAt || Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || ends <= starts) { setError(copy.invalidDates); return; }
+    const starts = new Date(`${form.startsDate}T${form.startsTime}`); const ends = new Date(`${form.endsDate}T${form.endsTime}`);
+    if (!form.startsDate || !form.startsTime || !form.endsDate || !form.endsTime || Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || ends <= starts) { setError(copy.invalidDates); return; }
     const itemPayload = form.items.map((entry) => ({ menu_item_id: entry.menu_item_id, sale_price: Number(entry.sale_price) }));
     const pricesValid = form.items.every((entry) => {
       const item = availableItems.find((row) => String(row.id) === String(entry.menu_item_id));
@@ -196,11 +205,15 @@ export default function PromotionsManagement() {
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}><LocalOfferOutlinedIcon color="primary" /><Typography variant="h6" fontWeight={900}>{form.id ? copy.edit : copy.create}</Typography></Box>
         <IconButton aria-label={copy.cancel} size="small" onClick={() => { setForm({ ...emptyForm }); setFormOpen(false); setError(""); }}><DeleteOutlineRoundedIcon /></IconButton>
       </Box>
+      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={ar ? "ar" : "en"}>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" }, gap: 1.5 }}>
         <TextField required fullWidth label={copy.name} placeholder={copy.nameHint} value={form.name} onChange={(event) => setField("name", event.target.value)} inputProps={{ maxLength: 80 }} sx={{ gridColumn: { sm: "1 / -1" } }} />
-        <TextField required type="datetime-local" label={copy.start} value={form.startsAt} onChange={(event) => setField("startsAt", event.target.value)} InputLabelProps={{ shrink: true }} />
-        <TextField required type="datetime-local" label={copy.end} value={form.endsAt} onChange={(event) => setField("endsAt", event.target.value)} InputLabelProps={{ shrink: true }} />
+        <DatePicker label={copy.start} value={form.startsDate ? dayjs(form.startsDate) : null} onChange={(value) => setField("startsDate", value?.isValid() ? value.format("YYYY-MM-DD") : "")} format="YYYY/MM/DD" slotProps={{ field: { clearable: true }, textField: { required: true, fullWidth: true, size: "small", slotProps: { inputLabel: { shrink: true } } } }} />
+        <TextField required fullWidth type="time" label={copy.startTime} value={form.startsTime} onChange={(event) => setField("startsTime", event.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { dir: "ltr" } }} />
+        <DatePicker label={copy.end} value={form.endsDate ? dayjs(form.endsDate) : null} onChange={(value) => setField("endsDate", value?.isValid() ? value.format("YYYY-MM-DD") : "")} format="YYYY/MM/DD" slotProps={{ field: { clearable: true }, textField: { required: true, fullWidth: true, size: "small", slotProps: { inputLabel: { shrink: true } } } }} />
+        <TextField required fullWidth type="time" label={copy.endTime} value={form.endsTime} onChange={(event) => setField("endsTime", event.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { dir: "ltr" } }} />
       </Box>
+      </LocalizationProvider>
       <Box sx={{ display: "flex", alignItems: "center", gap: .5, mt: 1 }}><Switch checked={form.enabled} onChange={(event) => setField("enabled", event.target.checked)} color="success" /><Typography variant="body2" fontWeight={750}>{copy.publish}</Typography></Box>
       <Divider sx={{ my: 1.5 }} />
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 1.25 }}>
@@ -218,7 +231,7 @@ export default function PromotionsManagement() {
           </Box>;
         })}
       </Box>}
-      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 2 }}><Button color="inherit" onClick={() => { setForm({ ...emptyForm }); setFormOpen(false); setError(""); }}>{copy.cancel}</Button><Button type="submit" variant="contained" disabled={saving || !form.name.trim() || !form.startsAt || !form.endsAt || !form.items.length} sx={{ fontWeight: 850 }}>{saving ? <CircularProgress size={20} color="inherit" /> : copy.save}</Button></Box>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 2 }}><Button color="inherit" onClick={() => { setForm({ ...emptyForm }); setFormOpen(false); setError(""); }}>{copy.cancel}</Button><Button type="submit" variant="contained" disabled={saving || !form.name.trim() || !form.startsDate || !form.startsTime || !form.endsDate || !form.endsTime || !form.items.length} sx={{ fontWeight: 850 }}>{saving ? <CircularProgress size={20} color="inherit" /> : copy.save}</Button></Box>
     </Box>}
 
     {loading ? <Box role="status" sx={{ display: "flex", justifyContent: "center", py: 5 }}><CircularProgress size={24} /><Typography color="text.secondary" sx={{ ml: 1 }}>{copy.loading}</Typography></Box>
