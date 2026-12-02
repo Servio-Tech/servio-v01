@@ -137,14 +137,39 @@ export const MenuProvider = ({ children }) => {
         if (ingredientsResult?.error) throw ingredientsResult.error;
         if (ingredientLinksResult?.error) throw ingredientLinksResult.error;
 
+        let publicPromotions = new Map();
+        if (isPublic) {
+          try {
+            const { data: promotions, error: promotionsError } = await supabase.rpc("get_public_menu_promotions", {
+              p_slug: slug,
+              p_branch_slug: branchSlug,
+            });
+            if (promotionsError) throw promotionsError;
+            publicPromotions = (promotions || []).reduce((byItem, promotion) => {
+              const itemId = String(promotion.menu_item_id);
+              if (!byItem.has(itemId)) byItem.set(itemId, promotion);
+              return byItem;
+            }, new Map());
+          } catch (promotionError) {
+            // Promotion reads are additive; a transient RPC error must not hide the menu.
+            console.warn("تعذر تحميل عروض المنيو:", promotionError?.message || promotionError);
+          }
+        }
+
         if (isPublic) {
           // اعرض بيانات الأصناف النصية أولًا؛ الصور تُحمّل في طلب منفصل كي لا تحجب المنيو.
           const previousItems = new Map(itemsRef.current.map((item) => [item.id, item]));
           const publicItems = (itemsResult.data || []).filter((item) => item.available === true);
           setItems(publicItems.map((item) => {
             const previous = previousItems.get(item.id);
+            const promotion = publicPromotions.get(String(item.id));
             return {
               ...item,
+              ...(promotion ? {
+                promotionName: promotion.promotion_name,
+                promotionOriginalPrice: Number(promotion.original_price),
+                promotionPrice: Number(promotion.sale_price),
+              } : {}),
               image: previous?.image ?? null,
               imageLoading: previous?.imageLoading ?? true,
               imageError: previous?.imageError ?? false,

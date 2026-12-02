@@ -12,6 +12,7 @@ import SettingsLayout from "../components/manager-dashboard/settings/SettingsLay
 import ShiftReports from "../components/manager-dashboard/ShiftReports";
 import IngredientInventory from "../components/manager-dashboard/IngredientInventory";
 import BranchTabs from "../components/manager-dashboard/BranchTabs";
+import PromotionsManagement from "../components/manager-dashboard/promotions/PromotionsManagement";
 
 function ManagerDashboard() {
   const { language } = useLanguage();
@@ -50,6 +51,7 @@ function ManagerDashboard() {
               {activeTab === "history" && <OrdersHistory />}
               {activeTab === "shifts" && <ShiftReports managerOnlyFeatures />}
               {activeTab === "menu" && <MenuControl />}
+              {activeTab === "promotions" && <PromotionsManagement />}
               {activeTab === "inventory" && <IngredientInventory canManage />}
               {activeTab === "settings" && <SettingsLayout />}
               {activeTab === "qrGen" && <QRCodeGenerate />}

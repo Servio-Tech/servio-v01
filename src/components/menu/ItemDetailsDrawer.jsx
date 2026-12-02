@@ -18,6 +18,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 
 // CONTEXTS
 import { useCart } from "../../context/CartContext";
@@ -45,6 +46,8 @@ function ItemDetailsDrawer({ open, onClose, itemDetails }) {
   };
 
   const hasAllergy = itemDetails?.allergens && itemDetails.allergens.length > 0;
+  const hasPromotion = Boolean(itemDetails?.promotionName)
+    && Number(itemDetails.promotionPrice) < Number(itemDetails.promotionOriginalPrice ?? itemDetails.price);
   const hasDraftAllergenData =
     slug === "mzaj-ryfy" && itemDetails?.tags?.includes("وصفة مبدئية");
 
@@ -136,20 +139,26 @@ function ItemDetailsDrawer({ open, onClose, itemDetails }) {
               mb: 1.5,
             }}
           >
-            <Typography variant="h5" component="h2" sx={{ fontWeight: 850, lineHeight: 1.3 }}>
-              {itemDetails?.name}
-            </Typography>
-            <Typography
-              variant="h6"
-              sx={{
-                fontWeight: 800,
-                color: "primary.main",
-                whiteSpace: "nowrap",
-                marginInlineStart: 2,
-              }}
-            >
-              {formatPrice(itemDetails?.price)} {currency}
-            </Typography>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h5" component="h2" sx={{ fontWeight: 850, lineHeight: 1.3 }}>
+                {itemDetails?.name}
+              </Typography>
+              {hasPromotion && <Chip
+                icon={<LocalOfferOutlinedIcon />}
+                label={itemDetails.promotionName}
+                size="small"
+                color="primary"
+                sx={{ mt: .65, fontWeight: 800, maxWidth: "100%", "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }}
+              />}
+            </Box>
+            <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flexShrink: 0, marginInlineStart: 2 }}>
+              {hasPromotion && <Typography variant="caption" color="text.secondary" sx={{ textDecoration: "line-through", whiteSpace: "nowrap" }}>
+                {formatPrice(itemDetails.promotionOriginalPrice)} {currency}
+              </Typography>}
+              <Typography variant="h6" sx={{ fontWeight: 800, color: "primary.main", whiteSpace: "nowrap" }}>
+                {formatPrice(itemDetails?.price)} {currency}
+              </Typography>
+            </Box>
           </Box>
 
           <Typography

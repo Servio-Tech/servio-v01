@@ -13,10 +13,12 @@ import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Tooltip from "@mui/material/Tooltip";
+import Chip from "@mui/material/Chip";
 
 // ICONS
 import AddIcon from "@mui/icons-material/Add";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 
 // CONTEXTS
 import { useCart } from "../../context/CartContext";
@@ -32,6 +34,18 @@ function MenuItemCard({ itemDetails, priority = false }) {
   const isArabic = language !== "en";
   const currency = storeInfo?.currency || (isArabic ? "ر.س" : "SAR");
   const formattedPrice = Number(itemDetails.price || 0).toLocaleString(
+    isArabic ? "ar-SA" : "en-SA",
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+  );
+  const hasPromotion = Boolean(itemDetails.promotionName)
+    && Number.isFinite(Number(itemDetails.promotionPrice))
+    && Number(itemDetails.promotionPrice) < Number(itemDetails.price || 0);
+  const customerItem = hasPromotion ? { ...itemDetails, price: Number(itemDetails.promotionPrice) } : itemDetails;
+  const formattedOldPrice = Number(itemDetails.promotionOriginalPrice ?? itemDetails.price ?? 0).toLocaleString(
+    isArabic ? "ar-SA" : "en-SA",
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+  );
+  const formattedSalePrice = Number(itemDetails.promotionPrice || 0).toLocaleString(
     isArabic ? "ar-SA" : "en-SA",
     { minimumFractionDigits: 2, maximumFractionDigits: 2 },
   );
@@ -86,6 +100,13 @@ function MenuItemCard({ itemDetails, priority = false }) {
             >
               {itemDetails.name}
             </Typography>
+            {hasPromotion && <Chip
+              icon={<LocalOfferOutlinedIcon sx={{ "&.MuiChip-icon": { color: "inherit" } }} />}
+              label={itemDetails.promotionName}
+              size="small"
+              color="primary"
+              sx={{ alignSelf: "flex-start", mb: .6, maxWidth: "100%", fontWeight: 850, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }}
+            />}
             <Typography
               variant="body2"
               component="span"
@@ -116,18 +137,14 @@ function MenuItemCard({ itemDetails, priority = false }) {
               mt: 1.4,
             }}
           >
-            <Typography
-              variant="subtitle2"
-              className="customer-menu-item-price"
-              sx={{
-                fontWeight: 900,
-                color: "primary.main",
-                fontSize: ".96rem",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {formattedPrice} {currency}
-            </Typography>
+            <Box className="customer-menu-item-price" sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: .15, minWidth: 0 }}>
+              {hasPromotion && <Typography variant="caption" sx={{ color: "text.secondary", textDecoration: "line-through", lineHeight: 1.2, whiteSpace: "nowrap" }}>
+                {formattedOldPrice} {currency}
+              </Typography>}
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: "primary.main", fontSize: ".96rem", whiteSpace: "nowrap" }}>
+                {hasPromotion ? `${formattedSalePrice} ${currency}` : `${formattedPrice} ${currency}`}
+              </Typography>
+            </Box>
 
             <Button
               onClick={(e) => {
@@ -136,7 +153,7 @@ function MenuItemCard({ itemDetails, priority = false }) {
                   setIsDrawerOpen(true);
                   return;
                 }
-                addToCart(itemDetails);
+                addToCart(customerItem);
               }}
               variant="contained"
               size="small"
@@ -224,7 +241,7 @@ function MenuItemCard({ itemDetails, priority = false }) {
       <ItemDetailsDrawer
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        itemDetails={itemDetails}
+        itemDetails={customerItem}
       />
     </>
   );

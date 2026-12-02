@@ -14,6 +14,7 @@ import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 
 const sidebarWidth = 260;
@@ -30,6 +31,7 @@ const groups = [
     ar: "إدارة النشاط", en: "MANAGE",
     items: [
       { id: "menu", key: "menuControl", icon: <TuneOutlinedIcon /> },
+      { id: "promotions", ar: "إدارة العروض", en: "Promotions", icon: <LocalOfferOutlinedIcon /> },
       { id: "inventory", ar: "إدارة النفاد", en: "Availability", icon: <Inventory2OutlinedIcon /> },
       { id: "qrGen", key: "qrCodes", icon: <QrCode2OutlinedIcon /> },
     ],
