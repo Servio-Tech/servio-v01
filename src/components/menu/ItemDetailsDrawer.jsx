@@ -139,7 +139,7 @@ function ItemDetailsDrawer({ open, onClose, itemDetails }) {
               mb: 1.5,
             }}
           >
-            <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: .75 }}>
               <Typography variant="h5" component="h2" sx={{ fontWeight: 850, lineHeight: 1.3 }}>
                 {itemDetails?.name}
               </Typography>
@@ -148,7 +148,7 @@ function ItemDetailsDrawer({ open, onClose, itemDetails }) {
                 label={itemDetails.promotionName}
                 size="small"
                 color="primary"
-                sx={{ mt: .65, fontWeight: 800, maxWidth: "100%", "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }}
+                sx={{ display: "flex", width: "fit-content", height: "auto", minHeight: 29, fontWeight: 800, maxWidth: "100%", "& .MuiChip-label": { px: 1.35, py: .35, lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis" } }}
               />}
             </Box>
             <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flexShrink: 0, marginInlineStart: 2 }}>

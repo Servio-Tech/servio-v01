@@ -90,8 +90,9 @@ function MenuItemCard({ itemDetails, priority = false }) {
               component="span"
               className="customer-menu-item-title"
               sx={{
+                display: "block",
                 fontWeight: 850,
-                mb: 0.55,
+                mb: 0.8,
                 fontSize: "1.02rem",
                 lineHeight: 1.35,
                 color: "text.primary",
@@ -105,7 +106,7 @@ function MenuItemCard({ itemDetails, priority = false }) {
               label={itemDetails.promotionName}
               size="small"
               color="primary"
-              sx={{ alignSelf: "flex-start", mb: .6, maxWidth: "100%", fontWeight: 850, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }}
+              sx={{ display: "flex", width: "fit-content", mt: .2, mb: .75, height: "auto", minHeight: 29, maxWidth: "100%", fontWeight: 850, "& .MuiChip-label": { px: 1.35, py: .35, lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis" } }}
             />}
             <Typography
               variant="body2"
