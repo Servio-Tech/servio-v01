@@ -43,13 +43,14 @@ export default function PromotionsManagement() {
   const { storeInfo } = useStore();
   const { tenantId } = useTenant();
   const { selectedBranchId, selectedBranch } = useBranch();
-  const { items: menuItems = [], refreshMenu } = useMenu();
+  const { items: menuItems = [], categoriesList = [], refreshMenu } = useMenu();
   const ar = language === "ar";
   const currency = storeInfo?.currency || (ar ? "ر.س" : "SAR");
   const [promotions, setPromotions] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [formOpen, setFormOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -57,7 +58,7 @@ export default function PromotionsManagement() {
 
   const copy = ar ? {
     eyebrow: "عروض المنيو", title: "إدارة العروض", intro: "أنشئ عروضًا محددة المدة واختر الأصناف وسعر كل صنف أثناء العرض.",
-    create: "إنشاء عرض", edit: "تعديل", delete: "حذف", name: "اسم العرض", nameHint: "مثال: عرض نهاية الأسبوع",
+    create: "إنشاء عرض", edit: "تعديل", delete: "حذف", name: "اسم العرض", nameHint: "مثال: عرض نهاية الأسبوع", allCategories: "الكل", categoryLabel: "تصنيفات المنيو", noMatchingItems: "لا توجد أصناف تطابق هذا البحث أو التصنيف.",
     start: "تاريخ بداية العرض", end: "تاريخ نهاية العرض", startTime: "ساعة البداية", endTime: "ساعة النهاية", selectItems: "الأصناف المشمولة", search: "ابحث عن صنف بالاسم",
     chosen: "صنف مختار", old: "السعر الأصلي", sale: "سعر العرض", publish: "تفعيل العرض", enabled: "مفعّل", disabled: "متوقف",
     save: "حفظ العرض", cancel: "إلغاء", empty: "لا توجد عروض لهذا الفرع بعد.", loading: "جارٍ تحميل العروض…",
@@ -67,7 +68,7 @@ export default function PromotionsManagement() {
     deleteConfirm: "هل تريد حذف هذا العرض؟", loadError: "تعذر تحميل العروض.", emptyItems: "لا توجد أصناف متاحة في هذا الفرع.",
   } : {
     eyebrow: "MENU PROMOTIONS", title: "Manage promotions", intro: "Schedule limited-time offers, choose menu items and set each promotional price.",
-    create: "Create promotion", edit: "Edit", delete: "Delete", name: "Promotion name", nameHint: "e.g. Weekend offer",
+    create: "Create promotion", edit: "Edit", delete: "Delete", name: "Promotion name", nameHint: "e.g. Weekend offer", allCategories: "All", categoryLabel: "Menu categories", noMatchingItems: "No menu items match this search or category.",
     start: "Start date", end: "End date", startTime: "Start time", endTime: "End time", selectItems: "Included menu items", search: "Search menu items",
     chosen: "selected item", old: "Regular price", sale: "Offer price", publish: "Enable promotion", enabled: "Enabled", disabled: "Paused",
     save: "Save promotion", cancel: "Cancel", empty: "No promotions for this branch yet.", loading: "Loading promotions…",
@@ -94,8 +95,11 @@ export default function PromotionsManagement() {
   const availableItems = useMemo(() => menuItems.filter((item) => item.available !== false), [menuItems]);
   const filteredItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return availableItems.filter((item) => !query || String(item.name || "").toLocaleLowerCase().includes(query));
-  }, [availableItems, search]);
+    return availableItems.filter((item) => (
+      (categoryFilter === "all" || String(item.category_id) === String(categoryFilter))
+      && (!query || String(item.name || "").toLocaleLowerCase().includes(query))
+    ));
+  }, [availableItems, search, categoryFilter]);
   const selectedIds = useMemo(() => new Set(form.items.map((item) => String(item.menu_item_id))), [form.items]);
   const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -216,11 +220,19 @@ export default function PromotionsManagement() {
       </LocalizationProvider>
       <Box sx={{ display: "flex", alignItems: "center", gap: .5, mt: 1 }}><Switch checked={form.enabled} onChange={(event) => setField("enabled", event.target.checked)} color="success" /><Typography variant="body2" fontWeight={750}>{copy.publish}</Typography></Box>
       <Divider sx={{ my: 1.5 }} />
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 1.25 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: { xs: "stretch", lg: "center" }, flexDirection: { xs: "column", lg: "row" }, flexWrap: "wrap", gap: 1, mb: 1.25 }}>
         <Typography variant="subtitle1" fontWeight={900}>{copy.selectItems} <Typography component="span" variant="caption" color="text.secondary">({form.items.length} {copy.chosen})</Typography></Typography>
-        <TextField size="small" placeholder={copy.search} value={search} onChange={(event) => setSearch(event.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRoundedIcon fontSize="small" /></InputAdornment> } }} sx={{ width: { xs: "100%", sm: 260 } }} />
+        <Box sx={{ display: "flex", alignItems: "center", flexDirection: { xs: "column", sm: "row" }, gap: 1, minWidth: 0, maxWidth: "100%" }}>
+          <TextField size="small" placeholder={copy.search} value={search} onChange={(event) => setSearch(event.target.value)} slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRoundedIcon fontSize="small" /></InputAdornment> } }} sx={{ width: { xs: "100%", sm: 240 }, flexShrink: 0 }} />
+          <Box role="group" aria-label={copy.categoryLabel} sx={{ display: "flex", alignItems: "center", gap: .75, width: { xs: "100%", sm: "auto" }, minWidth: 0, maxWidth: "100%", overflowX: "auto", py: .25, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
+            {[{ id: "all", label: copy.allCategories }, ...categoriesList.map((category) => ({ id: category.id, label: ar ? category.name : (category.name_en || category.name) }))].map((category) => {
+              const selected = String(categoryFilter) === String(category.id);
+              return <Chip key={category.id} label={category.label} clickable aria-pressed={selected} color={selected ? "primary" : "default"} variant={selected ? "filled" : "outlined"} onClick={() => setCategoryFilter(category.id)} sx={{ flexShrink: 0, fontWeight: selected ? 800 : 650 }} />;
+            })}
+          </Box>
+        </Box>
       </Box>
-      {!availableItems.length ? <Alert severity="info">{copy.emptyItems}</Alert> : <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2,minmax(0,1fr))" }, gap: 1, maxHeight: 360, overflowY: "auto", p: .25 }}>
+      {!availableItems.length ? <Alert severity="info">{copy.emptyItems}</Alert> : !filteredItems.length ? <Alert severity="info">{copy.noMatchingItems}</Alert> : <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2,minmax(0,1fr))" }, gap: 1, maxHeight: 360, overflowY: "auto", p: .25 }}>
         {filteredItems.map((item) => {
           const selected = selectedIds.has(String(item.id));
           const selectedData = form.items.find((entry) => String(entry.menu_item_id) === String(item.id));
