@@ -16,6 +16,7 @@ import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import TextField from "@mui/material/TextField";
+import MenuItem from "@mui/material/MenuItem";
 import InputAdornment from "@mui/material/InputAdornment";
 import Switch from "@mui/material/Switch";
 import Chip from "@mui/material/Chip";
@@ -28,7 +29,18 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 
-const emptyForm = { id: "", name: "", startsDate: "", startsTime: "", endsDate: "", endsTime: "", enabled: true, items: [] };
+const emptyForm = { id: "", name: "", startsDate: "", startsTime: "", endsDate: "", endsTime: "", discountType: "percentage", discountValue: "10", enabled: true, items: [] };
+const calculateSalePrice = (price, discountType, discountValue) => {
+  const original = Number(price || 0);
+  const discount = Number(discountValue);
+  if (!Number.isFinite(original) || !Number.isFinite(discount) || discount <= 0) return "";
+  const originalCents = Math.round(original * 100);
+  const discountCents = Math.round(discount * 100);
+  const saleCents = discountType === "percentage"
+    ? Math.round(originalCents * (10000 - discountCents) / 10000)
+    : originalCents - discountCents;
+  return (Math.max(0, saleCents) / 100).toFixed(2);
+};
 const localInputValue = (value) => {
   if (!value) return "";
   const date = new Date(value);
@@ -57,24 +69,26 @@ export default function PromotionsManagement() {
   const [success, setSuccess] = useState("");
 
   const copy = ar ? {
-    eyebrow: "عروض المنيو", title: "إدارة العروض", intro: "أنشئ عروضًا محددة المدة واختر الأصناف وسعر كل صنف أثناء العرض.",
+    eyebrow: "عروض المنيو", title: "إدارة العروض", intro: "أنشئ عروضًا محددة المدة واختر الأصناف وحدد خصمًا بالنسبة أو بمبلغ ثابت.",
     create: "إنشاء عرض", edit: "تعديل", delete: "حذف", name: "اسم العرض", nameHint: "مثال: عرض نهاية الأسبوع", allCategories: "الكل", categoryLabel: "تصنيفات المنيو", noMatchingItems: "لا توجد أصناف تطابق هذا البحث أو التصنيف.",
+    discountType: "نوع الخصم", percentage: "نسبة مئوية", fixed: "مبلغ ثابت", percentValue: "نسبة الخصم (%)", fixedValue: "مبلغ الخصم", discountTag: "خصم",
     start: "تاريخ بداية العرض", end: "تاريخ نهاية العرض", startTime: "ساعة البداية", endTime: "ساعة النهاية", selectItems: "الأصناف المشمولة", search: "ابحث عن صنف بالاسم",
-    chosen: "صنف مختار", old: "السعر الأصلي", sale: "سعر العرض", publish: "تفعيل العرض", enabled: "مفعّل", disabled: "متوقف",
+    chosen: "صنف مختار", old: "السعر الأصلي", sale: "السعر بعد الخصم", publish: "تفعيل العرض", enabled: "مفعّل", disabled: "متوقف",
     save: "حفظ العرض", cancel: "إلغاء", empty: "لا توجد عروض لهذا الفرع بعد.", loading: "جارٍ تحميل العروض…",
     scheduled: "مجدول", live: "ساري الآن", expired: "منتهي", off: "متوقف", starts: "يبدأ", ends: "ينتهي", items: "أصناف",
     saved: "تم حفظ العرض بنجاح.", deleted: "تم حذف العرض.", itemRequired: "اختر صنفًا واحدًا على الأقل.",
-    invalidDates: "تحقق من وقت البداية والنهاية؛ يجب أن تكون النهاية بعد البداية.", invalidPrices: "يجب أن يكون سعر العرض أقل من السعر الأصلي وألا يقل عن صفر.",
+    invalidDates: "تحقق من وقت البداية والنهاية؛ يجب أن تكون النهاية بعد البداية.", invalidPrices: "يجب أن يكون سعر العرض أقل من السعر الأصلي وألا يقل عن صفر.", invalidDiscount: "أدخل خصمًا أكبر من صفر، وبحد أقصى 100٪، ويجب أن يقل المبلغ الثابت عن سعر كل صنف.",
     deleteConfirm: "هل تريد حذف هذا العرض؟", loadError: "تعذر تحميل العروض.", emptyItems: "لا توجد أصناف متاحة في هذا الفرع.",
   } : {
-    eyebrow: "MENU PROMOTIONS", title: "Manage promotions", intro: "Schedule limited-time offers, choose menu items and set each promotional price.",
+    eyebrow: "MENU PROMOTIONS", title: "Manage promotions", intro: "Schedule limited-time offers, choose menu items and set a percentage or fixed-amount discount.",
     create: "Create promotion", edit: "Edit", delete: "Delete", name: "Promotion name", nameHint: "e.g. Weekend offer", allCategories: "All", categoryLabel: "Menu categories", noMatchingItems: "No menu items match this search or category.",
+    discountType: "Discount type", percentage: "Percentage", fixed: "Fixed amount", percentValue: "Discount (%)", fixedValue: "Discount amount", discountTag: "Off",
     start: "Start date", end: "End date", startTime: "Start time", endTime: "End time", selectItems: "Included menu items", search: "Search menu items",
-    chosen: "selected item", old: "Regular price", sale: "Offer price", publish: "Enable promotion", enabled: "Enabled", disabled: "Paused",
+    chosen: "selected item", old: "Regular price", sale: "Price after discount", publish: "Enable promotion", enabled: "Enabled", disabled: "Paused",
     save: "Save promotion", cancel: "Cancel", empty: "No promotions for this branch yet.", loading: "Loading promotions…",
     scheduled: "Scheduled", live: "Live now", expired: "Ended", off: "Paused", starts: "Starts", ends: "Ends", items: "items",
     saved: "Promotion saved.", deleted: "Promotion deleted.", itemRequired: "Choose at least one menu item.",
-    invalidDates: "Check the start and end times; the end must be later than the start.", invalidPrices: "Offer prices must be non-negative and below each regular price.",
+    invalidDates: "Check the start and end times; the end must be later than the start.", invalidPrices: "Offer prices must be non-negative and below each regular price.", invalidDiscount: "Enter a discount greater than zero and no more than 100%; a fixed amount must be below every item price.",
     deleteConfirm: "Delete this promotion?", loadError: "Could not load promotions.", emptyItems: "No available menu items in this branch.",
   };
 
@@ -83,7 +97,7 @@ export default function PromotionsManagement() {
     setLoading(true);
     setError("");
     const { data, error: loadError } = await supabase.from("menu_promotions")
-      .select("id,name,starts_at,ends_at,enabled,created_at,menu_promotion_items(id,menu_item_id,original_price,sale_price)")
+      .select("id,name,starts_at,ends_at,enabled,discount_type,discount_value,created_at,menu_promotion_items(id,menu_item_id,original_price,sale_price)")
       .eq("tenant_id", tenantId).eq("branch_id", selectedBranchId).order("created_at", { ascending: false });
     if (loadError) setError(loadError.message || copy.loadError);
     else setPromotions(data || []);
@@ -115,6 +129,8 @@ export default function PromotionsManagement() {
       startsTime: startsAt.slice(11, 16),
       endsDate: endsAt.slice(0, 10),
       endsTime: endsAt.slice(11, 16),
+      discountType: promotion.discount_type || "percentage",
+      discountValue: String(promotion.discount_value ?? "10"),
       enabled: Boolean(promotion.enabled),
       items: (promotion.menu_promotion_items || []).map((item) => ({ menu_item_id: item.menu_item_id, sale_price: String(item.sale_price) })),
     });
@@ -126,26 +142,37 @@ export default function PromotionsManagement() {
       const present = current.items.some((entry) => String(entry.menu_item_id) === String(item.id));
       return { ...current, items: present
         ? current.items.filter((entry) => String(entry.menu_item_id) !== String(item.id))
-        : [...current.items, { menu_item_id: item.id, sale_price: (Number(item.price || 0) * 0.9).toFixed(2) }] };
+        : [...current.items, { menu_item_id: item.id, sale_price: calculateSalePrice(item.price, current.discountType, current.discountValue) }] };
     });
   };
-  const setSalePrice = (id, salePrice) => setForm((current) => ({
-    ...current,
-    items: current.items.map((entry) => String(entry.menu_item_id) === String(id) ? { ...entry, sale_price: salePrice } : entry),
-  }));
+  const setDiscountField = (key, value) => setForm((current) => {
+    const discountType = key === "discountType" ? value : current.discountType;
+    const discountValue = key === "discountValue" ? value : current.discountValue;
+    return {
+      ...current,
+      [key]: value,
+      items: current.items.map((entry) => {
+        const item = availableItems.find((row) => String(row.id) === String(entry.menu_item_id));
+        return { ...entry, sale_price: calculateSalePrice(item?.price, discountType, discountValue) };
+      }),
+    };
+  });
+  const discountAmount = Number(form.discountValue);
+  const discountIsValid = Number.isFinite(discountAmount) && discountAmount > 0
+    && (form.discountType !== "percentage" || discountAmount <= 100)
+    && form.items.every((entry) => {
+      const item = availableItems.find((row) => String(row.id) === String(entry.menu_item_id));
+      const sale = Number(calculateSalePrice(item?.price, form.discountType, form.discountValue));
+      return item && Number.isFinite(sale) && sale >= 0 && sale < Number(item.price || 0);
+    });
 
   const handleSave = async (event) => {
     event.preventDefault(); setError(""); setSuccess("");
     if (!form.items.length) { setError(copy.itemRequired); return; }
     const starts = new Date(`${form.startsDate}T${form.startsTime}`); const ends = new Date(`${form.endsDate}T${form.endsTime}`);
     if (!form.startsDate || !form.startsTime || !form.endsDate || !form.endsTime || Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || ends <= starts) { setError(copy.invalidDates); return; }
-    const itemPayload = form.items.map((entry) => ({ menu_item_id: entry.menu_item_id, sale_price: Number(entry.sale_price) }));
-    const pricesValid = form.items.every((entry) => {
-      const item = availableItems.find((row) => String(row.id) === String(entry.menu_item_id));
-      const sale = Number(entry.sale_price);
-      return item && Number.isFinite(sale) && sale >= 0 && sale < Number(item.price || 0);
-    });
-    if (!pricesValid) { setError(copy.invalidPrices); return; }
+    if (!discountIsValid) { setError(copy.invalidDiscount); return; }
+    const itemPayload = form.items.map((entry) => ({ menu_item_id: entry.menu_item_id }));
     setSaving(true);
     try {
       const { error: saveError } = await supabase.rpc("save_menu_promotion", {
@@ -156,6 +183,8 @@ export default function PromotionsManagement() {
         p_ends_at: ends.toISOString(),
         p_enabled: form.enabled,
         p_items: itemPayload,
+        p_discount_type: form.discountType,
+        p_discount_value: discountAmount,
       });
       if (saveError) throw saveError;
       setForm({ ...emptyForm }); setFormOpen(false); setSearch(""); setSuccess(copy.saved);
@@ -216,6 +245,11 @@ export default function PromotionsManagement() {
         <TextField required fullWidth type="time" label={copy.startTime} value={form.startsTime} onChange={(event) => setField("startsTime", event.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { dir: "ltr" } }} />
         <DatePicker label={copy.end} value={form.endsDate ? dayjs(form.endsDate) : null} onChange={(value) => setField("endsDate", value?.isValid() ? value.format("YYYY-MM-DD") : "")} format="YYYY/MM/DD" slotProps={{ field: { clearable: true }, textField: { required: true, fullWidth: true, size: "small", slotProps: { inputLabel: { shrink: true } } } }} />
         <TextField required fullWidth type="time" label={copy.endTime} value={form.endsTime} onChange={(event) => setField("endsTime", event.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { dir: "ltr" } }} />
+        <TextField select fullWidth label={copy.discountType} value={form.discountType} onChange={(event) => setDiscountField("discountType", event.target.value)}>
+          <MenuItem value="percentage">{copy.percentage}</MenuItem>
+          <MenuItem value="fixed">{copy.fixed}</MenuItem>
+        </TextField>
+        <TextField required fullWidth type="number" label={form.discountType === "percentage" ? copy.percentValue : `${copy.fixedValue} (${currency})`} value={form.discountValue} onChange={(event) => setDiscountField("discountValue", event.target.value)} inputProps={{ min: 0.01, max: form.discountType === "percentage" ? 100 : undefined, step: 0.01 }} />
       </Box>
       </LocalizationProvider>
       <Box sx={{ display: "flex", alignItems: "center", gap: .5, mt: 1 }}><Switch checked={form.enabled} onChange={(event) => setField("enabled", event.target.checked)} color="success" /><Typography variant="body2" fontWeight={750}>{copy.publish}</Typography></Box>
@@ -239,7 +273,7 @@ export default function PromotionsManagement() {
           return <Box key={item.id} sx={{ display: "flex", alignItems: "center", gap: .75, p: 1, border: "1px solid", borderColor: selected ? "primary.main" : "divider", borderRadius: 2, bgcolor: selected ? "action.selected" : "background.default", minWidth: 0 }}>
             <Switch size="small" checked={selected} onChange={() => toggleItem(item)} slotProps={{ input: { "aria-label": `${selected ? (ar ? "إزالة" : "Remove") : (ar ? "تضمين" : "Include")} ${item.name}` } }} />
             <Box sx={{ flex: 1, minWidth: 0 }}><Typography variant="body2" fontWeight={850} noWrap>{item.name}</Typography><Typography variant="caption" color="text.secondary">{copy.old}: {amount(item.price)} {currency}</Typography></Box>
-            {selected && <TextField size="small" type="number" label={copy.sale} value={selectedData?.sale_price ?? ""} onChange={(event) => setSalePrice(item.id, event.target.value)} inputProps={{ min: 0, max: Math.max(0, Number(item.price || 0) - .01), step: "0.01", "aria-label": `${copy.sale} ${item.name}` }} sx={{ width: 130 }} />}
+            {selected && <TextField size="small" type="number" label={copy.sale} value={selectedData?.sale_price ?? ""} slotProps={{ input: { readOnly: true }, htmlInput: { "aria-label": `${copy.sale} ${item.name}` } }} sx={{ width: 145 }} />}
           </Box>;
         })}
       </Box>}
@@ -253,7 +287,7 @@ export default function PromotionsManagement() {
           const status = statusOf(promotion);
           return <Box key={promotion.id} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 3, bgcolor: "background.paper", transition: "border-color .2s, transform .2s", "&:hover": { borderColor: "primary.main", transform: "translateY(-2px)" } }}>
             <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 1 }}>
-              <Box sx={{ minWidth: 0 }}><Box sx={{ display: "flex", gap: .9, alignItems: "center", flexWrap: "wrap" }}><Typography variant="h6" fontWeight={900} sx={{ overflowWrap: "anywhere" }}>{promotion.name}</Typography><Chip size="small" label={status.label} color={status.color} /></Box><Typography variant="caption" color="text.secondary">{promotion.menu_promotion_items?.length || 0} {copy.items}</Typography></Box>
+              <Box sx={{ minWidth: 0 }}><Box sx={{ display: "flex", gap: .9, alignItems: "center", flexWrap: "wrap" }}><Typography variant="h6" fontWeight={900} sx={{ overflowWrap: "anywhere" }}>{promotion.name}</Typography><Chip size="small" label={status.label} color={status.color} /><Chip size="small" variant="outlined" label={`${copy.discountTag} ${promotion.discount_type === "percentage" ? `${amount(promotion.discount_value)}%` : `${amount(promotion.discount_value)} ${currency}`}`} /></Box><Typography variant="caption" color="text.secondary">{promotion.menu_promotion_items?.length || 0} {copy.items}</Typography></Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: .25 }}><IconButton size="small" aria-label={`${copy.edit} ${promotion.name}`} onClick={() => beginEdit(promotion)}><EditOutlinedIcon fontSize="small" /></IconButton><IconButton size="small" color="error" aria-label={`${copy.delete} ${promotion.name}`} onClick={() => void deletePromotion(promotion)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Box>
             </Box>
             <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, mt: 1.5, p: 1.2, borderRadius: 2, bgcolor: "background.default" }}><Box><Typography variant="caption" color="text.secondary">{copy.starts}</Typography><Typography variant="body2" fontWeight={750}>{dateLabel(promotion.starts_at, ar ? "ar-SA" : "en-SA")}</Typography></Box><Box><Typography variant="caption" color="text.secondary">{copy.ends}</Typography><Typography variant="body2" fontWeight={750}>{dateLabel(promotion.ends_at, ar ? "ar-SA" : "en-SA")}</Typography></Box></Box>
