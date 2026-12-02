@@ -292,7 +292,7 @@ function OrderTrackingPage() {
     ? new Intl.DateTimeFormat(language === "ar" ? "ar-SA" : "en-SA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(order.created_at))
     : "—";
   // نستخدم رقم الطاولة الذي أعادته RPC المقيدة، ونحتفظ بما مرره تدفق الطلب قبل اكتمال أول قراءة.
-  const returnTable = order?.table_number || location.state?.tableNumber || "";
+  const returnTable = order?.table_number || location.state?.tableNumber || new URLSearchParams(location.search).get("table") || "";
   const menuReturnPath = buildCustomerMenuPath(slug, returnTable, location.search);
   const storeName = storeInfo?.store_name || storeInfo?.name || tenant?.name || "SERVIO";
   const orderStatusColor = order?.status === "cancelled" ? "error" : order?.status === "unclaimed" || order?.status === "awaiting_payment" ? "warning" : trackingStatus === "ready" ? "success" : "primary";

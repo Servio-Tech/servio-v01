@@ -48,7 +48,7 @@ export default function CustomerMenuBottomNav({ activePage = "menu", canCallWait
   ];
 
   const openTracking = () => {
-    const target = buildCustomerMenuTrackingTarget(slug, latestOrder);
+    const target = buildCustomerMenuTrackingTarget(slug, latestOrder, tableNumber);
     navigate(preserveCustomerContext(target.path, location.search), target.state ? { state: target.state } : undefined);
   };
 

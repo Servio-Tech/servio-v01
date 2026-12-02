@@ -35,13 +35,19 @@ export function getCustomerReviewUrl(value) {
   }
 }
 
-export function buildCustomerMenuTrackingTarget(slug, record) {
+export function buildCustomerMenuTrackingTarget(slug, record, fallbackTableNumber = "") {
   const usableRecord = record?.orderId && record?.trackingToken ? record : null;
-  const target = { path: getCustomerTrackingPath(slug, usableRecord) };
-  if (usableRecord) {
+  const tableNumber = usableRecord?.tableNumber || String(fallbackTableNumber || "").trim() || null;
+  let path = getCustomerTrackingPath(slug, usableRecord);
+  if (!usableRecord && tableNumber) {
+    const query = new URLSearchParams({ table: String(tableNumber) });
+    path = `${path}?${query.toString()}`;
+  }
+  const target = { path };
+  if (usableRecord || tableNumber) {
     target.state = {
-      trackingToken: String(usableRecord.trackingToken),
-      tableNumber: usableRecord.tableNumber || null,
+      ...(usableRecord ? { trackingToken: String(usableRecord.trackingToken) } : {}),
+      tableNumber,
     };
   }
   return target;

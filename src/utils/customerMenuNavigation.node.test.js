@@ -25,6 +25,12 @@ test("customer menu tracking falls back to the slug route without inventing a to
   assert.equal(Object.hasOwn(target, "state"), false);
 });
 
+test("tracking without a recent order preserves the selected table", () => {
+  const target = buildCustomerMenuTrackingTarget("coffee-house", null, "7");
+  assert.equal(target.path, "/track/coffee-house?table=7");
+  assert.deepEqual(target.state, { tableNumber: "7" });
+});
+
 test("a record without its saved token is not used as an order-specific route", () => {
   const target = buildCustomerMenuTrackingTarget("coffee-house", {
     orderId: "order-123",

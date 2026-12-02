@@ -45,14 +45,14 @@ function MenuHeader({ table }) {
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+        <Stack direction="row" sx={{ alignItems: "center", flexShrink: 0, gap: 1.5 }}>
           {table && <Chip
             className="customer-menu-table-chip"
             icon={<PlaceOutlinedIcon sx={{ fontSize: "1.1rem !important" }} />}
             label={table === "كاشير" || table === "Cashier"
               ? (isArabic ? "طلب الكاشير" : "Cashier order")
               : (isArabic ? `طاولة ${table}` : `Table ${table}`)}
-            sx={{ px: 1, py: 2, borderRadius: "8px", fontWeight: 700, fontSize: ".8rem" }}
+            sx={{ m: 0, borderRadius: "8px", fontWeight: 700, fontSize: ".8rem", "& .MuiChip-label": { px: 1.25 } }}
           />}
           <LanguageToggle compact dark={theme.palette.mode === "dark"} />
         </Stack>
