@@ -48,6 +48,28 @@ const createDashboardTheme = (direction) => createTheme({
     MuiDrawer: { defaultProps: { className: "dashboard-theme-portal" }, styleOverrides: { paper: { backgroundImage: "none" } } },
     MuiPopover: { defaultProps: { className: "dashboard-theme-portal" } },
     MuiMenu: { defaultProps: { className: "dashboard-theme-portal" } },
+    MuiPickerPopper: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: "#1b1a18 !important",
+          backgroundImage: "none !important",
+          backdropFilter: "none !important",
+          WebkitBackdropFilter: "none !important",
+          opacity: "1 !important",
+        },
+      },
+    },
+    MuiPickersLayout: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#1b1a18 !important",
+          backgroundImage: "none !important",
+          backdropFilter: "none !important",
+          WebkitBackdropFilter: "none !important",
+          opacity: "1 !important",
+        },
+      },
+    },
     MuiDialogActions: { styleOverrides: { root: { gap: 8, flexWrap: "wrap", padding: 16 } } },
     MuiCardActions: { styleOverrides: { root: { gap: 8, flexWrap: "wrap" } } },
     MuiAlert: { styleOverrides: { root: { alignItems: "flex-start" }, message: { minWidth: 0, overflowWrap: "anywhere" } } },

@@ -68,6 +68,28 @@ export const createAppTheme = (direction = 'rtl') => createTheme({
     MuiFormControl: {
       defaultProps: { margin: 'none' },
     },
+    MuiPickerPopper: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: '#FFFFFF !important',
+          backgroundImage: 'none !important',
+          backdropFilter: 'none !important',
+          WebkitBackdropFilter: 'none !important',
+          opacity: '1 !important',
+        },
+      },
+    },
+    MuiPickersLayout: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#FFFFFF !important',
+          backgroundImage: 'none !important',
+          backdropFilter: 'none !important',
+          WebkitBackdropFilter: 'none !important',
+          opacity: '1 !important',
+        },
+      },
+    },
   },
 });
 
