@@ -26,7 +26,7 @@ export function getCustomerItem(item) {
   return hasPromotion ? { ...item, price: Number(item.promotionPrice) } : item;
 }
 
-function budgetConstraint(value) {
+export function getBudgetConstraint(value) {
   const number = "(\\d+(?:\\.\\d+)?)";
   const inclusive = [
     `(?:اقل من او يساوي|اقل من او تساوي|لا يزيد عن|ما يزيد عن|لا يتجاوز|ما يتجاوز|بحد اقصي|حد اقصي|حتى|حتي|لحد|بحدود|ميزاني(?:تي|ه)|budget(?: of)?|up to|at most|no more than|<=)\\s*${number}`,
@@ -48,11 +48,59 @@ const SPICY = /(?:^|[\s,،;/.-])(?:حار(?:ه)?|سبايسي|شطة|شطه|spic
 const NOT_SPICY = /(?:غير|مو|مش|بدون|ليس|لا)\s+(?:حار(?:ه)?|سبايسي|شطه)|(?:not|non)[ -]?spicy|(?:no|without)\s+spice|mild/;
 const COLD = /بارد(?:ه)?|مثلج(?:ه)?|(?:^|[\s,،;/.-])ايس(?:د)?(?:$|[\s,،;/.-])|\b(?:cold|iced|ice|chilled)\b/;
 const DRINK = /مشروب|عصير|قهوه|شاي|موهيتو|كولا|مياه|ماء|لاتيه|كابتشينو|اسبريسو|\b(?:drink|beverage|juice|coffee|tea|mojito|cola|water|latte|lemonade|soda)\b/;
+const DESSERT = /حلى|حلويات|كيك|تشيز ?كيك|براوني|كوكيز|ايس كريم|آيس كريم|مهلبية|فطيره|حلو|dessert|cake|brownie|cookie|ice ?cream/;
 const ALLERGY = /حساسيه|تحسس|حساسي|\b(?:allerg\w*|celiac|coeliac)\b|خالي(?:ه)? من|بدون (?:مكسرات|جلوتين|غلوتين|حليب|بيض)|\b(?:nut[- ]free|gluten[- ]free|dairy[- ]free)\b/;
 const INGREDIENT_EXCLUSION = /بدون\s+(?!(?:حار(?:ه)?|سبايسي|شطه)(?:\s|$))\S+|\bwithout\s+(?!(?:spice|spicy|heat)\b)\w+|\b\w+[- ]free\b/;
 const INGREDIENT_QUESTION = /مكونات|يحتوي|يتكون|(?:^|\s)فيه(?:ا)?(?:\s|[؟?]|$)|\b(?:ingredients?|contains?)\b/;
 const STOP_WORDS = new Set(normalize("ابغى ابغي ابي اريد عايز احتاج ممكن لو سمحت لي لنا عندكم عندك وش ايش شنو تنصح تنصحني تقترح تقترحون تقترح لي رشح رشحلي اقترح اعطني عطيني شيء شي حاجه اكل صنف اصناف وجبه خيارات خيار من المنيو القائمه اليوم متوفر متوفره عند حار حاره سبايسي شطه بارد بارده مثلج مثلجه ايس مشروب مشروبات غير بدون مو مش ليس لا ريال ر س sar budget under below less than up to at most no more or equal i want would like please recommend suggest something some a an the for me food dish dishes menu available drink drinks cold iced spicy hot non not mild او اقل حتى حتي لحد بحدود بحد اقصي حد ما يزيد عن يتجاوز و وابي وابغي وابغى").split(" "));
 STOP_WORDS.add("ترشح");
+STOP_WORDS.add("ميزانيتي");
+STOP_WORDS.add("ميزانيه");
+STOP_WORDS.add("اقل");
+
+function isDrinkItem(item, categoryNames) {
+  return DRINK.test(normalize(`${item.name} ${item.description || ""} ${categoryNames.get(String(item.category_id)) || ""}`));
+}
+
+function isDessertItem(item, categoryNames) {
+  return DESSERT.test(normalize(`${item.name} ${item.description || ""} ${categoryNames.get(String(item.category_id)) || ""}`));
+}
+
+function buildBudgetBundle(menu, budget, categoryNames) {
+  if (!budget || menu.length < 2) return null;
+  // Keep the search bounded for large menus while preserving higher-value candidates.
+  const candidates = [...menu].sort((a, b) => Number(b.price) - Number(a.price)).slice(0, 60);
+  let best = null;
+  const fits = (total) => budget.inclusive ? total <= budget.amount : total < budget.amount;
+  const consider = (selection) => {
+    const total = selection.reduce((sum, item) => sum + Number(item.price), 0);
+    if (!fits(total)) return;
+    const hasDrink = selection.some((item) => isDrinkItem(item, categoryNames));
+    const hasFood = selection.some((item) => !isDrinkItem(item, categoryNames) && !isDessertItem(item, categoryNames));
+    const hasDessert = selection.some((item) => isDessertItem(item, categoryNames));
+    const complementBonus = (hasDrink && hasFood ? 250 : 0) + (hasDessert && hasFood ? 150 : 0);
+    const score = total * 1000 + selection.length * 100 + complementBonus;
+    if (!best || score > best.score) best = { items: selection, total, score };
+  };
+  for (let first = 0; first < candidates.length; first += 1) {
+    for (let second = first + 1; second < candidates.length; second += 1) {
+      consider([candidates[first], candidates[second]]);
+      for (let third = second + 1; third < candidates.length; third += 1) {
+        consider([candidates[first], candidates[second], candidates[third]]);
+      }
+    }
+  }
+  return best?.items?.length >= 2 ? best : null;
+}
+
+function buildSalesBundle(menu, categoryNames) {
+  const food = menu.filter((item) => !isDrinkItem(item, categoryNames) && !isDessertItem(item, categoryNames))
+    .sort((a, b) => Number(b.price) - Number(a.price))[0];
+  const drink = menu.filter((item) => isDrinkItem(item, categoryNames)).sort((a, b) => Number(b.price) - Number(a.price))[0];
+  const dessert = menu.filter((item) => isDessertItem(item, categoryNames)).sort((a, b) => Number(b.price) - Number(a.price))[0];
+  const selected = [food, drink, dessert].filter(Boolean);
+  return selected.length >= 2 ? selected : [...menu].sort((a, b) => Number(b.price) - Number(a.price)).slice(0, 3);
+}
 
 function result(reply, itemIds = [], checkout = false) {
   return { reply: reply.slice(0, MAX_REPLY), item_ids: itemIds.slice(0, 3), checkout, mode: "fallback" };
@@ -96,7 +144,7 @@ export function getFallbackWaiterResponse(text, items, categories = []) {
     return result(`هذه مكونات معلنة وليست وصفة كاملة ولا ضماناً للحساسية؛ تأكد مع طاقم المطعم عن المكونات والتلوث المتبادل قبل الطلب. المكونات المعلنة في المنيو: ${details}.`, known.map((item) => String(item.id)));
   }
 
-  const budget = budgetConstraint(value);
+  const budget = getBudgetConstraint(value);
   const notSpicy = NOT_SPICY.test(value);
   const spicy = !notSpicy && SPICY.test(value);
   const cold = COLD.test(value);
@@ -118,6 +166,17 @@ export function getFallbackWaiterResponse(text, items, categories = []) {
   });
   if (!matches.length) {
     return result("ما لقيت صنف متاح في قائمة هذا الفرع يطابق طلبك. جرّب تغيّر الميزانية أو الوصف، ولتفاصيل المكونات اسأل طاقم المطعم.");
+  }
+  const bundle = budget && generic && !spicy && !notSpicy && !cold && !drink
+    ? buildBudgetBundle(menu, budget, categoryNames) : null;
+  if (bundle) {
+    const names = bundle.items.map((item) => `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`).join(" + ");
+    return result(`أبشر! رتبت لك كومبو يرفع قيمة طلبك بدون ما يتجاوز ميزانيتك: ${names}. الإجمالي ${bundle.total.toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س، وإذا ودك أبدّل لك أحدها قل لي ذوقك.`, bundle.items.map((item) => String(item.id)));
+  }
+  if (generic && !budget && !spicy && !notSpicy && !cold && !drink) {
+    const salesBundle = buildSalesBundle(menu, categoryNames);
+    const names = salesBundle.map((item) => `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`).join(" + ");
+    return result(`هلا والله! إذا ودك باقتراح يضبط معك، أرشح لك: ${names}. اخترها كوجبة متكاملة أو قل لي ميزانيتك وأرتبها لك على قدّها. التفاصيل المعروضة هي المرجع، ولأي مكونات غير مذكورة تأكد من طاقم المطعم.`, salesBundle.map((item) => String(item.id)));
   }
   const selected = [...matches].sort((a, b) => budget ? Number(a.price) - Number(b.price) : 0).slice(0, 3);
   const names = selected.map((item) => `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`).join("، ");

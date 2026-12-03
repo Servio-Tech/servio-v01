@@ -73,6 +73,20 @@ describe("current-menu fallback constraints", () => {
     assert.deepEqual(ids("برجر تحت ۱۸"), []);
     assert.deepEqual(ids("برجر حتى ۱۸"), ["spicy"]);
   });
+  test("generic budget requests build a complementary basket within the total", () => {
+    const response = getFallbackWaiterResponse("ميزانيتي ٣٠ ريال", items, categories);
+    assert.equal(response.item_ids.length, 2);
+    const total = response.item_ids.reduce((sum, id) => sum + Number(items.find((item) => item.id === id)?.promotionPrice || items.find((item) => item.id === id)?.price), 0);
+    assert.equal(total, 30);
+    assert.match(response.reply, /كومبو/);
+    assert.match(response.reply, /الإجمالي/);
+  });
+  test("strict generic budgets never include a bundle at the exact boundary", () => {
+    const response = getFallbackWaiterResponse("ميزانيتي أقل من ٣٠ ريال", items, categories);
+    const total = response.item_ids.reduce((sum, id) => sum + Number(items.find((item) => item.id === id)?.promotionPrice || items.find((item) => item.id === id)?.price), 0);
+    assert.ok(total < 30);
+    assert.ok(response.item_ids.length >= 2);
+  });
   test("spicy evidence comes only from names, descriptions, or category names", () => {
     assert.deepEqual(ids("أبغى شيء حار تحت ٢٠"), ["spicy"]);
     const menu = [{ id: "a", name: "طبق", description: "", price: 10, tags: ["spicy"] }];
