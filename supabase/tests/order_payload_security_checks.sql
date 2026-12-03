@@ -274,9 +274,19 @@ DECLARE p jsonb := '[{"id":"30000000-0000-0000-0000-000000000001","quantity":1,"
  PERFORM public.order_payload_security_expect_order(jsonb_set(p,'{0,selected_addons}','[{"name":"حليب"},{"name":"عسل"},{"name":"حليب"},{"name":"عسل"},{"name":"حليب"}]',true),7.25,'22023','Order exceeds the configured add-on limit');
  PERFORM public.order_payload_security_expect_order('[{"id":"30000000-0000-0000-0000-000000000005","quantity":5,"price":1.23}]',6.15,'22023','ORDER_ITEM_PRICE_MISMATCH');
 END $$;
+CREATE FUNCTION public.order_payload_security_promotion_case() RETURNS void LANGUAGE plpgsql AS $$
+DECLARE t jsonb; p jsonb := '[{"id":"30000000-0000-0000-0000-000000000008","quantity":2,"price":6.15}]'; BEGIN
+ IF current_setting('test.secured')::boolean THEN
+   t:=public.create_public_order_with_tracking('alpha',p,12.30,'1',NULL,'main');
+   PERFORM public.order_payload_security_assert((t->>'total_price')::numeric=12.30,'active promotion price and total accepted');
+ ELSE
+   PERFORM public.order_payload_security_expect_order(p,12.30,'22023','ORDER_ITEM_PRICE_MISMATCH');
+ END IF;
+END $$;
 SELECT set_config('request.jwt.claim.role','anon',true),set_config('request.jwt.claim.sub','',true);
 SET LOCAL ROLE anon;
 SELECT public.order_payload_security_negative_cases();
+SELECT public.order_payload_security_promotion_case();
 SELECT public.order_payload_security_expect_sql('SELECT public.create_public_order_with_tracking(''alpha'',public.order_payload_security_sample(),16.5,''no-such-table'',NULL,''main'')','22023','Invalid table number for this branch');
 DO $$ DECLARE t jsonb; BEGIN
  t:=public.create_public_order_with_tracking('alpha','[{"id":"30000000-0000-0000-0000-000000000005","name":"precision","quantity":5,"price":1.234}]',6.17,'كاشير',NULL,'main');
@@ -286,6 +296,7 @@ RESET ROLE;
 SELECT set_config('request.jwt.claim.role','authenticated',true),set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 SET LOCAL ROLE authenticated;
 SELECT public.order_payload_security_negative_cases();
+SELECT public.order_payload_security_promotion_case();
 SELECT public.order_payload_security_expect_sql('INSERT INTO public.orders(tenant_id,branch_id,items,total_price,payment_status,payment_method,cash_amount,card_amount) VALUES (''00000000-0000-0000-0000-000000000001'',''20000000-0000-0000-0000-000000000001'',public.order_payload_security_sample(),16.5,''paid'',''split'',1,1)','22023','Split payment must equal the order total');
 SELECT public.order_payload_security_expect_sql('INSERT INTO public.orders(tenant_id,branch_id,items,total_price,payment_status,payment_method,cash_amount) VALUES (''00000000-0000-0000-0000-000000000001'',''20000000-0000-0000-0000-000000000001'',public.order_payload_security_sample(),16.5,''unpaid'',''cash'',16.5)','22023','Unpaid orders cannot contain payment details');
 RESET ROLE;

@@ -47,5 +47,6 @@ PY
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261122030000_enforce_subscription_dates.sql"
 "${PSQL[@]}" -v phase=baseline -f "$ROOT/supabase/tests/order_payload_security_checks.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261122090000_secure_order_payload.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261203050000_validate_active_promotion_order_prices.sql"
 "${PSQL[@]}" -v phase=secured -f "$ROOT/supabase/tests/order_payload_security_checks.sql"
 echo 'PASS: baseline exploit reproduced; patched RPC/trigger, accounting, add-on, subscription and role checks passed (synthetic PostgreSQL)'

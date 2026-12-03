@@ -14,6 +14,8 @@ CREATE TABLE public.profiles(id uuid PRIMARY KEY,tenant_id uuid);
 CREATE TABLE public.cashiers(auth_user_id uuid,tenant_id uuid);
 CREATE TABLE public.branches(id uuid PRIMARY KEY,tenant_id uuid NOT NULL,slug text,is_active boolean,created_at timestamptz DEFAULT now());
 CREATE TABLE public.menu_items(id uuid PRIMARY KEY,tenant_id uuid NOT NULL,branch_id uuid NOT NULL,name text,price numeric,category_id text,available boolean,addon_options text[],free_addon_item_ids uuid[],max_addons smallint);
+CREATE TABLE public.menu_promotions(id uuid PRIMARY KEY,tenant_id uuid NOT NULL,branch_id uuid NOT NULL,name text,starts_at timestamptz NOT NULL,ends_at timestamptz NOT NULL,enabled boolean NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE public.menu_promotion_items(promotion_id uuid NOT NULL,tenant_id uuid NOT NULL,branch_id uuid NOT NULL,menu_item_id uuid NOT NULL,original_price numeric NOT NULL,sale_price numeric NOT NULL);
 CREATE TABLE public.menu_ingredients(id uuid PRIMARY KEY,tenant_id uuid,available boolean);
 CREATE TABLE public.menu_item_ingredients(menu_item_id uuid,ingredient_id uuid,tenant_id uuid);
 CREATE TABLE public."table"(tenant_id uuid,branch_id uuid,table_number text);
@@ -43,7 +45,12 @@ INSERT INTO public.menu_items VALUES
  ('30000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','حليب شوفان',2,'all',true,ARRAY[]::text[],ARRAY[]::uuid[],0),
  ('30000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000002','مكمل فرع آخر',4,'all',true,ARRAY[]::text[],ARRAY[]::uuid[],0),
  ('30000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000003','صنف خارجي',9,'all',true,ARRAY[]::text[],ARRAY[]::uuid[],0),
- ('30000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','دقيق السعر',1.234,'all',true,ARRAY[]::text[],ARRAY[]::uuid[],0);
+ ('30000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','دقيق السعر',1.234,'all',true,ARRAY[]::text[],ARRAY[]::uuid[],0),
+ ('30000000-0000-0000-0000-000000000008','00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','صنف العرض',8.50,'all',true,ARRAY[]::text[],ARRAY[]::uuid[],0);
+INSERT INTO public.menu_promotions(id,tenant_id,branch_id,name,starts_at,ends_at,enabled)
+VALUES ('80000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','Active test offer',now()-interval '1 hour',now()+interval '1 hour',true);
+INSERT INTO public.menu_promotion_items(promotion_id,tenant_id,branch_id,menu_item_id,original_price,sale_price)
+VALUES ('80000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000008',8.50,6.15);
 INSERT INTO public."table" VALUES ('00000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','1');
 CREATE TABLE public.test_result(label text PRIMARY KEY,result jsonb);
 GRANT ALL ON public.test_result TO anon,authenticated;
