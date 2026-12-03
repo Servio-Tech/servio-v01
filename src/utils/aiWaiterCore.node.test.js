@@ -87,6 +87,21 @@ describe("current-menu fallback constraints", () => {
     assert.equal(new Set(replies).size, replies.length);
     for (const reply of replies) assert.doesNotMatch(reply, /كومبو|يرفع قيمة|زيادة المبيعات|خطة بيع|حسب الخوارزمية/);
   });
+  test("mixed salty, sweet and juice requests use menu categories", () => {
+    const menu = [
+      { id: "savory", name: "طبق اليوم", price: 25, category_id: "savory" },
+      { id: "sweet", name: "صحن خاص", price: 12, category_id: "sweet" },
+      { id: "juice", name: "الشراب المتاح", price: 8, category_id: "juice" },
+    ];
+    const cats = [
+      { id: "savory", name: "أطباق مالحة" },
+      { id: "sweet", name: "حلويات" },
+      { id: "juice", name: "عصائر" },
+    ];
+    const response = getFallbackWaiterResponse("شي مالح وحلو وعصير", menu, cats);
+    assert.deepEqual(response.item_ids, ["savory", "sweet", "juice"]);
+    assert.doesNotMatch(response.reply, /ما لقيت|عذرا|اعتذر/);
+  });
   test("strict generic budgets never include a bundle at the exact boundary", () => {
     const response = getFallbackWaiterResponse("ميزانيتي أقل من ٣٠ ريال", items, categories);
     const total = response.item_ids.reduce((sum, id) => sum + Number(items.find((item) => item.id === id)?.promotionPrice || items.find((item) => item.id === id)?.price), 0);

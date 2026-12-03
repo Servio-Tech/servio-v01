@@ -50,8 +50,10 @@ export function getBudgetConstraint(value) {
 const SPICY = /(?:^|[\s,،;/.-])(?:حار(?:ه)?|سبايسي|شطة|شطه|spicy|chilli|chili|hot spicy)(?:$|[\s,،;/.-])/;
 const NOT_SPICY = /(?:غير|مو|مش|بدون|ليس|لا)\s+(?:حار(?:ه)?|سبايسي|شطه)|(?:not|non)[ -]?spicy|(?:no|without)\s+spice|mild/;
 const COLD = /بارد(?:ه)?|مثلج(?:ه)?|(?:^|[\s,،;/.-])ايس(?:د)?(?:$|[\s,،;/.-])|\b(?:cold|iced|ice|chilled)\b/;
-const DRINK = /مشروب|عصير|قهوه|شاي|موهيتو|كولا|مياه|ماء|لاتيه|كابتشينو|اسبريسو|\b(?:drink|beverage|juice|coffee|tea|mojito|cola|water|latte|lemonade|soda)\b/;
+const DRINK = /مشروب|عصير|عصائر|قهوه|شاي|موهيتو|كولا|مياه|ماء|لاتيه|كابتشينو|اسبريسو|\b(?:drink|beverage|juice|coffee|tea|mojito|cola|water|latte|lemonade|soda)\b/;
 const DESSERT = /حلى|حلويات|كيك|تشيز ?كيك|براوني|كوكيز|ايس كريم|آيس كريم|مهلبية|فطيره|حلو|dessert|cake|brownie|cookie|ice ?cream/;
+const SWEET = /حلو|حلويات|حلى|تحليه|dessert|sweet|pastr(?:y|ies)|bakery/;
+const SAVORY = /مالح|وجبات|وجبه|رئيسي|اطباق|طبق|برجر|بيتزا|ساندوتش|سندوتش|مقبلات|فطاير|معجنات|savory|meal|main|appetizer/;
 const ALLERGY = /حساسيه|تحسس|حساسي|\b(?:allerg\w*|celiac|coeliac)\b|خالي(?:ه)? من|بدون (?:مكسرات|جلوتين|غلوتين|حليب|بيض)|\b(?:nut[- ]free|gluten[- ]free|dairy[- ]free)\b/;
 const INGREDIENT_EXCLUSION = /بدون\s+(?!(?:حار(?:ه)?|سبايسي|شطه)(?:\s|$))\S+|\bwithout\s+(?!(?:spice|spicy|heat)\b)\w+|\b\w+[- ]free\b/;
 const INGREDIENT_QUESTION = /مكونات|يحتوي|يتكون|(?:^|\s)فيه(?:ا)?(?:\s|[؟?]|$)|\b(?:ingredients?|contains?)\b/;
@@ -67,6 +69,25 @@ function isDrinkItem(item, categoryNames) {
 
 function isDessertItem(item, categoryNames) {
   return DESSERT.test(normalize(`${item.name} ${item.description || ""} ${categoryNames.get(String(item.category_id)) || ""}`));
+}
+
+function isSweetItem(item, categoryNames) {
+  const category = categoryNames.get(String(item.category_id)) || "";
+  return SWEET.test(category) || DESSERT.test(normalize(`${item.name} ${item.description || ""}`));
+}
+
+function isSavoryItem(item, categoryNames) {
+  const category = categoryNames.get(String(item.category_id)) || "";
+  return SAVORY.test(category) || (!isDrinkItem(item, categoryNames) && !isSweetItem(item, categoryNames));
+}
+
+function buildPreferenceBundle(menu, categoryNames, preferences) {
+  const selected = [];
+  if (preferences.savory) selected.push(menu.find((item) => isSavoryItem(item, categoryNames)));
+  if (preferences.sweet) selected.push(menu.find((item) => isSweetItem(item, categoryNames)));
+  if (preferences.drink) selected.push(menu.find((item) => isDrinkItem(item, categoryNames)));
+  const unique = selected.filter((item, index, list) => item && list.findIndex((candidate) => candidate?.id === item.id) === index);
+  return unique.length === selected.filter(Boolean).length && unique.length >= 2 ? unique : null;
 }
 
 function buildBudgetBundle(menu, budget, categoryNames) {
@@ -189,6 +210,8 @@ export function getFallbackWaiterResponse(text, items, categories = []) {
   const spicy = !notSpicy && SPICY.test(value);
   const cold = COLD.test(value);
   const drink = DRINK.test(value) || cold;
+  const savory = /مالح|وجبه|وجبة|طبق مالح|savory/.test(value);
+  const sweet = /حلو|حلى|حلويات|تحليه|تحلية|sweet|dessert/.test(value);
   let search = budget ? value.replace(budget.phrase, " ") : value;
   if (notSpicy) search = search.replace(NOT_SPICY, " ");
   search = search.replace(/\d+(?:\.\d+)?/g, " ");
@@ -205,6 +228,12 @@ export function getFallbackWaiterResponse(text, items, categories = []) {
     return generic || terms.every((term) => searchable.includes(term));
   });
   if (!matches.length) {
+    const preferenceBundle = buildPreferenceBundle(menu, categoryNames, { savory, sweet, drink });
+    if (preferenceBundle) {
+      const labels = preferenceBundle.map(itemLabel);
+      const names = labels.length === 3 ? `${labels[0]}، ومعه ${labels[1]} و${labels[2]}` : labels.join(" ومعه ");
+      return result(`أبشر، فهمت عليك: هذا اختيار يجمع بين ${names}. إذا تفضّل المالح أكثر أو الحلى أخف أقدر أبدّل لك من نفس الأقسام.`, preferenceBundle.map((item) => String(item.id)));
+    }
     return result("ما لقيت صنف متاح في قائمة هذا الفرع يطابق طلبك. جرّب تغيّر الميزانية أو الوصف، ولتفاصيل المكونات اسأل طاقم المطعم.");
   }
   const bundle = budget && generic && !spicy && !notSpicy && !cold && !drink
