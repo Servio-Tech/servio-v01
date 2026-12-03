@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   Alert,
@@ -46,6 +46,12 @@ const copy = {
     preparing: "قيد التحضير",
     ready: "جاهز للتسليم",
     awaiting_payment: "جاهز، بانتظار السداد",
+    payment_pending: "بانتظار إتمام الدفع الإلكتروني",
+    paymentPendingHint: "أكمل الدفع في صفحة Tap. لن يصل الطلب إلى المطبخ حتى يؤكد المتجر نجاح التحصيل.",
+    paymentSuccess: "تم تأكيد الدفع، وأُرسل الطلب إلى المتجر.",
+    paymentFailed: "لم يكتمل الدفع، لذلك لم يُرسل الطلب إلى المطبخ. يمكنك العودة إلى المنيو والمحاولة مجددًا.",
+    paymentProcessing: "جارٍ التحقق من حالة الدفع مع Tap…",
+    paymentVerifyUnavailable: "تعذر التحقق من الدفع الآن. ستتحدث حالة الطلب تلقائيًا عند عودة الاتصال.",
     served: "تم التسليم",
     cancelled: "تم إلغاء الطلب",
     unclaimed: "لم يُستلم الطلب",
@@ -83,6 +89,12 @@ const copy = {
     preparing: "Preparing",
     ready: "Ready for pickup",
     awaiting_payment: "Ready, awaiting payment",
+    payment_pending: "Waiting for online payment",
+    paymentPendingHint: "Complete payment on Tap. The order will not reach the kitchen until the store confirms the charge.",
+    paymentSuccess: "Payment confirmed. Your order has been sent to the store.",
+    paymentFailed: "Payment did not complete, so the order was not sent to the kitchen. Return to the menu to try again.",
+    paymentProcessing: "Checking payment status with Tap…",
+    paymentVerifyUnavailable: "Payment could not be verified right now. Order status will refresh when service is available.",
     served: "Delivered",
     cancelled: "Order cancelled",
     unclaimed: "Not collected",
@@ -167,6 +179,10 @@ function OrderTrackingPage() {
   const [trackingTokenKey, setTrackingTokenKey] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
+  const [paymentNotice, setPaymentNotice] = useState("");
+  const [paymentNoticeSeverity, setPaymentNoticeSeverity] = useState("info");
+  const verifiedPaymentSessions = useRef(new Set());
+  const paymentSessionId = new URLSearchParams(location.search).get("payment_session") || "";
 
   useEffect(() => {
     let token = location.state?.trackingToken || "";
@@ -182,12 +198,63 @@ function OrderTrackingPage() {
   }, [location.state?.trackingToken, storageKey]);
 
   useEffect(() => {
+    if (!paymentSessionId || !trackingToken || !UUID_PATTERN.test(paymentSessionId) || !UUID_PATTERN.test(orderId)) return undefined;
+    if (verifiedPaymentSessions.current.has(paymentSessionId)) return undefined;
+    verifiedPaymentSessions.current.add(paymentSessionId);
+    let active = true;
+    let timer = null;
+    let attempts = 0;
+    const verify = async () => {
+      attempts += 1;
+      setPaymentNotice(text.paymentProcessing);
+      setPaymentNoticeSeverity("info");
+      const { data, error } = await supabase.functions.invoke("tenant-payments", {
+        body: {
+          action: "verify-payment",
+          payment_session_id: paymentSessionId,
+          order_id: orderId,
+          tracking_token: trackingToken,
+        },
+      });
+      if (!active) return;
+      if (error) {
+        if (attempts < 4) timer = window.setTimeout(verify, 4000);
+        else {
+          setPaymentNotice(text.paymentVerifyUnavailable);
+          setPaymentNoticeSeverity("warning");
+          setRefreshKey((key) => key + 1);
+        }
+      } else if (data?.status === "captured") {
+        setPaymentNotice(text.paymentSuccess);
+        setPaymentNoticeSeverity("success");
+        setRefreshKey((key) => key + 1);
+      } else if (data?.status === "failed") {
+        setPaymentNotice(text.paymentFailed);
+        setPaymentNoticeSeverity("error");
+        setRefreshKey((key) => key + 1);
+      } else if (attempts < 8) {
+        timer = window.setTimeout(verify, 4000);
+      } else {
+        setPaymentNotice(text.paymentVerifyUnavailable);
+        setPaymentNoticeSeverity("warning");
+        setRefreshKey((key) => key + 1);
+      }
+    };
+    void verify();
+    return () => {
+      active = false;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [paymentSessionId, orderId, trackingToken, text.paymentProcessing, text.paymentSuccess, text.paymentFailed, text.paymentVerifyUnavailable]);
+
+  useEffect(() => {
     setOrder(null);
     setLoading(true);
     setInvalidLink(false);
     setLoadError("");
     setLastUpdatedAt(null);
     setOpenInvoice(null);
+    setPaymentNotice("");
   }, [slug, orderId]);
 
   useEffect(() => {
@@ -295,7 +362,7 @@ function OrderTrackingPage() {
   const returnTable = order?.table_number || location.state?.tableNumber || new URLSearchParams(location.search).get("table") || "";
   const menuReturnPath = buildCustomerMenuPath(slug, returnTable, location.search);
   const storeName = storeInfo?.store_name || storeInfo?.name || tenant?.name || "SERVIO";
-  const orderStatusColor = order?.status === "cancelled" ? "error" : order?.status === "unclaimed" || order?.status === "awaiting_payment" ? "warning" : trackingStatus === "ready" ? "success" : "primary";
+  const orderStatusColor = order?.status === "cancelled" ? "error" : order?.status === "unclaimed" || order?.status === "awaiting_payment" || order?.status === "payment_pending" ? "warning" : trackingStatus === "ready" ? "success" : "primary";
   const progressValue = trackingStatus === "ready" ? 100 : Math.max(8, (currentStep / (steps.length - 1)) * 100);
   const isPolling = Boolean(order && !FINISHED_STATUSES.has(order.status));
   const lastUpdated = lastUpdatedAt
@@ -372,6 +439,8 @@ function OrderTrackingPage() {
                     <Stack  spacing={1.2} sx={{ py: 3 , alignItems: "center"}}><CircularProgress /><Typography color="text.secondary">{text.loading}</Typography></Stack>
                   ) : order ? (
                     <>
+                      {paymentNotice && <Alert severity={paymentNoticeSeverity} sx={{ borderRadius: 2.5, lineHeight: 1.7 }}>{paymentNotice}</Alert>}
+                      {order.status === "payment_pending" && !paymentNotice && <Alert severity="info" sx={{ borderRadius: 2.5, lineHeight: 1.7 }}>{text.paymentPendingHint}</Alert>}
                       {order.status === "cancelled" || order.status === "unclaimed" ? (
                         <Alert severity={order.status === "cancelled" ? "error" : "warning"} sx={{ borderRadius: 2.5, lineHeight: 1.7 }}>
                           {order.status === "cancelled" ? text.cancelledText : text.unclaimedText}

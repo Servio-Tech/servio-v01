@@ -5,15 +5,20 @@ import CartItemCard from "./CartItemCard";
 import Alert from "@mui/material/Alert";
 import Stack from "@mui/material/Stack";
 import Divider from "@mui/material/Divider";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
+import CircularProgress from "@mui/material/CircularProgress";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 
 // HOOKS
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 // CONTEXTS
@@ -29,6 +34,27 @@ import { getCartLineKey } from "../../utils/cartItemUtils";
 import { getUnavailableCartItemNames, isUnavailableMenuOrderError } from "../../utils/publicOrderErrors";
 import { preserveCustomerContext } from "../../utils/customerMenuNavigation";
 
+const createTrackingToken = () => {
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+};
+
+const createPaymentRequestId = () => {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+
+const hashPaymentSignature = async (signature) => {
+  const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+};
+
 function CartDrawer({ close, cashierMode = false }) {
   const { cartItems, tableNumber, clearCart } = useCart();
   const { addOrder } = useOrders();
@@ -43,6 +69,30 @@ function CartDrawer({ close, cashierMode = false }) {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [menuNeedsRefresh, setMenuNeedsRefresh] = useState(false);
+  const [paymentConfig, setPaymentConfig] = useState({ loading: false, available: false, required: false, error: false });
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const paymentAttemptRef = useRef(null);
+
+  const loadPaymentConfig = async () => {
+    if (!slug || cashierMode) return;
+    setPaymentConfig((current) => ({ ...current, loading: true, error: false }));
+    const { data, error } = await supabase.functions.invoke("tenant-payments", {
+      body: { action: "public-config", slug },
+    });
+    if (error) {
+      setPaymentConfig({ loading: false, available: false, required: false, error: true });
+      return;
+    }
+    setPaymentConfig({ loading: false, available: Boolean(data?.available), required: Boolean(data?.required), error: false });
+  };
+
+  useEffect(() => { void loadPaymentConfig(); }, [slug, cashierMode]);
+  useEffect(() => {
+    if (paymentConfig.required) setPaymentMethod("tap");
+    else if (!paymentConfig.available) setPaymentMethod((current) => current === "tap" ? "cash" : current);
+  }, [paymentConfig.required, paymentConfig.available]);
 
   const totalPrice = cartItems.reduce(
     (acc, item) => acc + (Number(item.price) || 0) * Number(item.quantity || 0),
@@ -68,6 +118,66 @@ function CartDrawer({ close, cashierMode = false }) {
     };
 
     try {
+      if (!cashierMode && paymentMethod === "tap") {
+        if (!paymentConfig.available) throw new Error("PAYMENT_GATEWAY_NOT_ACTIVE");
+        if (!customerName.trim() || !customerEmail.trim()) throw new Error("PAYMENT_CUSTOMER_DETAILS_REQUIRED");
+        const signature = JSON.stringify({
+          slug,
+          branchSlug,
+          items: cartItems,
+          totalPrice,
+          tableNumber: tableNumber || "غير محدد",
+          notes,
+          customerName: customerName.trim(),
+          customerEmail: customerEmail.trim().toLowerCase(),
+        });
+        const signatureHash = await hashPaymentSignature(signature);
+        const attemptStorageKey = `servio.paymentAttempt.${slug}`;
+        if (paymentAttemptRef.current?.signatureHash !== signatureHash) {
+          let savedAttempt = null;
+          try { savedAttempt = JSON.parse(window.sessionStorage.getItem(attemptStorageKey) || "null"); } catch { /* التخزين اختياري */ }
+          const canResume = savedAttempt?.signatureHash === signatureHash &&
+            /^[0-9a-f-]{36}$/i.test(savedAttempt?.requestId || "") && /^[0-9a-f]{64}$/.test(savedAttempt?.trackingToken || "");
+          paymentAttemptRef.current = canResume
+            ? savedAttempt
+            : { signatureHash, requestId: createPaymentRequestId(), trackingToken: createTrackingToken() };
+          try { window.sessionStorage.setItem(attemptStorageKey, JSON.stringify(paymentAttemptRef.current)); } catch { /* التخزين اختياري */ }
+        }
+        const attempt = paymentAttemptRef.current;
+        const { data, error } = await supabase.functions.invoke("tenant-payments", {
+          body: {
+            action: "create-checkout",
+            slug,
+            branch_slug: branchSlug || "main",
+            request_id: attempt.requestId,
+            tracking_token: attempt.trackingToken,
+            items: cartItems,
+            total_price: totalPrice,
+            table_number: tableNumber || "غير محدد",
+            notes,
+            customer_name: customerName.trim(),
+            customer_email: customerEmail.trim().toLowerCase(),
+          },
+        });
+        if (error || !data?.order_id || !data?.tracking_token) throw error || new Error("PAYMENT_START_FAILED");
+        if (data.status !== "captured" && !data.checkout_url) throw new Error("PAYMENT_LINK_MISSING");
+        const orderId = data.order_id;
+        const trackingToken = data.tracking_token;
+        paymentAttemptRef.current = null;
+        try { window.sessionStorage.removeItem(attemptStorageKey); } catch { /* التخزين المحلي اختياري */ }
+        try { window.sessionStorage.setItem(`servio.orderTracking.${slug}.${orderId}`, trackingToken); } catch { /* التخزين المحلي اختياري */ }
+        saveCustomerOrder({ slug, branchSlug, orderId, trackingToken, tableNumber: tableNumber || null, createdAt: data.created_at });
+        clearCart();
+        setNotes("");
+        const trackUrl = `/track/${encodeURIComponent(slug)}/${orderId}?payment_session=${encodeURIComponent(data.payment_session_id)}`;
+        if (data.status === "captured") {
+          navigate(preserveCustomerContext(trackUrl, location.search), { state: { trackingToken, tableNumber: tableNumber || null } });
+          return;
+        }
+        window.location.assign(data.checkout_url);
+        return;
+      }
+
       const result = await addOrder(newOrder);
       if (result?.error || !result?.data) throw result?.error || new Error("لم يصل تأكيد حفظ الطلب");
       const { order_id: orderId, tracking_token: trackingToken } = result.data;
@@ -84,6 +194,11 @@ function CartDrawer({ close, cashierMode = false }) {
       navigate(preserveCustomerContext(`/track/${encodeURIComponent(slug)}/${orderId}`, location.search), { state: { trackingToken, tableNumber: tableNumber || null } });
     } catch (error) {
       console.error("تعذر إرسال الطلب العام:", { code: error?.code, status: error?.status, message: error?.message });
+      const responseStatus = Number(error?.context?.status || error?.status);
+      if (!cashierMode && paymentMethod === "tap" && responseStatus >= 400 && responseStatus < 500) {
+        paymentAttemptRef.current = null;
+        try { window.sessionStorage.removeItem(`servio.paymentAttempt.${slug}`); } catch { /* التخزين المحلي اختياري */ }
+      }
       const errorMessage = String(error?.message || "");
       if (isUnavailableMenuOrderError(error)) {
         setMenuNeedsRefresh(true);
@@ -108,6 +223,14 @@ function CartDrawer({ close, cashierMode = false }) {
           : (isEnglish
             ? "One or more items are no longer available. Refresh the menu, remove unavailable items, and try again. Your cart is saved."
             : "تعذر إرسال الطلب لأن صنفًا أو أكثر لم يعد متاحًا. حدّث المنيو وأزل الصنف غير المتاح؛ ستبقى بقية الأصناف محفوظة."));
+      } else if (/ONLINE_PAYMENT_REQUIRED|PAYMENT_GATEWAY_NOT_ACTIVE/.test(errorMessage)) {
+        setPaymentMethod("tap");
+        void loadPaymentConfig();
+        setSendError(isEnglish
+          ? "This store requires successful online payment. Reload payment options and try again."
+          : "يشترط هذا المتجر نجاح الدفع الإلكتروني. أعد تحميل خيارات الدفع ثم حاول مجددًا.");
+      } else if (errorMessage === "PAYMENT_CUSTOMER_DETAILS_REQUIRED") {
+        setSendError(isEnglish ? "Enter your name and email to continue to Tap." : "أدخل الاسم والبريد الإلكتروني للمتابعة إلى Tap.");
       } else if (/ORDER_ITEM_PRICE_MISMATCH|ORDER_TOTAL_MISMATCH/.test(errorMessage)) {
         setMenuNeedsRefresh(true);
         setSendError(isEnglish
@@ -174,6 +297,61 @@ function CartDrawer({ close, cashierMode = false }) {
               slotProps={{ htmlInput: { "aria-label": isEnglish ? "Optional order notes" : "ملاحظات الطلب الاختيارية", maxLength: 500 } }}
               sx={{ mt: 2, "& .MuiOutlinedInput-root": { borderRadius: "8px", fontSize: ".9rem" }, "& .MuiFormHelperText-root": { textAlign: "end", mx: .5 } }}
             />
+
+            {!cashierMode && paymentConfig.loading && (
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 1.5, color: "text.secondary" }}>
+                <CircularProgress size={16} />
+                <Typography variant="body2">{isEnglish ? "Loading payment options…" : "جارٍ تحميل خيارات الدفع…"}</Typography>
+              </Stack>
+            )}
+            {!cashierMode && paymentConfig.error && (
+              <Alert
+                severity="warning"
+                action={<Button color="inherit" size="small" onClick={() => { void loadPaymentConfig(); }}>{isEnglish ? "Retry" : "إعادة المحاولة"}</Button>}
+                sx={{ mt: 1.5, borderRadius: 2 }}
+              >
+                {isEnglish ? "Payment options could not be loaded. Cash may be unavailable if the store requires online payment." : "تعذر تحميل خيارات الدفع. قد لا يتاح النقد إذا كان المتجر يشترط الدفع الإلكتروني."}
+              </Alert>
+            )}
+            {!cashierMode && paymentConfig.available && (
+              <FormControl sx={{ mt: 1.5 }}>
+                <Typography variant="subtitle2" fontWeight={900} sx={{ mb: .5 }}>
+                  {isEnglish ? "Payment method" : "طريقة الدفع"}
+                </Typography>
+                <RadioGroup row value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}>
+                  {!paymentConfig.required && (
+                    <FormControlLabel value="cash" control={<Radio />} label={isEnglish ? "Cash at the store" : "نقدًا لدى المتجر"} />
+                  )}
+                  <FormControlLabel value="tap" control={<Radio />} label={isEnglish ? "Pay online with Tap" : "الدفع الإلكتروني عبر Tap"} />
+                </RadioGroup>
+                {paymentConfig.required && (
+                  <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.65 }}>
+                    {isEnglish ? "This store requires successful payment before the kitchen receives the order." : "يشترط هذا المتجر نجاح الدفع قبل وصول الطلب إلى المطبخ."}
+                  </Typography>
+                )}
+              </FormControl>
+            )}
+            {!cashierMode && paymentMethod === "tap" && (
+              <Stack spacing={1.2} sx={{ mt: 1.5 }}>
+                <TextField
+                  fullWidth
+                  label={isEnglish ? "Your name" : "الاسم"}
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value.slice(0, 120))}
+                  autoComplete="name"
+                  disabled={sending}
+                />
+                <TextField
+                  fullWidth
+                  type="email"
+                  label={isEnglish ? "Email for the payment receipt" : "البريد الإلكتروني لإيصال الدفع"}
+                  value={customerEmail}
+                  onChange={(event) => setCustomerEmail(event.target.value.slice(0, 254))}
+                  autoComplete="email"
+                  disabled={sending}
+                />
+              </Stack>
+            )}
           </>
         ) : (
           <Stack sx={{ flex: 1, justifyContent: "center", alignItems: "center", textAlign: "center", px: 2, py: 4 }} spacing={1.2}>
@@ -247,7 +425,9 @@ function CartDrawer({ close, cashierMode = false }) {
         >
           {sending
             ? (isEnglish ? "Sending order…" : "جارٍ إرسال الطلب…")
-            : (isEnglish ? "Place order" : "تأكيد وإرسال الطلب")}
+            : (paymentMethod === "tap" && !cashierMode
+              ? (isEnglish ? "Continue to Tap" : "المتابعة إلى Tap")
+              : (isEnglish ? "Place order" : "تأكيد وإرسال الطلب"))}
         </Button>
       </Box> : (
         <Box sx={{ px: 2, pb: "calc(16px + env(safe-area-inset-bottom, 0px))" }}>
