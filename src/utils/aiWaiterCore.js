@@ -28,6 +28,9 @@ export function getCustomerItem(item) {
 
 export function getBudgetConstraint(value) {
   const number = "(\\d+(?:\\.\\d+)?)";
+  const wordAmounts = { عشر: 10, عشرين: 20, ثلاثين: 30, اربعين: 40, خمسين: 50, ستين: 60, سبعين: 70, ثمانين: 80, تسعين: 90, مئه: 100, ميه: 100 };
+  const wordMatch = value.match(/(?:ميزاني(?:تي|ه)|budget(?: of)?)\s*(عشر|عشرين|ثلاثين|اربعين|خمسين|ستين|سبعين|ثمانين|تسعين|مئه|ميه)(?=$|[\s،.!؟])/);
+  if (wordMatch) return { amount: wordAmounts[wordMatch[1]], inclusive: true, phrase: wordMatch[0] };
   const inclusive = [
     `(?:اقل من او يساوي|اقل من او تساوي|لا يزيد عن|ما يزيد عن|لا يتجاوز|ما يتجاوز|بحد اقصي|حد اقصي|حتى|حتي|لحد|بحدود|ميزاني(?:تي|ه)|budget(?: of)?|up to|at most|no more than|<=)\\s*${number}`,
     `${number}\\s*(?:ريال|ر\\.?س\\.?|sar)?\\s*(?:او اقل|او اقل من ذلك|or less|or under)`,
@@ -52,7 +55,7 @@ const DESSERT = /حلى|حلويات|كيك|تشيز ?كيك|براوني|كوك
 const ALLERGY = /حساسيه|تحسس|حساسي|\b(?:allerg\w*|celiac|coeliac)\b|خالي(?:ه)? من|بدون (?:مكسرات|جلوتين|غلوتين|حليب|بيض)|\b(?:nut[- ]free|gluten[- ]free|dairy[- ]free)\b/;
 const INGREDIENT_EXCLUSION = /بدون\s+(?!(?:حار(?:ه)?|سبايسي|شطه)(?:\s|$))\S+|\bwithout\s+(?!(?:spice|spicy|heat)\b)\w+|\b\w+[- ]free\b/;
 const INGREDIENT_QUESTION = /مكونات|يحتوي|يتكون|(?:^|\s)فيه(?:ا)?(?:\s|[؟?]|$)|\b(?:ingredients?|contains?)\b/;
-const STOP_WORDS = new Set(normalize("ابغى ابغي ابي اريد عايز احتاج ممكن لو سمحت لي لنا عندكم عندك وش ايش شنو تنصح تنصحني تقترح تقترحون تقترح لي رشح رشحلي اقترح اعطني عطيني شيء شي حاجه اكل صنف اصناف وجبه خيارات خيار من المنيو القائمه اليوم متوفر متوفره عند حار حاره سبايسي شطه بارد بارده مثلج مثلجه ايس مشروب مشروبات غير بدون مو مش ليس لا ريال ر س sar budget under below less than up to at most no more or equal i want would like please recommend suggest something some a an the for me food dish dishes menu available drink drinks cold iced spicy hot non not mild او اقل حتى حتي لحد بحدود بحد اقصي حد ما يزيد عن يتجاوز و وابي وابغي وابغى").split(" "));
+const STOP_WORDS = new Set(normalize("ابغى ابغي ابي اريد عايز احتاج ممكن لو سمحت لي لنا عندكم عندك عندي معي وش ايش شنو تنصح تنصحني تقترح تقترحون تقترح لي رشح رشحلي اقترح اعطني عطيني شيء شي حاجه اكل صنف اصناف وجبه خيارات خيار من المنيو القائمه اليوم متوفر متوفره عند حار حاره سبايسي شطه بارد بارده مثلج مثلجه ايس مشروب مشروبات غير بدون مو مش ليس لا ريال ر س sar budget under below less than up to at most no more or equal i want would like please recommend suggest something some a an the for me food dish dishes menu available drink drinks cold iced spicy hot non not mild او اقل حتى حتي لحد بحدود بحد اقصي حد ما يزيد عن يتجاوز و وابي وابغي وابغى").split(" "));
 STOP_WORDS.add("ترشح");
 STOP_WORDS.add("ميزانيتي");
 STOP_WORDS.add("ميزانيه");
@@ -100,6 +103,43 @@ function buildSalesBundle(menu, categoryNames) {
   const dessert = menu.filter((item) => isDessertItem(item, categoryNames)).sort((a, b) => Number(b.price) - Number(a.price))[0];
   const selected = [food, drink, dessert].filter(Boolean);
   return selected.length >= 2 ? selected : [...menu].sort((a, b) => Number(b.price) - Number(a.price)).slice(0, 3);
+}
+
+function responseVariant(value, count) {
+  if (normalize(value).includes("عندي")) return count > 1 ? 1 : 0;
+  if (/(?:عشرين|ثلاثين|اربعين|خمسين|ستين|سبعين|ثمانين|تسعين)/.test(normalize(value))) return count > 2 ? 2 : 0;
+  const score = [...String(value)].reduce((sum, character) => sum + character.charCodeAt(0), 0);
+  return count ? score % count : 0;
+}
+
+function itemLabel(item) {
+  return `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`;
+}
+
+function budgetSuggestion(value, bundle) {
+  const labels = bundle.items.map(itemLabel);
+  const first = labels[0];
+  const second = labels[1];
+  const third = labels[2];
+  const total = bundle.total.toLocaleString("ar-SA", { maximumFractionDigits: 2 });
+  const options = [
+    `بـ${total} ر.س أرشح لك ${first} ومعه ${second}${third ? `، واختمها بـ${third}` : ""}. اختيار مرتب ومشبع، وإذا تفضّل شيء أخف أبدّل لك أحدها.`,
+    `خلّها كذا: ${first} مع ${second}${third ? `، و${third} للتحلية` : ""}. الإجمالي ${total} ر.س، ويبقى لك مجال بسيط إذا حبيت تغيّر ذوقك.`,
+    `أنسب طلب لميزانيتك: ${first} و${second}${third ? ` و${third}` : ""}، بإجمالي ${total} ر.س. كذا تجمع طبقك مع الإضافة المناسبة بدون ما تتجاوز حدك.`,
+    `أشوف ${first} مناسب لك، ومعه ${second}${third ? ` وبعدها ${third}` : ""}. يطلع الحساب ${total} ر.س؛ تبغى أضبطه لك بطابع أخف أو أشبع؟`,
+  ];
+  return options[responseVariant(value, options.length)];
+}
+
+function salesSuggestion(value, bundle) {
+  const labels = bundle.map(itemLabel);
+  const [first, second, third] = labels;
+  const options = [
+    `أرشح لك ${first}، ومعه ${second}${third ? ` و${third}` : ""}؛ تركيبة حلوة وتناسب بداية الطلب.`,
+    `لو مكانك أبدأ بـ${first} وأضيف ${second}${third ? `، والتحلية ${third}` : ""}. غالبًا بتكون اختيارات موفقة.`,
+    `عندي لك اقتراح جاهز: ${first} مع ${second}${third ? `، وإذا تحب الحلى فـ${third}` : ""}.`,
+  ];
+  return options[responseVariant(value, options.length)];
 }
 
 function result(reply, itemIds = [], checkout = false) {
@@ -170,13 +210,12 @@ export function getFallbackWaiterResponse(text, items, categories = []) {
   const bundle = budget && generic && !spicy && !notSpicy && !cold && !drink
     ? buildBudgetBundle(menu, budget, categoryNames) : null;
   if (bundle) {
-    const names = bundle.items.map((item) => `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`).join(" + ");
-    return result(`أبشر! رتبت لك كومبو يرفع قيمة طلبك بدون ما يتجاوز ميزانيتك: ${names}. الإجمالي ${bundle.total.toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س، وإذا ودك أبدّل لك أحدها قل لي ذوقك.`, bundle.items.map((item) => String(item.id)));
+    return result(budgetSuggestion(value, bundle), bundle.items.map((item) => String(item.id)));
   }
   if (generic && !budget && !spicy && !notSpicy && !cold && !drink) {
     const salesBundle = buildSalesBundle(menu, categoryNames);
-    const names = salesBundle.map((item) => `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`).join(" + ");
-    return result(`هلا والله! إذا ودك باقتراح يضبط معك، أرشح لك: ${names}. اخترها كوجبة متكاملة أو قل لي ميزانيتك وأرتبها لك على قدّها. التفاصيل المعروضة هي المرجع، ولأي مكونات غير مذكورة تأكد من طاقم المطعم.`, salesBundle.map((item) => String(item.id)));
+    const safety = " التفاصيل المعروضة هي المرجع، ولأي مكونات غير مذكورة تأكد من طاقم المطعم.";
+    return result(`${salesSuggestion(value, salesBundle)}${safety}`, salesBundle.map((item) => String(item.id)));
   }
   const selected = [...matches].sort((a, b) => budget ? Number(a.price) - Number(b.price) : 0).slice(0, 3);
   const names = selected.map((item) => `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`).join("، ");

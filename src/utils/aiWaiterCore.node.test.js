@@ -78,8 +78,14 @@ describe("current-menu fallback constraints", () => {
     assert.equal(response.item_ids.length, 2);
     const total = response.item_ids.reduce((sum, id) => sum + Number(items.find((item) => item.id === id)?.promotionPrice || items.find((item) => item.id === id)?.price), 0);
     assert.equal(total, 30);
-    assert.match(response.reply, /كومبو/);
+    assert.doesNotMatch(response.reply, /كومبو|يرفع قيمة طلبك|زيادة المبيعات|خطة بيع/);
     assert.match(response.reply, /الإجمالي/);
+  });
+  test("budget replies sound like varied waiter recommendations", () => {
+    const replies = ["ميزانيتي ٣٠", "عندي ٣٠ ريال", "ميزانيتي ثلاثين"]
+      .map((text) => getFallbackWaiterResponse(text, items, categories).reply);
+    assert.equal(new Set(replies).size, replies.length);
+    for (const reply of replies) assert.doesNotMatch(reply, /كومبو|يرفع قيمة|زيادة المبيعات|خطة بيع|حسب الخوارزمية/);
   });
   test("strict generic budgets never include a bundle at the exact boundary", () => {
     const response = getFallbackWaiterResponse("ميزانيتي أقل من ٣٠ ريال", items, categories);
