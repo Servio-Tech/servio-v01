@@ -1,0 +1,125 @@
+// Browser-safe, deterministic helpers. Always pass only the current tenant/branch menu.
+const MAX_REPLY = 1200;
+
+function normalize(text) {
+  return String(text ?? "").normalize("NFKC").toLowerCase()
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/٫/g, ".").replace(/٬/g, "").replace(/\s+/g, " ").trim();
+}
+
+/** A checkout signal only; never creates, submits, or pays for an order. */
+export function isCheckoutIntent(text) {
+  const value = normalize(text);
+  if (/(?:لا|مو|ما|ليس|لسه|للحين)\s+(?:ابي\s+|ابغي\s+|تبغي\s+)?(?:تطلب|اطلب|طلب|تجهز|جهز|تعتمد|اعتمد|اعتماد|ترسل|ارسل|دفع|ادفع)|(?:don't|do not|not ready|cancel)\b|(?:كيف|شلون|كيفيه)\s+(?:اطلب|الطلب|ادفع)|\bhow (?:do i|to) (?:order|pay|checkout)\b/.test(value)) return false;
+  return /(?:^|[\s،.!؟])(?:جهز(?:وا)? لي|اطلب(?:وا)? لي|خلاص\s+(?:اعتمد|اعتماد)(?:\s+الطلب)?|اعتمد\s+(?:الطلب|طلبي)|اكد\s+(?:الطلب|طلبي)|ارسل\s+(?:الطلب|طلبي)|ابغ[يى]\s+(?:اخلص|اكمل)\s+الطلب|ابي\s+(?:اخلص|اكمل)\s+الطلب)(?:$|[\s،.!؟])|\b(?:checkout|check out|place (?:my |the )?order|confirm (?:my |the )?order|ready to order)\b/.test(value);
+}
+
+/** Exactly the customer price rule in MenuItemCard; never mutates the source item. */
+export function getCustomerItem(item) {
+  if (!item || typeof item !== "object") return item;
+  const hasPromotion = Boolean(item.promotionName)
+    && Number.isFinite(Number(item.promotionPrice))
+    && Number(item.promotionPrice) < Number(item.price || 0);
+  return hasPromotion ? { ...item, price: Number(item.promotionPrice) } : item;
+}
+
+function budgetConstraint(value) {
+  const number = "(\\d+(?:\\.\\d+)?)";
+  const inclusive = [
+    `(?:اقل من او يساوي|اقل من او تساوي|لا يزيد عن|ما يزيد عن|لا يتجاوز|ما يتجاوز|بحد اقصي|حد اقصي|حتى|حتي|لحد|بحدود|ميزاني(?:تي|ه)|budget(?: of)?|up to|at most|no more than|<=)\\s*${number}`,
+    `${number}\\s*(?:ريال|ر\\.?س\\.?|sar)?\\s*(?:او اقل|او اقل من ذلك|or less|or under)`,
+    `(?:under|below|less than|اقل من|تحت|دون)\\s*${number}\\s*(?:ريال|ر\\.?س\\.?|sar)?\\s*(?:او اقل|or equal(?: to)?)`,
+  ];
+  for (const pattern of inclusive) {
+    const match = value.match(new RegExp(pattern));
+    if (match) return { amount: Number(match[1]), inclusive: true, phrase: match[0] };
+  }
+  const strict = value.match(new RegExp(`(?:اقل من|تحت|دون|under|below|less than|<)\\s*${number}`));
+  if (strict) return { amount: Number(strict[1]), inclusive: false, phrase: strict[0] };
+  const currency = value.match(new RegExp(`${number}\\s*(?:ريال|ر\\.?س\\.?|sar)(?=$|[\\s،.!؟])`));
+  if (currency) return { amount: Number(currency[1]), inclusive: true, phrase: currency[0] };
+  return null;
+}
+
+const SPICY = /(?:^|[\s,،;/.-])(?:حار(?:ه)?|سبايسي|شطة|شطه|spicy|chilli|chili|hot spicy)(?:$|[\s,،;/.-])/;
+const NOT_SPICY = /(?:غير|مو|مش|بدون|ليس|لا)\s+(?:حار(?:ه)?|سبايسي|شطه)|(?:not|non)[ -]?spicy|(?:no|without)\s+spice|mild/;
+const COLD = /بارد(?:ه)?|مثلج(?:ه)?|(?:^|[\s,،;/.-])ايس(?:د)?(?:$|[\s,،;/.-])|\b(?:cold|iced|ice|chilled)\b/;
+const DRINK = /مشروب|عصير|قهوه|شاي|موهيتو|كولا|مياه|ماء|لاتيه|كابتشينو|اسبريسو|\b(?:drink|beverage|juice|coffee|tea|mojito|cola|water|latte|lemonade|soda)\b/;
+const ALLERGY = /حساسيه|تحسس|حساسي|\b(?:allerg\w*|celiac|coeliac)\b|خالي(?:ه)? من|بدون (?:مكسرات|جلوتين|غلوتين|حليب|بيض)|\b(?:nut[- ]free|gluten[- ]free|dairy[- ]free)\b/;
+const INGREDIENT_EXCLUSION = /بدون\s+(?!(?:حار(?:ه)?|سبايسي|شطه)(?:\s|$))\S+|\bwithout\s+(?!(?:spice|spicy|heat)\b)\w+|\b\w+[- ]free\b/;
+const INGREDIENT_QUESTION = /مكونات|يحتوي|يتكون|(?:^|\s)فيه(?:ا)?(?:\s|[؟?]|$)|\b(?:ingredients?|contains?)\b/;
+const STOP_WORDS = new Set(normalize("ابغى ابغي ابي اريد عايز احتاج ممكن لو سمحت لي لنا عندكم عندك وش ايش شنو تنصح تنصحني تقترح تقترحون تقترح لي رشح رشحلي اقترح اعطني عطيني شيء شي حاجه اكل صنف اصناف وجبه خيارات خيار من المنيو القائمه اليوم متوفر متوفره عند حار حاره سبايسي شطه بارد بارده مثلج مثلجه ايس مشروب مشروبات غير بدون مو مش ليس لا ريال ر س sar budget under below less than up to at most no more or equal i want would like please recommend suggest something some a an the for me food dish dishes menu available drink drinks cold iced spicy hot non not mild او اقل حتى حتي لحد بحدود بحد اقصي حد ما يزيد عن يتجاوز و وابي وابغي وابغى").split(" "));
+STOP_WORDS.add("ترشح");
+
+function result(reply, itemIds = [], checkout = false) {
+  return { reply: reply.slice(0, MAX_REPLY), item_ids: itemIds.slice(0, 3), checkout, mode: "fallback" };
+}
+
+/** Local fallback is stateless and uses only supplied current-menu names/descriptions/categories. */
+export function getFallbackWaiterResponse(text, items, categories = []) {
+  const value = normalize(text);
+  const checkout = isCheckoutIntent(text);
+  if (ALLERGY.test(value) || INGREDIENT_EXCLUSION.test(value)) {
+    return result("سلامتك أهم شيء. ما أقدر أضمن أن أي صنف مناسب للحساسية أو خالٍ من مكونات معيّنة؛ تأكد مع طاقم المطعم عن المكونات والتلوث المتبادل قبل الطلب.", [], checkout);
+  }
+  if (checkout) {
+    return result("أبشر! راجع الأصناف والكميات في السلة وكمل من صفحة إتمام الطلب. ما تم إرسال طلب أو دفع أي مبلغ من المحادثة.", [], true);
+  }
+  const categoryNames = new Map((Array.isArray(categories) ? categories : [])
+    .filter((category) => category && category.id != null)
+    .map((category) => [String(category.id), normalize(category.name)]));
+  const menu = (Array.isArray(items) ? items : []).filter((item) => item && item.id != null
+    && item.available !== false && typeof item.name === "string" && item.name.trim())
+    .map(getCustomerItem)
+    .filter((item) => item.price !== null && item.price !== "" && Number.isFinite(Number(item.price)) && Number(item.price) >= 0);
+  if (!menu.length) return result("هلا والله! ما عندي أصناف متاحة من قائمة هذا الفرع الحين. جرّب تحديث المنيو أو اسأل طاقم المطعم.");
+  if (INGREDIENT_QUESTION.test(value)) {
+    const queryWords = value.replace(/مكونات|يحتوي|يتكون|فيها|فيه|\b(?:ingredients?|contains?|what|are|the|of|does|have)\b/g, " ")
+      .split(/[^\p{L}\p{N}]+/u).map((word) => word.replace(/^ال/, ""))
+      .filter((word) => word.length > 1 && !STOP_WORDS.has(word) && !["هل", "هذا", "هذه"].includes(word));
+    const selected = queryWords.length ? menu.filter((item) => {
+      const title = normalize(`${item.name} ${categoryNames.get(String(item.category_id)) || ""}`);
+      return queryWords.every((word) => title.includes(word));
+    }).slice(0, 3) : [];
+    const known = selected.filter((item) => Array.isArray(item.ingredient_names) && item.ingredient_names.some((name) => typeof name === "string" && name.trim()));
+    if (!known.length) {
+      const description = selected[0]?.description ? ` الوصف المكتوب: «${String(selected[0].description).slice(0, 400)}».` : "";
+      return result(`ما عندي قائمة مكونات معلنة لهذا الصنف.${description} راجع طاقم المطعم؛ ما أقدر أستنتج مكونات غير مذكورة أو أضمن خلو الصنف منها.`);
+    }
+    const details = known.map((item) => {
+      const names = item.ingredient_names.filter((name) => typeof name === "string" && name.trim()).slice(0, 12).map((name) => name.trim().slice(0, 60));
+      return `${item.name.slice(0, 100)}: ${names.join("، ")}`;
+    }).join("؛ ");
+    return result(`هذه مكونات معلنة وليست وصفة كاملة ولا ضماناً للحساسية؛ تأكد مع طاقم المطعم عن المكونات والتلوث المتبادل قبل الطلب. المكونات المعلنة في المنيو: ${details}.`, known.map((item) => String(item.id)));
+  }
+
+  const budget = budgetConstraint(value);
+  const notSpicy = NOT_SPICY.test(value);
+  const spicy = !notSpicy && SPICY.test(value);
+  const cold = COLD.test(value);
+  const drink = DRINK.test(value) || cold;
+  let search = budget ? value.replace(budget.phrase, " ") : value;
+  if (notSpicy) search = search.replace(NOT_SPICY, " ");
+  search = search.replace(/\d+(?:\.\d+)?/g, " ");
+  const terms = search.split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1 && !STOP_WORDS.has(word));
+  const greeting = /^(?:هلا(?: والله)?|السلام عليكم|مرحبا|اهلا|hello|hi)[.!؟\s]*$/.test(value);
+  const generic = !terms.length || greeting;
+  const matches = menu.filter((item) => {
+    const searchable = normalize(`${item.name} ${item.description || ""} ${categoryNames.get(String(item.category_id)) || ""}`);
+    if (budget && !(budget.inclusive ? Number(item.price) <= budget.amount : Number(item.price) < budget.amount)) return false;
+    if (spicy && (!SPICY.test(searchable) || NOT_SPICY.test(searchable))) return false;
+    if (notSpicy && !NOT_SPICY.test(searchable)) return false; // Lack of a spicy label is not evidence of mildness.
+    if (cold && !COLD.test(searchable)) return false;
+    if (drink && !DRINK.test(searchable)) return false;
+    return generic || terms.every((term) => searchable.includes(term));
+  });
+  if (!matches.length) {
+    return result("ما لقيت صنف متاح في قائمة هذا الفرع يطابق طلبك. جرّب تغيّر الميزانية أو الوصف، ولتفاصيل المكونات اسأل طاقم المطعم.");
+  }
+  const selected = [...matches].sort((a, b) => budget ? Number(a.price) - Number(b.price) : 0).slice(0, 3);
+  const names = selected.map((item) => `${item.name.slice(0, 160)} (${Number(item.price).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س)`).join("، ");
+  return result(`هلا والله! من القائمة المتاحة أقترح عليك: ${names}. اختر اللي يناسبك، والتفاصيل المعروضة هي المرجع؛ لأي مكونات غير مذكورة تأكد مع الطاقم.`, selected.map((item) => String(item.id)));
+}

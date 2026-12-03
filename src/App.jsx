@@ -19,6 +19,7 @@ const CartRoute = lazy(() => import("./routes/CartRoute"));
 const ServiceRoute = lazy(() => import("./routes/ServiceRoute"));
 const ReviewRoute = lazy(() => import("./routes/ReviewRoute"));
 const StaffRoute = lazy(() => import("./routes/StaffRoute"));
+const AIChatRoute = lazy(() => import("./routes/AIChatRoute"));
 
 function CashierLoginRoute() {
   const { slug } = useParams();
@@ -59,6 +60,7 @@ function App() {
             <Route path="/service/:slug/:tableNumber?" element={<ServiceRoute />} />
             <Route path="/review/:slug/:tableNumber?" element={<ReviewRoute />} />
             <Route path="/menu/:slug/:tableNumber?" element={<MenuRoute />} />
+            <Route path="/chat/:slug/:tableNumber?" element={<AIChatRoute />} />
             <Route path="/:slug/:tableNumber?" element={<MenuRoute />} />
           </Route>
           <Route path="/dashboard/pos" element={<StaffRoute role="cashier" redirectTo="/dashboard" />} />

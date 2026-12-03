@@ -33,6 +33,7 @@ import { saveCustomerOrder } from "../../utils/customerTracking";
 import { getCartLineKey } from "../../utils/cartItemUtils";
 import { getUnavailableCartItemNames, isUnavailableMenuOrderError } from "../../utils/publicOrderErrors";
 import { preserveCustomerContext } from "../../utils/customerMenuNavigation";
+import { useCustomerCheckout } from "../../context/CustomerCheckoutContext";
 
 const createTrackingToken = () => {
   const bytes = new Uint8Array(32);
@@ -55,12 +56,13 @@ const hashPaymentSignature = async (signature) => {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 };
 
-function CartDrawer({ close, cashierMode = false }) {
+function CartDrawer({ close, cashierMode = false, compact = false, onSendingChange }) {
   const { cartItems, tableNumber, clearCart } = useCart();
   const { addOrder } = useOrders();
   const { slug, storeInfo } = useTenant();
   const { branchSlug } = useBranch();
   const { refreshMenu } = useMenu();
+  const sharedCheckout = useCustomerCheckout();
   const navigate = useNavigate();
   const location = useLocation();
   const { language } = useLanguage();
@@ -74,6 +76,9 @@ function CartDrawer({ close, cashierMode = false }) {
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const paymentAttemptRef = useRef(null);
+  const sendingRef = useRef(false);
+
+  useEffect(() => { onSendingChange?.(sending); }, [sending, onSendingChange]);
 
   const loadPaymentConfig = async () => {
     if (!slug || cashierMode) return;
@@ -105,7 +110,10 @@ function CartDrawer({ close, cashierMode = false }) {
     { minimumFractionDigits: 2, maximumFractionDigits: 2 },
   );
   const handleConfirmOrder = async () => {
-    if (cartItems.length === 0 || sending) return;
+    if (cartItems.length === 0 || sendingRef.current || (compact && !cashierMode && (paymentConfig.loading || paymentConfig.error))) return;
+    const submissionToken = sharedCheckout?.beginSubmission();
+    if (sharedCheckout && !submissionToken) return;
+    sendingRef.current = true;
     setSending(true);
     setSendError("");
     setMenuNeedsRefresh(false);
@@ -242,6 +250,8 @@ function CartDrawer({ close, cashierMode = false }) {
           : "تعذر إرسال الطلب الآن. تحقق من الاتصال وحاول مرة أخرى؛ سلتك محفوظة.");
       }
     } finally {
+      sendingRef.current = false;
+      if (submissionToken) sharedCheckout.finishSubmission(submissionToken);
       setSending(false);
     }
   };
@@ -279,7 +289,13 @@ function CartDrawer({ close, cashierMode = false }) {
           <>
             <Stack spacing={1.2}>
             {cartItems.map((item) => (
-              <CartItemCard key={getCartLineKey(item)} cartItemDetails={item} disabled={sending} />
+              compact ? <Box key={getCartLineKey(item)} sx={{ display: "flex", justifyContent: "space-between", gap: 1, py: .8, borderBottom: "1px solid", borderColor: "divider" }}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontWeight: 800, overflowWrap: "anywhere" }}>{item.quantity} × {item.name}</Typography>
+                  {!!item.selected_addons?.length && <Typography variant="caption" color="text.secondary">{item.selected_addons.map((addon) => addon.name).join("، ")}</Typography>}
+                </Box>
+                <Typography sx={{ fontWeight: 800, flexShrink: 0 }}>{formatPrice(Number(item.price) * Number(item.quantity))} {currency}</Typography>
+              </Box> : <CartItemCard key={getCartLineKey(item)} cartItemDetails={item} disabled={sending} />
             ))}
             </Stack>
 
@@ -313,6 +329,9 @@ function CartDrawer({ close, cashierMode = false }) {
                 {isEnglish ? "Payment options could not be loaded. Cash may be unavailable if the store requires online payment." : "تعذر تحميل خيارات الدفع. قد لا يتاح النقد إذا كان المتجر يشترط الدفع الإلكتروني."}
               </Alert>
             )}
+            {compact && !paymentConfig.available && !paymentConfig.loading && !paymentConfig.error && <Typography variant="body2" sx={{ mt: 1.5, fontWeight: 800 }}>
+              {isEnglish ? "Payment: cash at the store" : "طريقة الدفع: نقدًا لدى المتجر"}
+            </Typography>}
             {!cashierMode && paymentConfig.available && (
               <FormControl sx={{ mt: 1.5 }}>
                 <Typography variant="subtitle2" fontWeight={900} sx={{ mb: .5 }}>
@@ -419,7 +438,7 @@ function CartDrawer({ close, cashierMode = false }) {
           fullWidth
           variant="contained"
           size="large"
-          disabled={sending}
+          disabled={sending || sharedCheckout?.isSending || (compact && !cashierMode && (paymentConfig.loading || paymentConfig.error))}
           onClick={handleConfirmOrder}
           sx={{ minHeight: 50, borderRadius: "8px", fontWeight: 850, fontSize: "1rem" }}
         >

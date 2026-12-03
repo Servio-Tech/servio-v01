@@ -1,8 +1,34 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const aiWaiterDevApi = {
+  name: 'servio-ai-waiter-dev-api',
+  configureServer(server) {
+    const env = loadEnv(server.config.mode, server.config.root, '');
+    for (const key of ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_KEY', 'SERVIO_AI_API_KEY', 'SERVIO_AI_BASE_URL', 'SERVIO_AI_MODEL', 'GEMINI_API_KEY', 'GEMINI_MODEL']) {
+      if (env[key]) process.env[key] = env[key];
+    }
+    server.middlewares.use('/api/ai-waiter', async (req, res) => {
+      res.status = (code) => { res.statusCode = code; return res; };
+      res.json = (data) => { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(data)); };
+      try {
+        let body = '';
+        for await (const chunk of req) {
+          body += chunk;
+          if (Buffer.byteLength(body) > 24000) { res.status(413).json({ error: 'REQUEST_TOO_LARGE' }); return; }
+        }
+        req.body = body ? JSON.parse(body) : {};
+        const { default: handler } = await import('./api/ai-waiter.js');
+        await handler(req, res);
+      } catch {
+        if (!res.writableEnded) res.status(400).json({ error: 'AI_REQUEST_FAILED' });
+      }
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), aiWaiterDevApi],
   server: {
     port: 3000,
   },

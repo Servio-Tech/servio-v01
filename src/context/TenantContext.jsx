@@ -5,14 +5,14 @@ import { resolveSubscriptionProfile, SUBSCRIPTION_RECHECK_MS, withSubscriptionTi
 
 const TenantContext = createContext(null);
 // هذه المسارات تخص التطبيق نفسه وليست معرف متجر؛ جميع المسارات الأخرى قد تحمل slug لمتجر عام.
-const RESERVED_ROUTES = new Set(["login", "register", "dashboard", "manager", "menu", "cashier", "auth", "track", "cart", "service", "review", "owner-console"]);
+const RESERVED_ROUTES = new Set(["login", "register", "dashboard", "manager", "menu", "cashier", "auth", "track", "cart", "chat", "service", "review", "owner-console"]);
 
 function getRouteContext(pathname) {
   const parts = pathname.split("/").filter(Boolean);
   if (parts[0] === "owner-console") return { slug: null, tableNumber: null, isTracking: false, isOwner: true };
   if (parts[0] === "track") return { slug: parts[1] || null, tableNumber: null, isTracking: true };
   if (parts[0] === "menu") return { slug: parts[1] || null, tableNumber: parts[2] || null, isTracking: false };
-  if (parts[0] === "cart" || parts[0] === "service" || parts[0] === "review")
+  if (parts[0] === "cart" || parts[0] === "chat" || parts[0] === "service" || parts[0] === "review")
     return { slug: parts[1] || null, tableNumber: parts[2] || null, isTracking: false };
   if (parts[0] && !RESERVED_ROUTES.has(parts[0])) return { slug: parts[0], tableNumber: parts[1] || null, isTracking: false };
   return {

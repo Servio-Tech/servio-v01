@@ -4,8 +4,10 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { useLocation } from "react-router-dom";
 import supabase from "../supabase";
 import { useTenant } from "./TenantContext";
 import { canAddBranch, getBranchLimit } from "../utils/planCapabilities";
@@ -21,10 +23,14 @@ const slugify = (value) =>
 
 export function BranchProvider({ children }) {
   const { tenantId, slug: tenantSlug, isPublic, loading: tenantLoading } = useTenant();
+  const { search } = useLocation();
   const publicBranchSlug = useMemo(
-    () => new URLSearchParams(window.location.search).get("branch") || null,
-    [],
+    () => new URLSearchParams(search).get("branch") || null,
+    [search],
   );
+  const branchScope = JSON.stringify([tenantId, tenantSlug, isPublic, publicBranchSlug]);
+  const [resolutionKey, setResolutionKey] = useState(null);
+  const branchGeneration = useRef(0);
   const [branches, setBranches] = useState([]);
   const [selectedBranchId, setSelectedBranchId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -35,9 +41,11 @@ export function BranchProvider({ children }) {
   const [subscriptionError, setSubscriptionError] = useState("");
 
   const loadBranches = useCallback(async () => {
+    const generation = ++branchGeneration.current;
     if (tenantLoading || !tenantId) {
       setBranches([]);
       setSelectedBranchId(null);
+      setResolutionKey(branchScope);
       setLoading(false);
       return;
     }
@@ -51,11 +59,13 @@ export function BranchProvider({ children }) {
           .eq("tenant_id", tenantId)
           .eq("is_active", true)
           .order("created_at", { ascending: true });
+    if (generation !== branchGeneration.current) return;
     const { data, error: loadError } = result;
     if (loadError) {
       setError(loadError.message);
       setBranches([]);
       setSelectedBranchId(null);
+      setResolutionKey(branchScope);
       setLoading(false);
       return;
     }
@@ -69,12 +79,15 @@ export function BranchProvider({ children }) {
       preferred = next.find((branch) => branch.id === saved)?.id;
       if (!preferred && next.length) {
         const { data: cashierBranch } = await supabase.rpc("current_user_branch_id");
+        if (generation !== branchGeneration.current) return;
         preferred = next.find((branch) => branch.id === cashierBranch)?.id;
       }
     }
+    if (generation !== branchGeneration.current) return;
     setSelectedBranchId(preferred || next[0]?.id || null);
+    setResolutionKey(branchScope);
     setLoading(false);
-  }, [tenantId, tenantLoading, isPublic, publicBranchSlug, tenantSlug]);
+  }, [tenantId, tenantLoading, isPublic, publicBranchSlug, tenantSlug, branchScope]);
 
   // الباقة وعدد الفروع محفوظان في قاعدة البيانات؛ إخفاء الزر ليس بديلًا عن حد الخادم.
   const loadSubscription = useCallback(async () => {
@@ -106,8 +119,8 @@ export function BranchProvider({ children }) {
   useEffect(() => { void loadSubscription(); }, [loadSubscription]);
 
   const selectedBranch = useMemo(
-    () => branches.find((branch) => branch.id === selectedBranchId) || branches[0] || null,
-    [branches, selectedBranchId],
+    () => resolutionKey === branchScope ? (branches.find((branch) => branch.id === selectedBranchId) || branches[0] || null) : null,
+    [branches, selectedBranchId, resolutionKey, branchScope],
   );
   const selectBranch = useCallback((branchId) => {
     const branch = branches.find((entry) => entry.id === branchId);
@@ -148,13 +161,13 @@ export function BranchProvider({ children }) {
   }, [branches, isPublic, tenantId, subscription, subscriptionLoading, branchCount, loadSubscription]);
 
   const value = useMemo(() => ({
-    branches,
+    branches: resolutionKey === branchScope ? branches : [],
     selectedBranch,
     selectedBranchId: selectedBranch?.id || null,
     branchSlug: selectedBranch?.slug || null,
     publicBranchSlug,
-    loading,
-    error,
+    loading: tenantLoading || loading || resolutionKey !== branchScope,
+    error: resolutionKey === branchScope ? error : "",
     subscription,
     subscriptionLoading,
     subscriptionError,
@@ -165,7 +178,7 @@ export function BranchProvider({ children }) {
     reloadBranches: loadBranches,
     reloadSubscription: loadSubscription,
     tenantSlug,
-  }), [branches, selectedBranch, publicBranchSlug, loading, error, subscription,
+  }), [branches, selectedBranch, publicBranchSlug, loading, error, subscription, resolutionKey, branchScope, tenantLoading,
     subscriptionLoading, subscriptionError, branchCount, selectBranch, createBranch,
     loadBranches, loadSubscription, tenantSlug]);
 

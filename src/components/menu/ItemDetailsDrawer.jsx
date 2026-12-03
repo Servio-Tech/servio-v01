@@ -27,7 +27,7 @@ import { useTenant } from "../../context/TenantContext";
 import { useMenu } from "../../context/MenuContext";
 import { buildAddonChoices, normalizeAddonLimit, toggleSelectedAddon } from "../../utils/menuItemOptions";
 
-function ItemDetailsDrawer({ open, onClose, itemDetails }) {
+function ItemDetailsDrawer({ open, onClose, itemDetails, onAdded }) {
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
   const { language } = useLanguage();
@@ -305,6 +305,7 @@ function ItemDetailsDrawer({ open, onClose, itemDetails }) {
           size="large"
           onClick={() => {
             addToCart({ ...itemDetails, selected_addons: selectedAddons }, quantity);
+            onAdded?.(itemDetails?.name);
             onClose();
             setQuantity(1);
             setSelectedAddons([]);
