@@ -13,7 +13,9 @@ import StoreInfoSettings from "./StoreInfoSettings";
 import UserProfileSettings from "./UserProfileSettings";
 import CashierManagement from "./CashierManagement";
 import ShiftSettings from "./ShiftSettings";
+import PaymentSettings from "./PaymentSettings";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
+import CreditCardRoundedIcon from "@mui/icons-material/CreditCardRounded";
 
 function CustomTabPanel({ children, value, index, ...other }) {
   return <div role="tabpanel" hidden={value !== index} id={`settings-tabpanel-${index}`} aria-labelledby={`settings-tab-${index}`} {...other}>{value === index && <Box sx={{ pt: { xs: 2, sm: 2.75 } }}>{children}</Box>}</div>;
@@ -38,12 +40,14 @@ function SettingsLayout() {
             <Tab id="settings-tab-1" aria-controls="settings-tabpanel-1" icon={<PersonIcon />} iconPosition="start" label={t("managerProfileTab")} sx={{ fontWeight: 750, minHeight: 54, px: { xs: 1, sm: 1.5 } }} />
             <Tab id="settings-tab-2" aria-controls="settings-tabpanel-2" icon={<PeopleAltIcon />} iconPosition="start" label={t("managerCashiersTab")} sx={{ fontWeight: 750, minHeight: 54, px: { xs: 1, sm: 1.5 } }} />
             <Tab id="settings-tab-3" aria-controls="settings-tabpanel-3" icon={<AccessTimeRoundedIcon />} iconPosition="start" label={language === "ar" ? "ساعات الدوام" : "Working hours"} sx={{ fontWeight: 750, minHeight: 54, px: { xs: 1, sm: 1.5 } }} />
+            <Tab id="settings-tab-4" aria-controls="settings-tabpanel-4" icon={<CreditCardRoundedIcon />} iconPosition="start" label={language === "ar" ? "الدفع الإلكتروني" : "Online payments"} sx={{ fontWeight: 750, minHeight: 54, px: { xs: 1, sm: 1.5 } }} />
           </Tabs>
         </Box>
         <CustomTabPanel value={activeTab} index={0}><StoreInfoSettings /></CustomTabPanel>
         <CustomTabPanel value={activeTab} index={1}><UserProfileSettings /></CustomTabPanel>
         <CustomTabPanel value={activeTab} index={2}><CashierManagement /></CustomTabPanel>
         <CustomTabPanel value={activeTab} index={3}><ShiftSettings /></CustomTabPanel>
+        <CustomTabPanel value={activeTab} index={4}><PaymentSettings /></CustomTabPanel>
       </Paper>
     </Box>
   );

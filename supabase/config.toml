@@ -1,0 +1,4 @@
+project_id = "ilsedfirfdrbipsvxopu"
+
+[functions.tenant-payments]
+verify_jwt = false

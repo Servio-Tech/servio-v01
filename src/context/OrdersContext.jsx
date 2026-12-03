@@ -125,6 +125,7 @@ export const OrdersProvider = ({ children }) => {
 
     // نحتفظ بأحداث وصلت بينما لقطة REST الأولية قيد التنفيذ، حتى لا تعيد نتيجة قديمة حالة الطلب للخلف.
     const realtimeChanges = new Map();
+    const pendingPaymentOrderIds = new Set();
     let snapshotPromise = null;
     let successfulSnapshot = false;
     let connectedOnce = false;
@@ -146,6 +147,7 @@ export const OrdersProvider = ({ children }) => {
               .from("orders")
               .select(ORDER_COLUMNS)
               .eq("tenant_id", tenantId).eq("branch_id", branchId)
+              .neq("status", "payment_pending")
               .order("created_at", { ascending: true });
 
             if (!active) return;
@@ -210,20 +212,31 @@ export const OrdersProvider = ({ children }) => {
       if (row.branch_id !== branchId) return;
 
       if (eventType === "DELETE") {
+        pendingPaymentOrderIds.delete(row.id);
         realtimeChanges.set(row.id, null);
         setOrders((current) => current.filter((order) => order.id !== row.id));
         return;
       }
 
       const incoming = formatOrder(row);
+      if (incoming.status === "payment_pending") {
+        pendingPaymentOrderIds.add(incoming.id);
+        realtimeChanges.set(incoming.id, null);
+        setOrders((current) => current.filter((order) => order.id !== incoming.id));
+        return;
+      }
+      if (pendingPaymentOrderIds.has(incoming.id) && !incoming.status) return;
+      const wasPendingPayment = pendingPaymentOrderIds.delete(incoming.id);
       const earlierChange = realtimeChanges.get(incoming.id);
       realtimeChanges.set(incoming.id, earlierChange ? mergeOrder(earlierChange, incoming) : incoming);
       setOrders((current) => {
         const existing = current.find((order) => order.id === incoming.id);
+        const paymentJustAccepted = (wasPendingPayment && incoming.status === "pending") ||
+          (!existing && incoming.status === "pending" && incoming.payment_status === "paid" && incoming.payment_method === "card");
         const merged = mergeOrder(existing, incoming);
         if (!existing) merged.order_number = attachDailyTableOrderNumbers([...current, merged]).find((order) => order.id === merged.id)?.order_number ?? 0;
 
-        if (eventType === "INSERT" && !existing && hasCompleteItems(incoming) && !notifiedRealtimeOrders.current.has(incoming.id)) {
+        if ((eventType === "INSERT" || paymentJustAccepted) && !notifiedRealtimeOrders.current.has(incoming.id) && hasCompleteItems(incoming)) {
           notifiedRealtimeOrders.current.add(incoming.id);
           if (isCashierSurface) playRealtimeNotification("order");
           const tableValue = String(incoming.table_number || "").trim().toLowerCase();
