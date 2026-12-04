@@ -7,6 +7,7 @@ import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
+import CustomerTopNav from "../components/menu/CustomerTopNav";
 import AIWaiterProductCard from "../components/menu/AIWaiterProductCard";
 import ItemDetailsDrawer from "../components/menu/ItemDetailsDrawer";
 import CartDrawer from "../components/cart/CartDrawer";
@@ -138,6 +139,7 @@ export default function AIChatPage() {
   return <Box className="customer-experience-page ai-waiter-page">
     <Box className="customer-page-shell ai-waiter-shell">
       <CustomerPageHeader tableNumber={displayTable} />
+      <CustomerTopNav activePage="chat" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
       <Box className="ai-waiter-heading">
         <Box className="ai-waiter-avatar" aria-hidden="true"><AutoAwesomeOutlinedIcon /></Box>
         <Box sx={{ flex: 1 }}>

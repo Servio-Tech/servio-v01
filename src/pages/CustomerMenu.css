@@ -2,11 +2,11 @@
   min-height: 100dvh;
   color: var(--customer-menu-ink);
   background: transparent;
-  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
 }
 
 .customer-menu.customer-menu-has-suggestions {
-  padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 150px;
 }
 
 .customer-menu .customer-menu-page-shell {

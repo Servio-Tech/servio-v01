@@ -5,6 +5,7 @@ import MenuItemsList from "../components/menu/MenuItemsList";
 import NotFound from "../components/NotFound";
 import SuggestionBanner from "../components/menu/SuggestionBanner";
 import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
+import CustomerTopNav from "../components/menu/CustomerTopNav";
 import MenuHero from "../components/menu/MenuHero";
 import TrialNotice from "../components/TrialNotice";
 import { useMenu } from "../context/MenuContext";
@@ -70,6 +71,7 @@ function Menu() {
         <div className="customer-menu-header-shell">
           <MenuHeader table={orderLocation} />
         </div>
+        <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />
         <div className="customer-menu-filter-shell">
           <MenuFilterTabs />
         </div>
