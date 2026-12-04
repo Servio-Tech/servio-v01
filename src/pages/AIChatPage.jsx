@@ -167,6 +167,16 @@ export default function AIChatPage() {
             })}</Box>}
           </Box>)}
           {busy && <Box role="status" className="ai-waiter-typing"><CircularProgress size={14} /><span>لحظة، أشوف لك شيء على ذوقك…</span></Box>}
+          {checkout && <Box component="section" aria-label="فاتورة الطلب وتأكيده" className="ai-waiter-inline-checkout">
+            <Box className="ai-waiter-inline-checkout-heading">
+              <Box>
+                <Typography variant="overline">ملخص طلبك</Typography>
+                <Typography component="h2" variant="h6">راجع الفاتورة قبل التأكيد</Typography>
+              </Box>
+              <Button size="small" onClick={() => setCheckout(false)} disabled={checkoutBusy}>متابعة المحادثة</Button>
+            </Box>
+            <CartDrawer close={() => setCheckout(false)} cashierMode={cashierMode} compact />
+          </Box>}
           <div ref={endRef} />
         </Box>
         {!checkout && <Box className="ai-waiter-quick-questions" aria-label="اقتراحات لبدء المحادثة">{quickQuestions.map((question) => <Chip key={question} label={question} onClick={() => { void sendMessage(question); }} disabled={!ready || busy || checkoutBusy} variant="outlined" />)}</Box>}
@@ -177,14 +187,6 @@ export default function AIChatPage() {
           <IconButton type="submit" aria-label="إرسال الرسالة" disabled={!input.trim() || !ready || busy || checkoutBusy} sx={{ bgcolor: "primary.main", color: "primary.contrastText", borderRadius: 2, width: 48, height: 48, flexShrink: 0 }}><SendRoundedIcon sx={{ transform: "rotate(180deg)" }} /></IconButton>
         </Box>
       </Box>
-      {checkout && <Box component="section" aria-label="مراجعة الطلب وتأكيده" className="ai-waiter-checkout">
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-          <Typography component="h2" variant="h6">راجع طلبك، وعلى بركة الله</Typography>
-          <Button onClick={() => setCheckout(false)} disabled={checkoutBusy}>متابعة المحادثة</Button>
-        </Box>
-        <CartDrawer close={() => setCheckout(false)} cashierMode={cashierMode} compact />
-      </Box>}
-      {!checkout && cartCount > 0 && <Button fullWidth variant="outlined" onClick={() => { void sendMessage("خلاص اعتمد الطلب"); }} disabled={!ready || busy || checkoutBusy} sx={{ mt: 1.5, fontWeight: 850 }}>راجع طلبك وأكّده</Button>}
       <Typography variant="caption" color="text.secondary" sx={{ display: "block", textAlign: "center", mt: 1.5, lineHeight: 1.8 }}>عندك حساسية؟ تأكد من فريق المطعم عن المكونات والتلامس العرضي قبل الطلب.</Typography>
     </Box>
     {selectedItem && <ItemDetailsDrawer open onClose={() => setSelectedItemId(null)} itemDetails={getCustomerItem(selectedItem)} onAdded={addedNotice} />}

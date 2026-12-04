@@ -30,5 +30,11 @@
 .ai-waiter-composer .MuiOutlinedInput-notchedOutline { border:0; }
 .ai-waiter-composer .MuiIconButton-root { width:50px; height:50px; border-radius:16px; background:var(--customer-menu-orange); color:#fff; }
 .ai-waiter-checkout { margin-top:16px; }
-@media(max-width:540px){.ai-waiter-panel{min-height:calc(100dvh - 244px);border-radius:20px}.ai-waiter-log{height:calc(100dvh - 390px);padding-inline:11px}.ai-waiter-bubble{max-width:94%}.ai-waiter-products{width:100%}.ai-waiter-composer{padding:8px}.ai-waiter-hero .customer-page-hero-icon{display:none}}
+.ai-waiter-inline-checkout { width: min(100%, 620px); margin: 8px auto 18px; padding: 12px; border: 1px solid rgba(217,83,30,.24); border-radius: 20px; background: linear-gradient(180deg, rgba(255,240,232,.78), var(--customer-menu-paper)); box-shadow: 0 12px 26px rgba(35,29,24,.08); }
+.ai-waiter-inline-checkout-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.ai-waiter-inline-checkout-heading .MuiTypography-overline { color:var(--customer-menu-orange); font-size:.64rem; font-weight:950; letter-spacing:.08em; }
+.ai-waiter-inline-checkout-heading h2 { margin:0; font-size:1.02rem; font-weight:950; }
+.ai-waiter-inline-checkout .customer-cart-page-content { border:0; border-radius:15px !important; box-shadow:none !important; }
+.ai-waiter-inline-checkout .customer-cart-page-content > div:first-child { padding-top:4px; }
+@media(max-width:540px){.ai-waiter-panel{min-height:calc(100dvh - 244px);border-radius:20px}.ai-waiter-log{height:calc(100dvh - 390px);padding-inline:11px}.ai-waiter-bubble{max-width:94%}.ai-waiter-products{width:100%}.ai-waiter-composer{padding:8px}.ai-waiter-hero .customer-page-hero-icon{display:none}.ai-waiter-inline-checkout{padding:9px;border-radius:17px}.ai-waiter-inline-checkout-heading{align-items:flex-start}.ai-waiter-inline-checkout-heading .MuiButton-root{min-height:36px;padding-inline:8px;font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){.ai-waiter-page *{scroll-behavior:auto!important;transition:none!important}}
