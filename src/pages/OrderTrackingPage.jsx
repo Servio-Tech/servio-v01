@@ -478,7 +478,9 @@ function OrderTrackingPage() {
           <CustomerPageHeader tableNumber={returnTable} />
           <CustomerTopNav activePage="track" canCallWaiter={Boolean(returnTable) && !/^(cashier|كاشير)$/i.test(String(returnTable).trim())} tableNumber={returnTable} />
 
-          <Box>
+          <Box className="customer-page-hero customer-tracking-intro">
+            <Box className="customer-page-hero-icon" aria-hidden="true"><ReceiptLongRoundedIcon /></Box>
+            <Box className="customer-page-hero-copy">
             <Typography variant="overline" color="primary.main" sx={{ fontWeight: 900, letterSpacing: ".08em" }}>
               {text.eyebrow}
             </Typography>
@@ -486,6 +488,7 @@ function OrderTrackingPage() {
               {text.title}
             </Typography>
             <Typography color="text.secondary" sx={{ mt: .7, lineHeight: 1.8 }}>{text.subtitle}</Typography>
+            </Box>
           </Box>
 
           {tenantLoading || !trackingTokenReady || (!orderId && !customerOrdersReady) ? (

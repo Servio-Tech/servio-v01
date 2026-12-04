@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Box, Typography } from "@mui/material";
+import { Box, Chip, Typography } from "@mui/material";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import CartDrawer from "../components/cart/CartDrawer";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import CustomerTopNav from "../components/menu/CustomerTopNav";
@@ -30,9 +31,14 @@ export default function CartPage() {
       <Box className="customer-page-shell customer-cart-page-shell">
         <CustomerPageHeader tableNumber={displayTable} />
         <CustomerTopNav activePage="cart" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
-        <Typography variant="h5" component="h1" sx={{ mb: 1.5, fontWeight: 950 }}>
-          {isEnglish ? "Your cart" : "سلتك"}
-        </Typography>
+        <Box className="customer-page-hero customer-cart-hero">
+          <Box className="customer-page-hero-icon" aria-hidden="true"><ShoppingBagOutlinedIcon /></Box>
+          <Box className="customer-page-hero-copy">
+            <Chip size="small" label={isEnglish ? "READY TO ORDER" : "جاهز للتأكيد"} />
+            <Typography variant="h4" component="h1">{isEnglish ? "Your cart" : "سلتك"}</Typography>
+            <Typography color="text.secondary">{isEnglish ? "Review your choices, add a note, then send your order with confidence." : "راجع اختياراتك، أضف ملاحظتك، ثم أرسل طلبك بكل وضوح."}</Typography>
+          </Box>
+        </Box>
         <CartDrawer
           close={returnToMenu}
           cashierMode={cashierMode}

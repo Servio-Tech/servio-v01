@@ -138,6 +138,14 @@ export default function AIChatPage() {
     <Box className="customer-page-shell ai-waiter-shell">
       <CustomerPageHeader tableNumber={displayTable} />
       <CustomerTopNav activePage="chat" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
+      <Box className="customer-page-hero ai-waiter-hero">
+        <Box className="customer-page-hero-icon ai-waiter-hero-icon" aria-hidden="true">✦</Box>
+        <Box className="customer-page-hero-copy">
+          <Typography variant="overline">مساعدك على الطاولة</Typography>
+          <Typography variant="h4" component="h1">وش تشتهي اليوم؟</Typography>
+          <Typography color="text.secondary">اسألني عن المنيو، الترشيحات، أو خلّني أجهز لك ملخص الطلب.</Typography>
+        </Box>
+      </Box>
       <Box className="ai-waiter-panel">
         <Box className="ai-waiter-toolbar">
           <Box className="ai-waiter-toolbar-status"><span className={`ai-waiter-status-dot${ready ? " is-ready" : ""}`} /><Typography variant="caption">{menuLoading ? "نحمّل المنيو…" : ready ? "متصل بالمنيو الحالية" : "بانتظار الاتصال"}</Typography></Box>

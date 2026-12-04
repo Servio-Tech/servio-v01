@@ -66,7 +66,7 @@ export default function CustomerServicePage() {
       <Box className="customer-page-shell">
         <CustomerPageHeader tableNumber={displayTable} />
         <CustomerTopNav activePage="service" canCallWaiter={canCallService} tableNumber={displayTable} />
-        <Stack className="customer-service-intro" spacing={2} sx={{ mb: 2.5 }}>
+        <Stack className="customer-service-intro customer-page-hero" spacing={2} sx={{ mb: 2.5 }}>
           <Chip
             icon={<RoomServiceRoundedIcon />}
             label={isEnglish ? "TABLE SERVICE" : "خدمة الطاولة"}
