@@ -1,8 +1,6 @@
 // لوحة التشغيل الرئيسية للكاشير: تعرض مبيعات اليوم والطلبات الحية فقط.
 import DashboardHeader from "../components/cashier-dashboard/DashboardHeader";
 import LiveOrders from "../components/cashier-dashboard/orders/LiveOrders";
-import WaiterCallNotification from "../components/cashier-dashboard/orders/WaiterCallNotification";
-import CashierSalesDrawer from "../components/cashier-dashboard/orders/CashierSalesDrawer";
 import PrintRoundedIcon from "@mui/icons-material/PrintRounded";
 import { useOrders } from "../context/OrdersContext";
 import { useStore } from "../context/StoreInfoContext";
@@ -15,32 +13,44 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { getWorkdaySchedule, isWithinWorkdayShifts, shiftBusinessDate } from "../utils/workdayUtils";
 import { toLocalDateKey } from "../utils/salesReportUtils";
-import PrinterSetupDialog from "../components/cashier-dashboard/PrinterSetupDialog";
-import InvoiceModal from "../components/manager-dashboard/orders/OrderPill";
 import CashierShiftGate from "../components/cashier-dashboard/CashierShiftGate";
 import PrinterBridgeStatus from "../components/cashier-dashboard/PrinterBridgeStatus";
-import CategoryPrintRoutingDrawer from "../components/manager-dashboard/menu-control/CategoryPrintRoutingDrawer";
-import ShiftReports from "../components/manager-dashboard/ShiftReports";
 import { useMenu } from "../context/MenuContext";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
 import PointOfSaleRoundedIcon from "@mui/icons-material/PointOfSaleRounded";
 import Badge from "@mui/material/Badge";
-import IngredientInventory from "../components/manager-dashboard/IngredientInventory";
 import { getPrinterSettings, printKitchenTicketGroups } from "../utils/qzPrinting";
 import { unlockRealtimeNotifications } from "../utils/realtimeNotifications";
 import { buildOrderReceiptGroups } from "../utils/categoryReceiptUtils";
-import NotificationSettingsCard from "../components/cashier-dashboard/NotificationSettingsCard";
 import { DashboardThemeProvider } from "../theme/DashboardTheme";
 import { useTenant } from "../context/TenantContext";
 import useNewOrderBell from "../components/cashier-dashboard/orders/useNewOrderBell";
 import { getCashierOrderStatusCounts } from "../components/cashier-dashboard/orders/orderFilterLogic";
 
 const AUTO_PRINT_KEY = "servio.cashier.autoPrintAfterSave";
+
+const CashierSalesDrawer = lazy(() => import("../components/cashier-dashboard/orders/CashierSalesDrawer"));
+const WaiterCallNotification = lazy(() => import("../components/cashier-dashboard/orders/WaiterCallNotification"));
+const InvoiceModal = lazy(() => import("../components/manager-dashboard/orders/OrderPill"));
+const PrinterSetupDialog = lazy(() => import("../components/cashier-dashboard/PrinterSetupDialog"));
+const CategoryPrintRoutingDrawer = lazy(() => import("../components/manager-dashboard/menu-control/CategoryPrintRoutingDrawer"));
+const ShiftReports = lazy(() => import("../components/manager-dashboard/ShiftReports"));
+const IngredientInventory = lazy(() => import("../components/manager-dashboard/IngredientInventory"));
+const NotificationSettingsCard = lazy(() => import("../components/cashier-dashboard/NotificationSettingsCard"));
+
+function DashboardTabLoading() {
+  const { language } = useLanguage();
+  return (
+    <Box role="status" aria-live="polite" sx={{ minHeight: 240, display: "grid", placeItems: "center" }}>
+      <Typography color="text.secondary">{language === "ar" ? "جار التحميل…" : "Loading…"}</Typography>
+    </Box>
+  );
+}
 
 function Dashboard() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -296,65 +306,79 @@ function Dashboard() {
                 />
               </Tabs>
               <Box sx={{ minWidth: 0, pt: { xs: 1.5, sm: 2 } }}>
-            {activeTab === "orders" ? (
-              <Stack spacing={{ xs: 1.5, md: 2 }}>
-                <LiveOrders
-                  statusFilter={statusFilter}
-                  onStatusChange={setStatusFilter}
-                  bell={bell}
-                  announcement={announcement}
-                />
-              </Stack>
-            ) : activeTab === "shifts" ? (
-              <Stack spacing={2.25}>
-                <CashierShiftGate requireStart={false} />
-                <ShiftReports />
-              </Stack>
-            ) : activeTab === "inventory" ? (
-              <IngredientInventory />
-            ) : activeTab === "notifications" ? (
-              <Box sx={{ maxWidth: 1100, mx: "auto", py: { xs: 1, md: 2 } }}>
-                <NotificationSettingsCard />
-              </Box>
-            ) : (
-              <Stack spacing={2.5} sx={{ maxWidth: 1100, mx: "auto", py: { xs: 1, md: 2 } }}>
-                <PrinterSetupDialog
-                  open={activeTab === "printing"}
-                  onClose={() => {}}
-                  language={language}
-                  autoPrint={autoPrintAfterSave}
-                  onAutoPrintChange={handleAutoPrintChange}
-                  onTest={openPrinterTest}
-                  inline
-                />
-                <CategoryPrintRoutingDrawer
-                  open={activeTab === "printing"}
-                  onClose={() => {}}
-                  categories={categoriesList}
-                  onUpdateCategories={updateCategoryPrintRoutes}
-                  inline
-                />
-              </Stack>
-            )}
+                <Suspense fallback={<DashboardTabLoading />}>
+                  {activeTab === "orders" ? (
+                    <Stack spacing={{ xs: 1.5, md: 2 }}>
+                      <LiveOrders
+                        statusFilter={statusFilter}
+                        onStatusChange={setStatusFilter}
+                        bell={bell}
+                        announcement={announcement}
+                      />
+                    </Stack>
+                  ) : activeTab === "shifts" ? (
+                    <Stack spacing={2.25}>
+                      <CashierShiftGate requireStart={false} />
+                      <ShiftReports />
+                    </Stack>
+                  ) : activeTab === "inventory" ? (
+                    <IngredientInventory />
+                  ) : activeTab === "notifications" ? (
+                    <Box sx={{ maxWidth: 1100, mx: "auto", py: { xs: 1, md: 2 } }}>
+                      <NotificationSettingsCard />
+                    </Box>
+                  ) : (
+                    <Stack spacing={2.5} sx={{ maxWidth: 1100, mx: "auto", py: { xs: 1, md: 2 } }}>
+                      <PrinterSetupDialog
+                        open={activeTab === "printing"}
+                        onClose={() => {}}
+                        language={language}
+                        autoPrint={autoPrintAfterSave}
+                        onAutoPrintChange={handleAutoPrintChange}
+                        onTest={openPrinterTest}
+                        inline
+                      />
+                      <CategoryPrintRoutingDrawer
+                        open={activeTab === "printing"}
+                        onClose={() => {}}
+                        categories={categoriesList}
+                        onUpdateCategories={updateCategoryPrintRoutes}
+                        inline
+                      />
+                    </Stack>
+                  )}
+                </Suspense>
               </Box>
             </Paper>
           </Box>
 
-          <CashierSalesDrawer
-            open={isSalesHistoryOpen}
-            onClose={() => setIsSalesHistoryOpen(false)}
-          />
-          <WaiterCallNotification
-            open={isNotificationOpen}
-            close={() => setIsNotificationOpen(false)}
-          />
-          <InvoiceModal
-            open={Boolean(testInvoice)}
-            onClose={() => setTestInvoice(null)}
-            order={testInvoice}
-            isTest
-            autoPrint
-          />
+          {isSalesHistoryOpen && (
+            <Suspense fallback={null}>
+              <CashierSalesDrawer
+                open
+                onClose={() => setIsSalesHistoryOpen(false)}
+              />
+            </Suspense>
+          )}
+          {isNotificationOpen && (
+            <Suspense fallback={null}>
+              <WaiterCallNotification
+                open
+                close={() => setIsNotificationOpen(false)}
+              />
+            </Suspense>
+          )}
+          {testInvoice && (
+            <Suspense fallback={null}>
+              <InvoiceModal
+                open
+                onClose={() => setTestInvoice(null)}
+                order={testInvoice}
+                isTest
+                autoPrint
+              />
+            </Suspense>
+          )}
         </Stack>
       </Container>
     </Box>

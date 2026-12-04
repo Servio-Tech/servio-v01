@@ -1,0 +1,1 @@
+var e=e=>{let t=Number(e);return Number.isFinite(t)?Math.round((t+2**-52)*100)/100:0},t=e=>{let t=Number(e);return Number.isFinite(t)?Math.round((t+2**-52)*100):0};function n(e,n=15){let r=Math.max(0,t(e)),i=Number.isFinite(Number(n))&&Number(n)>=0?Number(n):15,a=Math.round(r*i/(100+i));return{net:(r-a)/100,vat:a/100,gross:r/100,ratePercent:i}}export{e as n,t as r,n as t};

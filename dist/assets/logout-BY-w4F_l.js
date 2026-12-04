@@ -1,0 +1,1 @@
+import{t as e}from"./supabase-DKrJEVON.js";async function t(t){await e.auth.signOut(),localStorage.removeItem(`servio_cashier`),t(`/login`,{replace:!0})}export{t};
