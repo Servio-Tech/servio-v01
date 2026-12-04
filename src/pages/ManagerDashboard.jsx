@@ -1,18 +1,24 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import Box from "@mui/material/Box";
 import { useLanguage } from "../context/LanguageContext";
 import { DashboardThemeProvider } from "../theme/DashboardTheme";
+import CircularProgress from "@mui/material/CircularProgress";
 import ManagerSidebar from "../components/manager-dashboard/ManagerSidebar";
 import ManagerHeader from "../components/manager-dashboard/ManagerHeader";
-import Reports from "../components/manager-dashboard/Reports";
-import MenuControl from "../components/manager-dashboard/menu-control/MenuControl";
-import QRCodeGenerate from "../components/manager-dashboard/settings/QRCodesGenerate";
-import OrdersHistory from "../components/manager-dashboard/orders/OrdersHistory";
-import SettingsLayout from "../components/manager-dashboard/settings/SettingsLayout";
-import ShiftReports from "../components/manager-dashboard/ShiftReports";
-import IngredientInventory from "../components/manager-dashboard/IngredientInventory";
 import BranchTabs from "../components/manager-dashboard/BranchTabs";
-import PromotionsManagement from "../components/manager-dashboard/promotions/PromotionsManagement";
+
+const Reports = lazy(() => import("../components/manager-dashboard/Reports"));
+const MenuControl = lazy(() => import("../components/manager-dashboard/menu-control/MenuControl"));
+const QRCodeGenerate = lazy(() => import("../components/manager-dashboard/settings/QRCodesGenerate"));
+const OrdersHistory = lazy(() => import("../components/manager-dashboard/orders/OrdersHistory"));
+const SettingsLayout = lazy(() => import("../components/manager-dashboard/settings/SettingsLayout"));
+const ShiftReports = lazy(() => import("../components/manager-dashboard/ShiftReports"));
+const IngredientInventory = lazy(() => import("../components/manager-dashboard/IngredientInventory"));
+const PromotionsManagement = lazy(() => import("../components/manager-dashboard/promotions/PromotionsManagement"));
+
+function DashboardTabLoading() {
+  return <Box role="status" aria-live="polite" sx={{ minHeight: 260, display: "grid", placeItems: "center" }}><CircularProgress size={28} /></Box>;
+}
 
 function ManagerDashboard() {
   const { language } = useLanguage();
@@ -47,14 +53,16 @@ function ManagerDashboard() {
                 className={`dashboard-manager-content dashboard-manager-content--${activeTab}`}
                 sx={{ minWidth: 0, width: "100%" }}
               >
-              {activeTab === "reports" && <Reports />}
-              {activeTab === "history" && <OrdersHistory />}
-              {activeTab === "shifts" && <ShiftReports managerOnlyFeatures />}
-              {activeTab === "menu" && <MenuControl />}
-              {activeTab === "promotions" && <PromotionsManagement />}
-              {activeTab === "inventory" && <IngredientInventory canManage />}
-              {activeTab === "settings" && <SettingsLayout />}
-              {activeTab === "qrGen" && <QRCodeGenerate />}
+                <Suspense fallback={<DashboardTabLoading />}>
+                  {activeTab === "reports" && <Reports />}
+                  {activeTab === "history" && <OrdersHistory />}
+                  {activeTab === "shifts" && <ShiftReports managerOnlyFeatures />}
+                  {activeTab === "menu" && <MenuControl />}
+                  {activeTab === "promotions" && <PromotionsManagement />}
+                  {activeTab === "inventory" && <IngredientInventory canManage />}
+                  {activeTab === "settings" && <SettingsLayout />}
+                  {activeTab === "qrGen" && <QRCodeGenerate />}
+                </Suspense>
               </Box>
             </Box>
           </Box>
