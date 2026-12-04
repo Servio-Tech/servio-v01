@@ -118,3 +118,106 @@
 @media (min-width:721px) { .customer-experience-theme .customer-top-nav { border-inline:1px solid var(--customer-menu-line); } }
 @media (max-width:540px) { .customer-page-shell{width:calc(100% - 22px);padding-top:8px}.customer-page-header{min-height:60px}.customer-page-header-store{font-size:.92rem!important}.customer-suggestion-dock{gap:6px;padding:7px}.customer-suggestion-icon{display:none}.customer-suggestion-image{width:42px;height:42px}.customer-suggestion-add{padding-inline:9px} }
 @media (prefers-reduced-motion:reduce) { .customer-experience-theme * { scroll-behavior:auto!important; transition:none!important; } }
+
+/* v0 customer experience polish: one predictable bottom stack on compact phones. */
+.customer-experience-theme {
+  --customer-nav-height: 78px;
+  --customer-nav-total: calc(var(--customer-nav-height) + env(safe-area-inset-bottom, 0px));
+  --customer-nav-gap: 10px;
+  --customer-cart-height: 58px;
+  --customer-cart-gap: 10px;
+  --customer-suggestion-height: 62px;
+  --customer-suggestion-gap: 10px;
+}
+.customer-experience-page,
+.customer-menu { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+.customer-page-shell { padding-block: 10px 30px; }
+
+.customer-experience-theme .customer-top-nav {
+  bottom: 0;
+  box-sizing: border-box;
+  height: var(--customer-nav-total);
+  min-height: var(--customer-nav-total);
+  padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+}
+.customer-floating-cart {
+  bottom: calc(var(--customer-nav-total) + var(--customer-nav-gap));
+  box-sizing: border-box;
+  height: var(--customer-cart-height);
+  min-height: var(--customer-cart-height);
+}
+.customer-suggestion-dock {
+  bottom: calc(var(--customer-nav-total) + var(--customer-nav-gap) + var(--customer-cart-height) + var(--customer-cart-gap));
+  box-sizing: border-box;
+  height: var(--customer-suggestion-height);
+  min-height: var(--customer-suggestion-height);
+}
+.customer-suggestion-reopen {
+  bottom: calc(var(--customer-nav-total) + var(--customer-nav-gap) + var(--customer-cart-height) + var(--customer-cart-gap));
+}
+.customer-experience-theme .customer-top-nav-item:focus-visible,
+.customer-floating-cart button:focus-visible,
+.customer-suggestion-dock button:focus-visible,
+.customer-suggestion-reopen:focus-visible {
+  outline: 3px solid rgba(217,83,30,.42);
+  outline-offset: 2px;
+}
+.customer-experience-page .MuiPaper-root,
+.customer-experience-page .MuiCard-root {
+  background: var(--customer-menu-paper);
+  border-color: var(--customer-menu-line) !important;
+}
+.customer-experience-page .MuiTypography-root { overflow-wrap: anywhere; }
+.customer-experience-page .MuiButton-root,
+.customer-experience-page .MuiIconButton-root,
+.customer-experience-page .MuiChip-root { min-height: 44px; }
+.customer-experience-page .MuiIconButton-root { min-width: 44px; }
+.customer-experience-page .MuiOutlinedInput-root:focus-within {
+  box-shadow: 0 0 0 3px rgba(217,83,30,.16);
+}
+.customer-cart-page .customer-page-shell,
+.customer-service-page .customer-page-shell,
+.customer-review-page .customer-page-shell,
+.ai-waiter-shell { display: flex; flex-direction: column; gap: 14px; }
+.customer-cart-page-content,
+.customer-service-form,
+.customer-review-page .MuiPaper-root { border-radius: 22px !important; }
+.customer-service-page .MuiFormControlLabel-root,
+.customer-service-page .MuiButton-root { min-height: 52px; }
+.customer-tracking-page { padding-inline: 0; }
+.customer-tracking-page > .MuiContainer-root { padding-inline: max(11px, env(safe-area-inset-left, 0px)) max(11px, env(safe-area-inset-right, 0px)); }
+.customer-tracking-page .MuiCardContent-root { padding: clamp(14px, 4vw, 24px); }
+.customer-tracking-page .customer-tracking-order-hero { border-radius: 18px !important; }
+.ai-waiter-page .customer-page-shell { width: min(calc(100% - 22px), 720px); }
+.ai-waiter-panel { min-height: min(740px, calc(100dvh - 208px)); }
+
+@media (max-width: 540px) {
+  .customer-experience-theme {
+    --customer-nav-height: 78px;
+    --customer-cart-height: 56px;
+    --customer-suggestion-height: 58px;
+    --customer-suggestion-gap: 8px;
+  }
+  .customer-menu { padding-bottom: calc(196px + env(safe-area-inset-bottom, 0px)); }
+  .customer-experience-page { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+  .customer-suggestion-dock { inset-inline: 10px; width: calc(100% - 20px); padding: 7px 8px; }
+  .customer-suggestion-copy strong { font-size: .76rem; }
+  .customer-suggestion-copy small { font-size: .64rem; }
+  .customer-suggestion-add { min-height: 44px; padding-inline: 9px; }
+  .customer-floating-cart { inset-inline: 10px; width: calc(100% - 20px); padding-inline-start: 11px; }
+  .customer-floating-cart .MuiButton-root { min-height: 44px; padding-inline: 11px; }
+}
+@media (max-width: 350px) {
+  .customer-suggestion-image { width: 36px; height: 36px; }
+  .customer-suggestion-copy small { display: none; }
+  .customer-suggestion-add { padding-inline: 7px; font-size: .68rem; }
+  .customer-floating-cart { gap: 6px; }
+  .customer-floating-cart-total { font-size: .76rem; }
+  .customer-floating-cart .MuiButton-root { padding-inline: 8px; font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-experience-theme *, .customer-experience-theme *::before, .customer-experience-theme *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
