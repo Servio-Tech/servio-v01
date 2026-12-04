@@ -2,8 +2,8 @@
   --customer-menu-ink: #171a2f;
   --customer-menu-cream: #fffaf1;
   --customer-menu-paper: #ffffff;
-  --customer-menu-bg: #f6f5f1;
-  --customer-menu-orange: #f47920;
+  --customer-menu-bg: #f3f2ef;
+  --customer-menu-orange: #f26d16;
   --customer-menu-muted: #626a7a;
   --customer-menu-line: rgba(23, 26, 47, .1);
   --customer-menu-field: #ffffff;
@@ -45,9 +45,9 @@
 }
 
 .customer-page-shell {
-  width: min(100% - 24px, 560px);
+  width: min(100% - 20px, 440px);
   margin-inline: auto;
-  padding-block: 14px 20px;
+  padding-block: 10px 20px;
 }
 
 .customer-service-form {
