@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Box, Typography } from "@mui/material";
 import CartDrawer from "../components/cart/CartDrawer";
-import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import CustomerTopNav from "../components/menu/CustomerTopNav";
 import { useCart } from "../context/CartContext";
@@ -39,11 +38,6 @@ export default function CartPage() {
           cashierMode={cashierMode}
         />
       </Box>
-      <CustomerMenuBottomNav
-        activePage="cart"
-        canCallWaiter={!cashierMode && Boolean(tableNumber)}
-        tableNumber={displayTable}
-      />
     </Box>
   );
 }

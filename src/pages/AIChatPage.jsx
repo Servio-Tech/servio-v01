@@ -5,7 +5,6 @@ import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
-import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import CustomerTopNav from "../components/menu/CustomerTopNav";
 import AIWaiterProductCard from "../components/menu/AIWaiterProductCard";
@@ -187,7 +186,6 @@ export default function AIChatPage() {
       {!checkout && cartCount > 0 && <Button fullWidth variant="outlined" onClick={() => { void sendMessage("خلاص اعتمد الطلب"); }} disabled={!ready || busy || checkoutBusy} sx={{ mt: 1.5, fontWeight: 850 }}>راجع طلبك وأكّده</Button>}
       <Typography variant="caption" color="text.secondary" sx={{ display: "block", textAlign: "center", mt: 1.5, lineHeight: 1.8 }}>عندك حساسية؟ تأكد من فريق المطعم عن المكونات والتلامس العرضي قبل الطلب.</Typography>
     </Box>
-    <CustomerMenuBottomNav activePage="chat" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
     {selectedItem && <ItemDetailsDrawer open onClose={() => setSelectedItemId(null)} itemDetails={getCustomerItem(selectedItem)} onAdded={addedNotice} />}
     <Snackbar open={Boolean(notice)} autoHideDuration={2500} onClose={() => setNotice("")} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} sx={{ bottom: "96px !important" }}>
       <Alert severity="success" variant="filled" onClose={() => setNotice("")} sx={{ borderRadius: 2 }}>{notice}</Alert>

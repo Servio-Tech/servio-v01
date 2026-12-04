@@ -1,11 +1,11 @@
 // صفحة التطبيق `Menu` التي تجمع واجهة المسار وسلوكه.
-import MenuHeader from "../components/menu/MenuHeader";
 import MenuFilterTabs from "../components/menu/MenuFilterTabs";
 import MenuItemsList from "../components/menu/MenuItemsList";
 import NotFound from "../components/NotFound";
 import SuggestionBanner from "../components/menu/SuggestionBanner";
-import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import CustomerTopNav from "../components/menu/CustomerTopNav";
+import CustomerPageHeader from "../components/menu/CustomerPageHeader";
+import MenuSearchBar from "../components/menu/MenuSearchBar";
 import MenuHero from "../components/menu/MenuHero";
 import TrialNotice from "../components/TrialNotice";
 import { useMenu } from "../context/MenuContext";
@@ -69,7 +69,8 @@ function Menu() {
     <Box className={`customer-menu${suggestedItems.length ? " customer-menu-has-suggestions" : ""}`}>
       <div className="customer-menu-page-shell">
         <div className="customer-menu-header-shell">
-          <MenuHeader table={orderLocation} />
+          <CustomerPageHeader tableNumber={orderLocation} />
+          <div className="customer-menu-search"><MenuSearchBar /></div>
         </div>
         <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />
         <div className="customer-menu-filter-shell">
@@ -109,11 +110,6 @@ function Menu() {
           </div>
         </div>
       </div>
-      <CustomerMenuBottomNav
-        activePage="menu"
-        canCallWaiter={!isCashierQr && Boolean(tableNumber)}
-        tableNumber={orderLocation}
-      />
       <TrialNotice />
     </Box>
   );

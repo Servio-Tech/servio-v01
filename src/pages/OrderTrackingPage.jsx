@@ -20,7 +20,6 @@ import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import TrialNotice from "../components/TrialNotice";
-import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import CustomerTopNav from "../components/menu/CustomerTopNav";
 import supabase from "../supabase";
@@ -591,11 +590,6 @@ function OrderTrackingPage() {
         </Stack>
         <TrialNotice />
       </Container>
-      <CustomerMenuBottomNav
-        activePage="track"
-        canCallWaiter={Boolean(returnTable) && !/^(cashier|كاشير)$/i.test(String(returnTable).trim())}
-        tableNumber={returnTable}
-      />
     </Box>
   );
 }

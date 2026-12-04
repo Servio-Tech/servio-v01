@@ -18,7 +18,6 @@ import ContactSupportRoundedIcon from "@mui/icons-material/ContactSupportRounded
 import RestaurantRoundedIcon from "@mui/icons-material/RestaurantRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import RoomServiceRoundedIcon from "@mui/icons-material/RoomServiceRounded";
-import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import CustomerTopNav from "../components/menu/CustomerTopNav";
 import { useLanguage } from "../context/LanguageContext";
@@ -224,11 +223,6 @@ export default function CustomerServicePage() {
           </Paper>
         )}
       </Box>
-      <CustomerMenuBottomNav
-        activePage="service"
-        canCallWaiter={canCallService}
-        tableNumber={displayTable}
-      />
     </Box>
   );
 }
