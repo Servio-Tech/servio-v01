@@ -23,8 +23,8 @@ export default function CustomerPageHeader({ tableNumber = "" }) {
           <Typography className="customer-page-header-store" component="p" noWrap>
             {storeName}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {isEnglish ? "Powered by SERVIO" : "بدعم من SERVIO"}
+          <Typography className="customer-page-header-context" component="span">
+            {isEnglish ? "Order from your table" : "اطلب من طاولتك"}
           </Typography>
         </Box>
       </Box>

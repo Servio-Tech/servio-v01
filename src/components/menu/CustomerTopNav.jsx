@@ -30,7 +30,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
   const items = [
     { key: "menu", label: isEnglish ? "Menu" : "المنيو", icon: <RestaurantMenuOutlinedIcon />, path: buildCustomerMenuPath(slug, tableNumber, location.search) },
     { key: "cart", label: isEnglish ? "Cart" : "السلة", icon: <ShoppingBagOutlinedIcon />, path: buildCustomerPagePath("cart", slug, tableNumber, location.search), count: cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) },
-    { key: "chat", label: isEnglish ? "AI waiter" : "الويتر الذكي", icon: <ChatBubbleOutlineRoundedIcon />, path: buildCustomerPagePath("chat", slug, tableNumber, location.search) },
+    { key: "chat", label: isEnglish ? "Assist" : "مساعد", icon: <ChatBubbleOutlineRoundedIcon />, path: buildCustomerPagePath("chat", slug, tableNumber, location.search) },
     { key: "track", label: isEnglish ? "Track" : "التتبع", icon: <ReceiptLongOutlinedIcon /> },
     ...(canRequestService ? [{ key: "service", label: isEnglish ? "Help" : "المساعدة", icon: <RoomServiceOutlinedIcon />, path: buildCustomerPagePath("service", slug, tableNumber, location.search) }] : []),
   ];

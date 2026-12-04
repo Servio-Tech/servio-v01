@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, Box, Button, Chip, CircularProgress, IconButton, Snackbar, TextField, Typography } from "@mui/material";
-import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
@@ -139,22 +138,16 @@ export default function AIChatPage() {
     <Box className="customer-page-shell ai-waiter-shell">
       <CustomerPageHeader tableNumber={displayTable} />
       <CustomerTopNav activePage="chat" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
-      <Box className="ai-waiter-heading">
-        <Box className="ai-waiter-avatar" aria-hidden="true"><AutoAwesomeOutlinedIcon /></Box>
-        <Box sx={{ flex: 1 }}>
-          <Typography component="h1" variant="h5">الويتر الذكي</Typography>
-          <Typography color="text.secondary" variant="body2" sx={{ mt: .4 }}>من ذوقك إلى سلتك، بكل بساطة.</Typography>
-        </Box>
-        <IconButton onClick={clearConversation} disabled={checkoutBusy} aria-label="بدء محادثة جديدة، دون مسح السلة"><RestartAltRoundedIcon /></IconButton>
-      </Box>
-      <Box className="ai-waiter-status">
-        <span className={`ai-waiter-status-dot${ready ? " is-ready" : ""}`} />
-        <Typography variant="caption" color="text.secondary">{menuLoading ? "نحمّل منيو المطعم…" : ready ? "اقتراحات من منيو المطعم الحالي" : "بانتظار اتصال المنيو"}</Typography>
-        {cartCount > 0 && <Button size="small" startIcon={<ShoppingBagOutlinedIcon />} onClick={openCart} disabled={checkoutBusy}>{cartCount} في سلتك</Button>}
-      </Box>
-      {menuError && <Alert severity="warning" action={<Button color="inherit" onClick={() => { void refreshMenu(); }}>إعادة المحاولة</Button>} sx={{ mb: 1.5 }}>تعذر تحديث المنيو. سلتك محفوظة، ونرجع نساعدك أول ما يتصل.</Alert>}
       <Box className="ai-waiter-panel">
-        <Box role="log" aria-label="المحادثة مع الويتر الذكي" aria-live="polite" aria-relevant="additions" className="ai-waiter-log">
+        <Box className="ai-waiter-toolbar">
+          <Box className="ai-waiter-toolbar-status"><span className={`ai-waiter-status-dot${ready ? " is-ready" : ""}`} /><Typography variant="caption">{menuLoading ? "نحمّل المنيو…" : ready ? "متصل بالمنيو الحالية" : "بانتظار الاتصال"}</Typography></Box>
+          <Box className="ai-waiter-toolbar-actions">
+            {cartCount > 0 && <Button size="small" startIcon={<ShoppingBagOutlinedIcon />} onClick={openCart} disabled={checkoutBusy}>{cartCount}</Button>}
+            <IconButton onClick={clearConversation} disabled={checkoutBusy} aria-label="بدء محادثة جديدة، دون مسح السلة"><RestartAltRoundedIcon /></IconButton>
+          </Box>
+        </Box>
+        {menuError && <Alert severity="warning" action={<Button color="inherit" onClick={() => { void refreshMenu(); }}>إعادة المحاولة</Button>}>تعذر تحديث المنيو. سلتك محفوظة، ونرجع نساعدك أول ما يتصل.</Alert>}
+        <Box role="log" aria-label="المحادثة مع المساعد" aria-live="polite" aria-relevant="additions" className="ai-waiter-log">
           {messages.map((message) => <Box key={message.id} className={`ai-waiter-message ${message.role === "user" ? "is-user" : "is-assistant"}`}>
             <Typography className="ai-waiter-speaker" variant="caption">{message.role === "user" ? "أنت" : "الويتر الذكي"}</Typography>
             <Box className="ai-waiter-bubble"><Typography sx={{ lineHeight: 1.9, fontSize: ".94rem", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.content}</Typography>

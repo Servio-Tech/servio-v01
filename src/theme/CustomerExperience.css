@@ -55,6 +55,7 @@
 .customer-page-header-brand { display:flex; min-width:0; align-items:center; gap:10px; }
 .customer-page-header-logo { width:38px; height:38px; object-fit:contain; }
 .customer-page-header-store { overflow:hidden; color:var(--customer-menu-ink); font-size:1rem!important; font-weight:950!important; text-overflow:ellipsis; white-space:nowrap; }
+.customer-page-header-context { display:block; margin-top:2px; color:var(--customer-menu-muted); font-size:.65rem; font-weight:750; }
 .customer-page-header-actions { display:flex; align-items:center; gap:6px; }
 .customer-page-table-chip { min-height:32px!important; border:1px solid rgba(217,83,30,.18); background:var(--customer-menu-soft)!important; color:var(--customer-menu-ink)!important; font-size:.7rem!important; font-weight:900!important; }
 
