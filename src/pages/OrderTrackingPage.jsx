@@ -14,7 +14,6 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
@@ -25,8 +24,11 @@ import CustomerTopNav from "../components/menu/CustomerTopNav";
 import supabase from "../supabase";
 import { useTenant } from "../context/TenantContext";
 import { useLanguage } from "../context/LanguageContext";
-import { buildCustomerMenuPath } from "../utils/customerMenuNavigation";
+import { useCart } from "../context/CartContext";
+import { useBranch } from "../context/BranchContext";
 import { getCustomerTrackingPath, getRecentCustomerOrdersForSlug } from "../utils/customerTracking";
+import { buildCustomerPagePath } from "../utils/customerMenuNavigation";
+import { clearCustomerPaymentAttempt, clearCustomerPaymentDraft, matchesCustomerPaymentItems, readCustomerPaymentDraft, saveCustomerPaymentDraft } from "../utils/customerPaymentDraft";
 
 const POLL_INTERVAL_MS = 5_000;
 const FINISHED_STATUSES = new Set(["awaiting_payment", "ready", "served", "unclaimed", "cancelled"]);
@@ -52,6 +54,11 @@ const copy = {
     paymentFailed: "لم يكتمل الدفع، لذلك لم يُرسل الطلب إلى المطبخ. يمكنك العودة إلى المنيو والمحاولة مجددًا.",
     paymentProcessing: "جارٍ التحقق من حالة الدفع مع Tap…",
     paymentVerifyUnavailable: "تعذر التحقق من الدفع الآن. ستتحدث حالة الطلب تلقائيًا عند عودة الاتصال.",
+    verifyPayment: "تحقّق من Tap الآن",
+    retryPayment: "استعادة السلة وإعادة المحاولة",
+    replaceCart: "استبدال السلة بالسلة المحفوظة والمتابعة",
+    cartConflict: "سلتك الحالية مختلفة عن الطلب الذي فشل. يمكنك متابعة تعديلها أو استبدالها بعناصر الطلب المحفوظة.",
+    draftUnavailable: "تعذر استعادة عناصر الطلب المحفوظة. لم نغيّر سلتك الحالية.",
     served: "تم التسليم",
     cancelled: "تم إلغاء الطلب",
     unclaimed: "لم يُستلم الطلب",
@@ -95,6 +102,11 @@ const copy = {
     paymentFailed: "Payment did not complete, so the order was not sent to the kitchen. Return to the menu to try again.",
     paymentProcessing: "Checking payment status with Tap…",
     paymentVerifyUnavailable: "Payment could not be verified right now. Order status will refresh when service is available.",
+    verifyPayment: "Check Tap again",
+    retryPayment: "Restore cart and retry",
+    replaceCart: "Replace cart with the saved order",
+    cartConflict: "Your current cart differs from the failed order. Continue editing it, or replace it with the saved order items.",
+    draftUnavailable: "The saved order could not be restored. Your current cart was not changed.",
     served: "Delivered",
     cancelled: "Order cancelled",
     unclaimed: "Not collected",
@@ -162,6 +174,8 @@ function OrderTrackingPage() {
   const navigate = useNavigate();
   const { tenant, storeInfo, loading: tenantLoading } = useTenant();
   const { language } = useLanguage();
+  const { branchSlug } = useBranch();
+  const { cartItems, cartReady, clearCart, restoreCartItems } = useCart();
   const text = copy[language] || copy.ar;
   const currency = storeInfo?.currency || (language === "ar" ? "ر.س" : "SAR");
   const storageKey = `${TRACKING_STORAGE_PREFIX}${slug}.${orderId}`;
@@ -181,7 +195,15 @@ function OrderTrackingPage() {
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
   const [paymentNotice, setPaymentNotice] = useState("");
   const [paymentNoticeSeverity, setPaymentNoticeSeverity] = useState("info");
-  const verifiedPaymentSessions = useRef(new Set());
+  const [paymentCheckKey, setPaymentCheckKey] = useState(0);
+  const [paymentDraft, setPaymentDraft] = useState(() => {
+    const draft = readCustomerPaymentDraft(slug);
+    return draft?.orderId === orderId ? draft : null;
+  });
+  const [paymentRestoreConflict, setPaymentRestoreConflict] = useState(false);
+  const [paymentRestoreError, setPaymentRestoreError] = useState("");
+  const paymentVerificationInFlight = useRef(new Map());
+  const completedPaymentSessions = useRef(new Set());
   const paymentSessionId = new URLSearchParams(location.search).get("payment_session") || "";
 
   useEffect(() => {
@@ -199,23 +221,34 @@ function OrderTrackingPage() {
 
   useEffect(() => {
     if (!paymentSessionId || !trackingToken || !UUID_PATTERN.test(paymentSessionId) || !UUID_PATTERN.test(orderId)) return undefined;
-    if (verifiedPaymentSessions.current.has(paymentSessionId)) return undefined;
-    verifiedPaymentSessions.current.add(paymentSessionId);
+    const verificationKey = `${paymentSessionId}:${paymentCheckKey}`;
+    if (completedPaymentSessions.current.has(paymentSessionId)) return undefined;
     let active = true;
     let timer = null;
     let attempts = 0;
-    const verify = async () => {
-      attempts += 1;
-      setPaymentNotice(text.paymentProcessing);
-      setPaymentNoticeSeverity("info");
-      const { data, error } = await supabase.functions.invoke("tenant-payments", {
+    const verifyPayment = () => {
+      const existingRequest = paymentVerificationInFlight.current.get(verificationKey);
+      if (existingRequest) return existingRequest;
+      const request = Promise.resolve().then(() => supabase.functions.invoke("tenant-payments", {
         body: {
           action: "verify-payment",
           payment_session_id: paymentSessionId,
           order_id: orderId,
           tracking_token: trackingToken,
         },
-      });
+      })).catch((error) => ({ error }));
+      paymentVerificationInFlight.current.set(verificationKey, request);
+      const clearRequest = () => {
+        if (paymentVerificationInFlight.current.get(verificationKey) === request) paymentVerificationInFlight.current.delete(verificationKey);
+      };
+      request.then(clearRequest, clearRequest);
+      return request;
+    };
+    const verify = async () => {
+      attempts += 1;
+      setPaymentNotice(text.paymentProcessing);
+      setPaymentNoticeSeverity("info");
+      const { data, error } = await verifyPayment();
       if (!active) return;
       if (error) {
         if (attempts < 4) timer = window.setTimeout(verify, 4000);
@@ -225,12 +258,28 @@ function OrderTrackingPage() {
           setRefreshKey((key) => key + 1);
         }
       } else if (data?.status === "captured") {
+        completedPaymentSessions.current.add(paymentSessionId);
         setPaymentNotice(text.paymentSuccess);
         setPaymentNoticeSeverity("success");
+        const draft = readCustomerPaymentDraft(slug);
+        if (draft?.orderId === orderId && draft.paymentSessionId === paymentSessionId) {
+          const capturedDraft = { ...draft, status: "captured" };
+          saveCustomerPaymentDraft(slug, capturedDraft);
+          setPaymentDraft(capturedDraft);
+          clearCustomerPaymentAttempt(slug, draft.requestId);
+        }
         setRefreshKey((key) => key + 1);
       } else if (data?.status === "failed") {
+        completedPaymentSessions.current.add(paymentSessionId);
         setPaymentNotice(text.paymentFailed);
         setPaymentNoticeSeverity("error");
+        const draft = readCustomerPaymentDraft(slug);
+        if (draft?.orderId === orderId && draft.paymentSessionId === paymentSessionId) {
+          const failedDraft = { ...draft, status: "failed" };
+          saveCustomerPaymentDraft(slug, failedDraft);
+          setPaymentDraft(failedDraft);
+          clearCustomerPaymentAttempt(slug, draft.requestId);
+        }
         setRefreshKey((key) => key + 1);
       } else if (attempts < 8) {
         timer = window.setTimeout(verify, 4000);
@@ -245,7 +294,21 @@ function OrderTrackingPage() {
       active = false;
       if (timer) window.clearTimeout(timer);
     };
-  }, [paymentSessionId, orderId, trackingToken, text.paymentProcessing, text.paymentSuccess, text.paymentFailed, text.paymentVerifyUnavailable]);
+  }, [paymentSessionId, orderId, trackingToken, paymentCheckKey, slug, text.paymentProcessing, text.paymentSuccess, text.paymentFailed, text.paymentVerifyUnavailable]);
+
+  useEffect(() => {
+    const draft = readCustomerPaymentDraft(slug);
+    setPaymentDraft(draft?.orderId === orderId ? draft : null);
+    setPaymentRestoreConflict(false);
+    setPaymentRestoreError("");
+  }, [slug, orderId, paymentSessionId]);
+
+  useEffect(() => {
+    if (!cartReady || paymentDraft?.status !== "captured" || paymentDraft.orderId !== orderId) return;
+    if (matchesCustomerPaymentItems(cartItems, paymentDraft.items)) clearCart();
+    clearCustomerPaymentDraft(slug, orderId, { expectedPaymentSessionId: paymentDraft.paymentSessionId });
+    setPaymentDraft(null);
+  }, [cartReady, cartItems, clearCart, orderId, paymentDraft, slug]);
 
   useEffect(() => {
     setOrder(null);
@@ -255,7 +318,7 @@ function OrderTrackingPage() {
     setLastUpdatedAt(null);
     setOpenInvoice(null);
     setPaymentNotice("");
-  }, [slug, orderId]);
+  }, [slug, orderId, paymentSessionId]);
 
   useEffect(() => {
     const records = getRecentCustomerOrdersForSlug(slug);
@@ -360,7 +423,6 @@ function OrderTrackingPage() {
     : "—";
   // نستخدم رقم الطاولة الذي أعادته RPC المقيدة، ونحتفظ بما مرره تدفق الطلب قبل اكتمال أول قراءة.
   const returnTable = order?.table_number || location.state?.tableNumber || new URLSearchParams(location.search).get("table") || "";
-  const menuReturnPath = buildCustomerMenuPath(slug, returnTable, location.search);
   const storeName = storeInfo?.store_name || storeInfo?.name || tenant?.name || "SERVIO";
   const orderStatusColor = order?.status === "cancelled" ? "error" : order?.status === "unclaimed" || order?.status === "awaiting_payment" || order?.status === "payment_pending" ? "warning" : trackingStatus === "ready" ? "success" : "primary";
   const progressValue = trackingStatus === "ready" ? 100 : Math.max(8, (currentStep / (steps.length - 1)) * 100);
@@ -368,6 +430,33 @@ function OrderTrackingPage() {
   const lastUpdated = lastUpdatedAt
     ? new Intl.DateTimeFormat(language === "ar" ? "ar-SA" : "en-SA", { timeStyle: "short" }).format(lastUpdatedAt)
     : "";
+  const beginPaymentRetry = (replaceExistingCart = false) => {
+    const draft = readCustomerPaymentDraft(slug);
+    if (!draft || draft.status !== "failed" || draft.orderId !== orderId || draft.paymentSessionId !== paymentSessionId) return;
+    if (draft.branchSlug !== (branchSlug || "main")) {
+      setPaymentRestoreError(text.draftUnavailable);
+      return;
+    }
+    if (!cartReady) {
+      setPaymentRestoreError(text.draftUnavailable);
+      return;
+    }
+    const currentCartDiffers = cartItems.length > 0 && !matchesCustomerPaymentItems(cartItems, draft.items);
+    if (currentCartDiffers && !replaceExistingCart) {
+      setPaymentRestoreConflict(true);
+      setPaymentRestoreError("");
+      return;
+    }
+    if (!matchesCustomerPaymentItems(cartItems, draft.items) && !restoreCartItems(draft.items)) {
+      setPaymentRestoreError(text.draftUnavailable);
+      return;
+    }
+    setPaymentRestoreConflict(false);
+    setPaymentRestoreError("");
+    navigate(buildCustomerPagePath("cart", slug, returnTable, location.search), {
+      state: { retryPaymentOrderId: orderId, trackingToken, tableNumber: returnTable || null },
+    });
+  };
 
   return (
     <Box
@@ -440,7 +529,30 @@ function OrderTrackingPage() {
                     <Stack  spacing={1.2} sx={{ py: 3 , alignItems: "center"}}><CircularProgress /><Typography color="text.secondary">{text.loading}</Typography></Stack>
                   ) : order ? (
                     <>
-                      {paymentNotice && <Alert severity={paymentNoticeSeverity} sx={{ borderRadius: 2.5, lineHeight: 1.7 }}>{paymentNotice}</Alert>}
+                      {paymentNotice && (
+                        <Alert
+                          severity={paymentNoticeSeverity}
+                          action={paymentNoticeSeverity === "warning" && paymentSessionId
+                            ? <Button color="inherit" size="small" disabled={paymentNotice === text.paymentProcessing} onClick={() => setPaymentCheckKey((key) => key + 1)}>{text.verifyPayment}</Button>
+                            : undefined}
+                          sx={{ borderRadius: 2.5, lineHeight: 1.7 }}
+                        >
+                          {paymentNotice}
+                        </Alert>
+                      )}
+                      {paymentDraft?.status === "failed" && paymentDraft.orderId === orderId && paymentDraft.paymentSessionId === paymentSessionId && (
+                        <Stack spacing={1}>
+                          <Button variant="contained" onClick={() => beginPaymentRetry(false)} sx={{ minHeight: 46, borderRadius: 2.2, fontWeight: 900 }}>
+                            {text.retryPayment}
+                          </Button>
+                          {paymentRestoreConflict && (
+                            <Alert severity="warning" sx={{ borderRadius: 2 }} action={<Button color="inherit" size="small" onClick={() => beginPaymentRetry(true)}>{text.replaceCart}</Button>}>
+                              {text.cartConflict}
+                            </Alert>
+                          )}
+                          {paymentRestoreError && <Alert severity="error" sx={{ borderRadius: 2 }}>{paymentRestoreError}</Alert>}
+                        </Stack>
+                      )}
                       {order.status === "payment_pending" && !paymentNotice && <Alert severity="info" sx={{ borderRadius: 2.5, lineHeight: 1.7 }}>{text.paymentPendingHint}</Alert>}
                       {order.status === "cancelled" || order.status === "unclaimed" ? (
                         <Alert severity={order.status === "cancelled" ? "error" : "warning"} sx={{ borderRadius: 2.5, lineHeight: 1.7 }}>
@@ -581,15 +693,6 @@ function OrderTrackingPage() {
             </Paper>
           )}
 
-          <Button
-            variant="outlined"
-            fullWidth
-            startIcon={<ArrowBackRoundedIcon />}
-            onClick={() => navigate(menuReturnPath)}
-            sx={{ minHeight: 48, borderRadius: 2.5, fontWeight: 850 }}
-          >
-            {text.back}
-          </Button>
         </Stack>
         <TrialNotice />
       </Container>

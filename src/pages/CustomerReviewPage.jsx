@@ -1,23 +1,20 @@
 import { Alert, Box, Button, Paper, Stack, Typography } from "@mui/material";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
-import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import CustomerTopNav from "../components/menu/CustomerTopNav";
 import { useLanguage } from "../context/LanguageContext";
 import { useTenant } from "../context/TenantContext";
-import { buildCustomerMenuPath, getCustomerReviewUrl } from "../utils/customerMenuNavigation";
+import { getCustomerReviewUrl } from "../utils/customerMenuNavigation";
 
 export default function CustomerReviewPage() {
   const { language } = useLanguage();
   const { slug, tableNumber, storeInfo } = useTenant();
   const location = useLocation();
-  const navigate = useNavigate();
   const isEnglish = language !== "ar";
   const cashierMode = new URLSearchParams(location.search).get("cashier") === "1";
   const displayTable = cashierMode ? (isEnglish ? "Cashier" : "كاشير") : tableNumber;
   const reviewUrl = getCustomerReviewUrl(storeInfo?.google_maps_review_url);
-  const returnToMenu = () => navigate(buildCustomerMenuPath(slug, displayTable, location.search));
 
   return (
     <Box className="customer-experience-page customer-review-page">
@@ -79,14 +76,6 @@ export default function CustomerReviewPage() {
                   : "التقييم غير متاح لهذا المكان حاليًا."}
               </Alert>
             )}
-            <Button
-              variant="text"
-              startIcon={<ArrowBackRoundedIcon />}
-              onClick={returnToMenu}
-              sx={{ mt: 1, fontWeight: 850 }}
-            >
-              {isEnglish ? "Back to menu" : "العودة إلى المنيو"}
-            </Button>
           </Stack>
         </Paper>
       </Box>

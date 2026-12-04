@@ -1,0 +1,1 @@
+throw Error(`Supabase environment is missing. Copy .env.example to .env and set VITE_SUPABASE_URL and VITE_SUPABASE_KEY.`);export{e as t};var e;

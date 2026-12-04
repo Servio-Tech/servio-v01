@@ -7,7 +7,6 @@ import CustomerTopNav from "../components/menu/CustomerTopNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import MenuSearchBar from "../components/menu/MenuSearchBar";
 import MenuHero from "../components/menu/MenuHero";
-import FloatingCartBar from "../components/menu/FloatingCartBar";
 import TrialNotice from "../components/TrialNotice";
 import { useMenu } from "../context/MenuContext";
 import Box from "@mui/material/Box";
@@ -104,14 +103,13 @@ function Menu() {
           )}
           <div className="customer-menu-section-heading">
             <h2>{language === "en" ? "From the menu" : "من المنيو"}</h2>
-            <p>{language === "en" ? "Made fresh for your table" : "محضّر بعناية لطاولتك"}</p>
+            <p>{language === "en" ? "Choose what sounds good" : "اختر ما تشتهيه"}</p>
           </div>
-          <div id="customer-menu-items" style={{ scrollMarginTop: "92px" }}>
+          <div id="customer-menu-items">
             <MenuItemsList />
           </div>
         </div>
       </div>
-      <FloatingCartBar />
       <TrialNotice />
     </Box>
   );

@@ -326,6 +326,14 @@ export function createTenantPaymentsHandler({
         return fail(422, "ORDER_REJECTED", "The order could not be validated; refresh the menu and try again");
       }
       if (!created?.order_id || !created?.payment_session_id) return fail(503, "PAYMENT_UNCERTAIN", "Payment could not be started; retry with the same cart");
+      const checkoutResponse = (status, checkoutUrl = null) => json({
+        order_id: created.order_id,
+        tracking_token: trackingToken,
+        payment_session_id: created.payment_session_id,
+        status,
+        ...(checkoutUrl ? { checkout_url: checkoutUrl } : {}),
+        created_at: created.created_at,
+      });
 
       const { data: transaction, error: transactionError } = await service.from("restaurant_payment_transactions")
         .select("id,tenant_id,order_id,charge_id,checkout_url,amount,currency,status")
@@ -334,7 +342,7 @@ export function createTenantPaymentsHandler({
       if (transaction.status === "captured") {
         return json({ order_id: created.order_id, tracking_token: trackingToken, payment_session_id: transaction.id, status: "captured", created_at: created.created_at });
       }
-      if (transaction.status === "failed") return fail(409, "PAYMENT_FAILED", "This payment attempt failed; start a new checkout");
+      if (transaction.status === "failed") return checkoutResponse("failed");
       if (transaction.checkout_url) {
         return json({ order_id: created.order_id, tracking_token: trackingToken, payment_session_id: transaction.id, status: "initiated", checkout_url: transaction.checkout_url, created_at: created.created_at });
       }
@@ -360,9 +368,9 @@ export function createTenantPaymentsHandler({
         const failedChargeStatuses = new Set(["ABANDONED", "CANCELLED", "FAILED", "DECLINED", "RESTRICTED", "VOID", "TIMEDOUT"]);
         if (failedChargeStatuses.has(recoveredStatus)) {
           const result = await finishFailed(service, transaction);
-          return result.ok && result.status === "captured"
-            ? json({ order_id: created.order_id, tracking_token: trackingToken, payment_session_id: transaction.id, status: "captured", created_at: created.created_at })
-            : fail(422, "TAP_CHARGE_REJECTED", "Tap could not start this payment; choose another payment method");
+          if (result.ok && result.status === "captured") return checkoutResponse("captured");
+          if (result.ok && result.status === "failed") return checkoutResponse("failed");
+          return fail(503, "PAYMENT_UNCERTAIN", "Tap reported a failure but the order could not be updated; retry status verification");
         }
         const recoveredUrl = recoveredCharge.transaction?.url || recoveredCharge.transaction_url || null;
         if (!recoveredUrl) return fail(503, "PAYMENT_UNCERTAIN", "Tap started the payment but did not return a checkout link; retry shortly");
@@ -375,7 +383,7 @@ export function createTenantPaymentsHandler({
         if (latestError || !latestTransaction) return fail(503, "PAYMENT_UNCERTAIN", "The existing Tap payment could not be resumed; retry shortly");
         if (latestTransaction.status === "captured")
           return json({ order_id: created.order_id, tracking_token: trackingToken, payment_session_id: transaction.id, status: "captured", created_at: created.created_at });
-        if (latestTransaction.status === "failed") return fail(422, "TAP_CHARGE_REJECTED", "Tap could not start this payment; choose another payment method");
+        if (latestTransaction.status === "failed") return checkoutResponse("failed");
         if (latestTransaction.charge_id !== transaction.charge_id) return fail(503, "PAYMENT_UNCERTAIN", "The existing Tap payment could not be confirmed; retry shortly");
         return json({ order_id: created.order_id, tracking_token: trackingToken, payment_session_id: transaction.id, status: "initiated", checkout_url: latestTransaction.checkout_url || recoveredUrl, created_at: created.created_at });
       }
@@ -434,9 +442,9 @@ export function createTenantPaymentsHandler({
       if (failedChargeStatuses.has(chargeStatus)) {
         const failedTransaction = { ...transaction, charge_id: String(charge.id) };
         const result = await finishFailed(service, failedTransaction);
-        if (result.ok && result.status === "captured")
-          return json({ order_id: created.order_id, tracking_token: trackingToken, payment_session_id: transaction.id, status: "captured", created_at: created.created_at });
-        return fail(422, "TAP_CHARGE_REJECTED", "Tap could not start this payment; choose another payment method");
+        if (result.ok && result.status === "captured") return checkoutResponse("captured");
+        if (result.ok && result.status === "failed") return checkoutResponse("failed");
+        return fail(503, "PAYMENT_UNCERTAIN", "Tap reported a failure but the order could not be updated; retry status verification");
       }
 
       const capturedCharge = charge;
@@ -454,7 +462,7 @@ export function createTenantPaymentsHandler({
       if (latestTransactionError || !latestTransaction) return fail(503, "PAYMENT_UNCERTAIN", "Payment status could not be confirmed; refresh order tracking shortly");
       if (latestTransaction.status === "captured")
         return json({ order_id: created.order_id, tracking_token: trackingToken, payment_session_id: transaction.id, status: "captured", created_at: created.created_at });
-      if (latestTransaction.status === "failed") return fail(422, "TAP_CHARGE_REJECTED", "Tap could not start this payment; choose another payment method");
+      if (latestTransaction.status === "failed") return checkoutResponse("failed");
       if (latestTransaction.charge_id !== createdChargeId) return fail(503, "PAYMENT_UNCERTAIN", "Payment reference could not be confirmed; refresh order tracking shortly");
 
       if (chargeStatus === "CAPTURED") {

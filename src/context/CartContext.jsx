@@ -26,7 +26,8 @@ export const CartProvider = ({ children }) => {
   const storageKey = useMemo(() => getCartStorageKey(slug, branchSlug, publicBranchSlug), [slug, branchSlug, publicBranchSlug]);
 
   const [cartState, setCartState] = useState({ storageKey: null, items: [] });
-  const cartItems = cartState.storageKey === storageKey ? cartState.items : [];
+  const cartReady = cartState.storageKey === storageKey;
+  const cartItems = cartReady ? cartState.items : [];
   const [tableState, setTableState] = useState({ storageKey: null, value: null });
   const tableNumber = tableState.storageKey === storageKey ? tableState.value : null;
 
@@ -119,14 +120,30 @@ export const CartProvider = ({ children }) => {
     }));
   };
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     updateCartItems([]);
     try { window.localStorage.removeItem(storageKey); } catch { /* التخزين المحلي اختياري */ }
-  };
+  }, [storageKey, updateCartItems]);
+
+  const restoreCartItems = useCallback((items) => {
+    if (!Array.isArray(items) || items.length < 1 || items.length > 100) return false;
+    const validItems = items.every((item) => (
+      item && typeof item === "object" &&
+      (typeof item.id === "string" || typeof item.id === "number") &&
+      Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0 &&
+      Number.isFinite(Number(item.price)) && Number(item.price) >= 0
+    ));
+    if (!validItems) return false;
+    updateCartItems(items.map((item) => ({
+      ...item,
+      selected_addons: Array.isArray(item.selected_addons) ? item.selected_addons : [],
+    })));
+    return true;
+  }, [updateCartItems]);
 
   return (
     <CartContext.Provider
-      value={{ tableNumber, setTable, cartItems, addToCart, addSeparateCartItem, separateCartLineIntoUnits, removeFromCart, updatedQuantity, toggleCartItemAddon, clearCart }}
+      value={{ tableNumber, setTable, cartItems, cartReady, addToCart, addSeparateCartItem, separateCartLineIntoUnits, removeFromCart, updatedQuantity, toggleCartItemAddon, clearCart, restoreCartItems }}
     >
       {children}
     </CartContext.Provider>

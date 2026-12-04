@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
   Alert,
   Box,
@@ -10,7 +10,6 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import CleaningServicesRoundedIcon from "@mui/icons-material/CleaningServicesRounded";
 import ContactSupportRoundedIcon from "@mui/icons-material/ContactSupportRounded";
@@ -22,7 +21,6 @@ import CustomerTopNav from "../components/menu/CustomerTopNav";
 import { useLanguage } from "../context/LanguageContext";
 import { useTenant } from "../context/TenantContext";
 import { useWaiterCalls } from "../context/WaiterCallsContext";
-import { buildCustomerMenuPath } from "../utils/customerMenuNavigation";
 
 const SERVICE_REASONS = [
   { value: "طلب الحساب", en: "Request the bill", icon: <ReceiptLongRoundedIcon /> },
@@ -36,7 +34,6 @@ export default function CustomerServicePage() {
   const { slug, tableNumber } = useTenant();
   const { addCall } = useWaiterCalls();
   const location = useLocation();
-  const navigate = useNavigate();
   const isEnglish = language !== "ar";
   const cashierMode = new URLSearchParams(location.search).get("cashier") === "1";
   const displayTable = cashierMode ? (isEnglish ? "Cashier" : "كاشير") : tableNumber;
@@ -45,7 +42,6 @@ export default function CustomerServicePage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [sendError, setSendError] = useState("");
-  const returnToMenu = () => navigate(buildCustomerMenuPath(slug, displayTable, location.search));
 
   const sendRequest = async () => {
     if (!canCallService || sending || sent) return;
@@ -120,14 +116,6 @@ export default function CustomerServicePage() {
                   ? `The team has been notified for table ${tableNumber}.`
                   : `تم تنبيه الفريق لمساعدتك على الطاولة ${tableNumber}.`}
               </Typography>
-              <Button
-                variant="outlined"
-                startIcon={<ArrowBackRoundedIcon />}
-                onClick={returnToMenu}
-                sx={{ mt: 1, minHeight: 46, fontWeight: 850 }}
-              >
-                {isEnglish ? "Back to menu" : "العودة إلى المنيو"}
-              </Button>
             </Stack>
           </Paper>
         ) : (
