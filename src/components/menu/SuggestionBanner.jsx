@@ -2,132 +2,56 @@ import { useEffect, useState } from "react";
 import { useSuggestions } from "../../context/SuggestionsContext";
 import { useCart } from "../../context/CartContext";
 import { useLanguage } from "../../context/LanguageContext";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
-import Chip from "@mui/material/Chip";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import Badge from "@mui/material/Badge";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import CloseIcon from "@mui/icons-material/Close";
 
-function SuggestionBanner() {
-  const { suggestedItems } = useSuggestions();
+export default function SuggestionBanner() {
+  const { suggestedItems = [] } = useSuggestions();
   const { addToCart } = useCart();
   const { language } = useLanguage();
-  const isArabic = language !== "en";
-  const currentSuggestion = suggestedItems?.[0];
   const [expanded, setExpanded] = useState(true);
+  const suggestion = suggestedItems[0];
+  const isArabic = language !== "en";
 
   useEffect(() => {
-    if (currentSuggestion) setExpanded(true);
-  }, [currentSuggestion?.id]);
+    if (suggestion) setExpanded(true);
+  }, [suggestion?.id]);
 
-  if (!currentSuggestion) return null;
+  if (!suggestion) return null;
 
   if (!expanded) {
     return (
-      <IconButton
-        aria-label={isArabic ? `عرض الاقتراحات (${suggestedItems.length})` : `Show suggestions (${suggestedItems.length})`}
+      <button
+        type="button"
+        className="customer-suggestion-reopen"
         onClick={() => setExpanded(true)}
-        sx={{
-          position: "relative",
-          zIndex: 1,
-          width: 44,
-          height: 44,
-          borderRadius: "8px",
-          bgcolor: "background.paper",
-          color: "primary.dark",
-          border: "1px solid rgba(217, 83, 30, .28)",
-          boxShadow: "0 6px 18px rgba(18, 18, 21, .16)",
-          "&:hover": { bgcolor: "action.hover" },
-        }}
+        aria-label={isArabic ? "عرض الاقتراحات" : "Show suggestions"}
       >
-        <Badge
-          badgeContent={suggestedItems.length}
-          color="error"
-          max={9}
-          overlap="circular"
-          sx={{ "& .MuiBadge-badge": { fontWeight: 900, minWidth: 17, height: 17, fontSize: ".62rem" } }}
-        >
-          <AutoAwesomeIcon />
+        <Badge badgeContent={suggestedItems.length} color="primary" max={9}>
+          <AutoAwesomeRoundedIcon />
         </Badge>
-      </IconButton>
+      </button>
     );
   }
 
   return (
-    <Paper
-      elevation={3}
-      role="region"
-      aria-label={isArabic ? "اقتراحات للطلب" : "Order suggestions"}
-      sx={{
-        position: "relative",
-        width: "100%",
-        boxSizing: "border-box",
-        minHeight: "76px",
-        bgcolor: "background.paper",
-        borderRadius: "8px",
-        px: 1.2,
-        py: 1,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 1,
-        border: "1.5px solid",
-        borderColor: "#D9531E",
-        boxShadow: "0 4px 14px rgba(18, 18, 21, .08)",
-      }}
-    >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, overflow: "hidden", minWidth: 0 }}>
-        <Box
-          component="img"
-          src={currentSuggestion.image || "/logo-icon.webp"}
-          alt={currentSuggestion.name}
-          sx={{ width: 42, height: 42, borderRadius: "8px", objectFit: "cover", flexShrink: 0 }}
-        />
-        <Box sx={{ overflow: "hidden", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.55, mb: 0.2, minWidth: 0 }}>
-            <AutoAwesomeIcon sx={{ fontSize: ".78rem", color: "primary.dark", flexShrink: 0 }} />
-            <Typography variant="caption" sx={{ color: "primary.dark", fontWeight: 800, fontSize: ".67rem", lineHeight: 1, whiteSpace: "nowrap" }}>
-              {isArabic ? "قد يناسب طلبك" : "You may like this"}
-            </Typography>
-            <Chip
-              size="small"
-              label={isArabic ? "اختيار سريع" : "Quick pick"}
-              sx={{ display: { xs: "none", sm: "inline-flex" }, height: 18, borderRadius: "7px", fontSize: ".58rem", fontWeight: 900, bgcolor: "#D9531E", color: "#FAF7F2", "& .MuiChip-label": { px: 0.65 } }}
-            />
-          </Box>
-          <Typography variant="body2" sx={{ fontWeight: 750, fontSize: ".82rem", lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {currentSuggestion.name}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, fontSize: ".7rem", lineHeight: 1 }}>
-            +{Number(currentSuggestion.price).toFixed(2)} {isArabic ? "ر.س" : "SAR"}
-          </Typography>
-        </Box>
-      </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 0.25, flexShrink: 0 }}>
-        <Button
-          size="small"
-          variant="contained"
-          disableElevation
-          onClick={() => addToCart(currentSuggestion)}
-          sx={{ borderRadius: "8px", fontWeight: 800, px: 1.25, py: 0.45, minWidth: "auto", fontSize: ".72rem", whiteSpace: "nowrap", bgcolor: "#D9531E", color: "#FAF7F2", "&:hover": { bgcolor: "#B84214" } }}
-        >
-          {isArabic ? "اطلب" : "Order"}
-        </Button>
-        <IconButton
-          size="small"
-          aria-label={isArabic ? "طي الاقتراح" : "Collapse suggestion"}
-          onClick={() => setExpanded(false)}
-          sx={{ color: "text.secondary", p: 0.55 }}
-        >
-          <CloseIcon sx={{ fontSize: "1rem" }} />
-        </IconButton>
-      </Box>
-    </Paper>
+    <section className="customer-suggestion-dock" aria-label={isArabic ? "اقتراح ذكي" : "Smart suggestion"}>
+      <div className="customer-suggestion-icon"><AutoAwesomeRoundedIcon /></div>
+      <img src={suggestion.image || "/logo-icon.webp"} alt="" className="customer-suggestion-image" />
+      <div className="customer-suggestion-copy">
+        <span>{isArabic ? "قد يناسب طلبك" : "A smart pick for you"}</span>
+        <strong>{suggestion.name}</strong>
+        <small>+{Number(suggestion.price || 0).toFixed(2)} {isArabic ? "ر.س" : "SAR"}</small>
+      </div>
+      <button type="button" className="customer-suggestion-add" onClick={() => addToCart(suggestion)}>
+        <AddRoundedIcon />
+        <span>{isArabic ? "أضف" : "Add"}</span>
+      </button>
+      <button type="button" className="customer-suggestion-close" onClick={() => setExpanded(false)} aria-label={isArabic ? "إغلاق الاقتراح" : "Close suggestion"}>
+        <CloseRoundedIcon />
+      </button>
+    </section>
   );
 }
-
-export default SuggestionBanner;

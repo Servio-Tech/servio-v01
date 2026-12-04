@@ -2,10 +2,12 @@ import RestaurantMenuOutlinedIcon from "@mui/icons-material/RestaurantMenuOutlin
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import RoomServiceOutlinedIcon from "@mui/icons-material/RoomServiceOutlined";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
 import { useTenant } from "../../context/TenantContext";
 import { useBranch } from "../../context/BranchContext";
+import { useCart } from "../../context/CartContext";
 import { getRecentCustomerOrders } from "../../utils/customerTracking";
 import {
   buildCustomerMenuPath,
@@ -18,6 +20,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
   const { language } = useLanguage();
   const { slug, tableNumber: routeTableNumber } = useTenant();
   const { branchSlug } = useBranch();
+  const { cartItems = [] } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
   const isEnglish = language === "en";
@@ -26,6 +29,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
   const canRequestService = canCallWaiter && Boolean(tableNumber) && !/^(cashier|كاشير)$/i.test(String(tableNumber).trim());
   const items = [
     { key: "menu", label: isEnglish ? "Menu" : "المنيو", icon: <RestaurantMenuOutlinedIcon />, path: buildCustomerMenuPath(slug, tableNumber, location.search) },
+    { key: "cart", label: isEnglish ? "Cart" : "السلة", icon: <ShoppingBagOutlinedIcon />, path: buildCustomerPagePath("cart", slug, tableNumber, location.search), count: cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) },
     { key: "chat", label: isEnglish ? "AI waiter" : "الويتر الذكي", icon: <ChatBubbleOutlineRoundedIcon />, path: buildCustomerPagePath("chat", slug, tableNumber, location.search) },
     { key: "track", label: isEnglish ? "Track" : "التتبع", icon: <ReceiptLongOutlinedIcon /> },
     ...(canRequestService ? [{ key: "service", label: isEnglish ? "Help" : "المساعدة", icon: <RoomServiceOutlinedIcon />, path: buildCustomerPagePath("service", slug, tableNumber, location.search) }] : []),
@@ -48,6 +52,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
         >
           {item.icon}
           <span>{item.label}</span>
+          {item.count > 0 && <strong className="customer-top-nav-count" aria-label={`${item.count}`}>{item.count > 99 ? "99+" : item.count}</strong>}
         </button>
       ))}
     </nav>
