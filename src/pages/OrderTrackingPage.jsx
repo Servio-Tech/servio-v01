@@ -424,7 +424,7 @@ function OrderTrackingPage() {
             <Card elevation={0} sx={{ borderRadius: { xs: 2, sm: 2.5 }, border: "1px solid", borderColor: "divider", boxShadow: "0 14px 36px rgba(0,0,0,.1)", overflow: "hidden" }}>
               <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, "&:last-child": { pb: { xs: 1.5, sm: 2.5 } } }}>
                 <Stack spacing={{ xs: 1.5, sm: 2 }}>
-                  <Box sx={{ p: { xs: 1.8, sm: 2.4 }, borderRadius: 1.5, color: "#fff", background: "linear-gradient(125deg, #252a46 0%, #363d62 100%)", position: "relative", overflow: "hidden" }}>
+                  <Box className="customer-tracking-order-hero" sx={{ p: { xs: 1.8, sm: 2.4 }, borderRadius: 1.5, color: "#fff", background: "linear-gradient(125deg, #252a46 0%, #363d62 100%)", position: "relative", overflow: "hidden" }}>
                     <Box aria-hidden="true" sx={{ position: "absolute", width: 150, height: 150, borderRadius: "50%", bgcolor: "rgba(255,255,255,.06)", insetInlineEnd: -48, top: -75 }} />
                     <Stack direction={{ xs: "column", sm: "row" }}    sx={{ position: "relative" , alignItems: { xs: "flex-start", sm: "center" }, justifyContent: "space-between", gap: 1.3}}>
                       <Box sx={{ minWidth: 0 }}>

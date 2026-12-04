@@ -41,7 +41,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
   };
 
   return (
-    <nav className="customer-top-nav" aria-label={isEnglish ? "Customer navigation" : "تنقل العميل"}>
+    <nav className="customer-top-nav" style={{ "--customer-nav-count": items.length }} aria-label={isEnglish ? "Customer navigation" : "تنقل العميل"}>
       {items.map((item) => (
         <button
           key={item.key}

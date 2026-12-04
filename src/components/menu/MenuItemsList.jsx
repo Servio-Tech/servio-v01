@@ -71,12 +71,8 @@ function MenuItemsList() {
 
   return (
     <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 0,
-        pb: cartItems.length > 0 ? "90px" : "0",
-      }}
+      className="customer-menu-items-grid"
+      sx={{ pb: cartItems.length > 0 ? "90px" : "0" }}
     >
       {ItemList}
     </Box>
