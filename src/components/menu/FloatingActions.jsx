@@ -63,17 +63,17 @@ function FloatingActions({ handleReview, handleCallWaiter }) {
           ariaLabel={isEnglish ? "Service options" : "خيارات الخدمة"}
           sx={{
             "& .MuiFab-primary": {
-              backgroundColor: openDial ? "#f47920" : "rgba(244, 121, 32, 0.96)",
+              backgroundColor: openDial ? "#D9531E" : "rgba(217, 83, 30, 0.96)",
               backdropFilter: "blur(8px)",
-              color: "#171a2f",
+              color: "#FAF7F2",
               boxShadow: openDial
-                ? "0 8px 25px rgba(244, 121, 32, 0.35)"
+                ? "0 8px 25px rgba(217, 83, 30, 0.35)"
                 : "0 4px 15px rgba(0,0,0,0.15)",
               border: "1px solid rgba(255, 255, 255, 0.3)",
               transition: "all 0.3s ease",
               "&:hover": {
                 backgroundColor: "#d96816",
-                boxShadow: "0 6px 20px rgba(244, 121, 32, 0.38)",
+                boxShadow: "0 6px 20px rgba(217, 83, 30, 0.38)",
               },
             },
           }}

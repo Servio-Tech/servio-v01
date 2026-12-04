@@ -55,7 +55,7 @@ const copy = {
     served: "تم التسليم",
     cancelled: "تم إلغاء الطلب",
     unclaimed: "لم يُستلم الطلب",
-    steps: ["استلام الطلب", "التحضير", "جاهز"],
+    steps: ["استلام الطلب", "تأكيد الطلب", "التحضير", "جاهز"],
     cancelledText: "تم إلغاء هذا الطلب. يرجى مراجعة فريق المتجر للمساعدة.",
     unclaimedText: "تم تسجيل الطلب على أنه لم يُستلم.",
     loading: "جارٍ تحميل حالة الطلب…",
@@ -98,7 +98,7 @@ const copy = {
     served: "Delivered",
     cancelled: "Order cancelled",
     unclaimed: "Not collected",
-    steps: ["Received", "Preparing", "Ready"],
+    steps: ["Received", "Confirmed", "Preparing", "Ready"],
     cancelledText: "This order was cancelled. Please contact the store team for help.",
     unclaimedText: "This order was marked as not collected.",
     loading: "Loading order status…",
@@ -353,7 +353,7 @@ function OrderTrackingPage() {
   const currentStatusLabel = order?.status === "awaiting_payment"
     ? text.awaiting_payment
     : statusText(order?.status, text);
-  const currentStep = Math.max(0, ["pending", "preparing", "ready"].indexOf(trackingStatus));
+  const currentStep = Math.max(0, { pending: 0, preparing: 2, ready: 3 }[trackingStatus] ?? 0);
   const orderReference = orderId ? orderId.slice(-6).toUpperCase() : "—";
   const createdAt = order?.created_at
     ? new Intl.DateTimeFormat(language === "ar" ? "ar-SA" : "en-SA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(order.created_at))
@@ -465,27 +465,30 @@ function OrderTrackingPage() {
                           <LinearProgress
                             variant="determinate"
                             value={progressValue}
-                            sx={{ mt: 1.5, mb: 2, height: 7, borderRadius: 8, bgcolor: "rgba(244,121,32,.12)", "& .MuiLinearProgress-bar": { borderRadius: 8 } }}
+                            sx={{ mt: 1.5, mb: 2, height: 7, borderRadius: 8, bgcolor: "rgba(217,83,30,.12)", "& .MuiLinearProgress-bar": { borderRadius: 8 } }}
                           />
-                          <Box sx={{ display: "grid", gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`, gap: .5 }}>
+                          <Box sx={{ display: "flex", flexDirection: "column", gap: 0 }}>
                             {steps.map((label, index) => {
                               const complete = index < currentStep;
                               const active = index === currentStep;
                               return (
-                                <Box key={label} sx={{ minWidth: 0, textAlign: "center" }}>
+                                <Box key={label} sx={{ position: "relative", display: "flex", alignItems: "center", gap: 1.25, minHeight: 48, pb: index < steps.length - 1 ? 1 : 0 }}>
+                                  {index < steps.length - 1 && (
+                                    <Box aria-hidden="true" sx={{ position: "absolute", insetInlineStart: { xs: 14, sm: 16 }, top: 31, width: 2, height: 32, bgcolor: index < currentStep ? "primary.main" : "divider", borderRadius: 2 }} />
+                                  )}
                                   <Box
                                     aria-current={active ? "step" : undefined}
                                     sx={{
-                                      width: { xs: 30, sm: 34 }, height: { xs: 30, sm: 34 }, mx: "auto", mb: .7,
+                                      width: { xs: 30, sm: 34 }, height: { xs: 30, sm: 34 }, flexShrink: 0,
                                       borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 900,
                                       color: complete || active ? "#fff" : "text.secondary",
                                       bgcolor: complete || active ? "primary.main" : "action.hover",
-                                      boxShadow: active ? "0 0 0 4px rgba(244,121,32,.14)" : "none",
+                                      boxShadow: active ? "0 0 0 4px rgba(217,83,30,.14)" : "none",
                                     }}
                                   >
                                     {complete ? "✓" : index + 1}
                                   </Box>
-                                  <Typography variant="caption" sx={{ display: "block", fontSize: { xs: ".62rem", sm: ".72rem" }, fontWeight: active ? 850 : 650, color: active ? "text.primary" : "text.secondary", lineHeight: 1.45, overflowWrap: "anywhere" }}>
+                                  <Typography variant="body2" sx={{ display: "block", fontSize: { xs: ".78rem", sm: ".86rem" }, fontWeight: active ? 850 : 650, color: active ? "text.primary" : "text.secondary", lineHeight: 1.45, overflowWrap: "anywhere" }}>
                                     {label}
                                   </Typography>
                                 </Box>

@@ -4,7 +4,6 @@ import {
   Alert,
   Box,
   Button,
-  Card,
   CardActionArea,
   Chip,
   Paper,
@@ -153,21 +152,22 @@ export default function CustomerServicePage() {
                 </Typography>
               </Box>
 
-              <Box
+              <Stack
                 role="group"
                 aria-label={isEnglish ? "Assistance request" : "نوع طلب المساعدة"}
-                sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1 }}
+                spacing={1}
               >
                 {SERVICE_REASONS.map((reason) => {
                   const selected = selectedReason === reason.value;
                   return (
-                    <Card
+                    <Paper
                       key={reason.value}
                       variant="outlined"
                       sx={{
                         borderColor: selected ? "primary.main" : "divider",
                         bgcolor: "background.paper",
-                        boxShadow: selected ? "0 0 0 1px rgba(244,121,32,.18)" : "none",
+                        boxShadow: selected ? "0 0 0 1px rgba(217,83,30,.18)" : "none",
+                        overflow: "hidden",
                       }}
                     >
                       <CardActionArea
@@ -175,17 +175,17 @@ export default function CustomerServicePage() {
                         aria-pressed={selected}
                         onClick={() => setSelectedReason(selected ? "" : reason.value)}
                         sx={{
-                          minHeight: { xs: 82, sm: 76 },
+                          minHeight: { xs: 62, sm: 68 },
                           display: "flex",
-                          flexDirection: { xs: "column", sm: "row" },
-                          justifyContent: { xs: "center", sm: "flex-start" },
-                          gap: { xs: 0.5, sm: 1.25 },
-                          px: { xs: 0.75, sm: 1.5 },
-                          textAlign: { xs: "center", sm: "start" },
+                          flexDirection: "row",
+                          justifyContent: "flex-start",
+                          gap: 1.25,
+                          px: { xs: 1.25, sm: 1.75 },
+                          textAlign: "start",
                           bgcolor: selected ? "action.selected" : "transparent",
                           color: "text.primary",
                           "& .MuiSvgIcon-root": {
-                            fontSize: { xs: 21, sm: 24 },
+                            fontSize: { xs: 22, sm: 24 },
                             color: selected ? "primary.main" : "text.secondary",
                           },
                         }}
@@ -195,10 +195,10 @@ export default function CustomerServicePage() {
                           {isEnglish ? reason.en : reason.value}
                         </Typography>
                       </CardActionArea>
-                    </Card>
+                    </Paper>
                   );
                 })}
-              </Box>
+              </Stack>
 
               {sendError && <Alert severity="error">{sendError}</Alert>}
               <Button

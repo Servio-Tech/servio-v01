@@ -29,7 +29,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
-  background: radial-gradient(circle at 92% 0%, rgba(244, 121, 32, 0.12), transparent 24%), linear-gradient(135deg, #fff8f1 0%, #f7f8fb 48%, #eef1f7 100%);
+  background: #FAF7F2;
 }
 
 *,
@@ -68,19 +68,19 @@ svg {
   min-width: 0;
 }
 
-/* هوية SERVIO الزجاجية: أسطح أوف وايت دافئة، أفعال برتقالية، وهيكل نيفي. */
+/* أسطح العميل بسيطة ودافئة؛ التباين يأتي من الحبر الأسود والبرتقالي المحروق. */
 .MuiPaper-root:not(.MuiPopover-paper):not(.MuiMenu-paper):not(.MuiAlert-root),
 .MuiCard-root {
-  background-color: rgba(255, 248, 241, 0.72);
+  background-color: #ffffff;
 }
 
 .MuiButton-containedPrimary,
 .MuiButton-contained.MuiButton-colorPrimary {
-  box-shadow: 0 9px 22px rgba(244, 121, 32, 0.2);
+  box-shadow: 0 9px 22px rgba(217, 83, 30, 0.2);
 }
 
 .MuiChip-colorPrimary {
-  border-color: rgba(244, 121, 32, 0.32);
+  border-color: rgba(217, 83, 30, 0.32);
 }
 
 .MuiTableContainer-root {

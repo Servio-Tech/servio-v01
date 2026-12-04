@@ -32,17 +32,15 @@ function SuggestionBanner() {
         aria-label={isArabic ? `عرض الاقتراحات (${suggestedItems.length})` : `Show suggestions (${suggestedItems.length})`}
         onClick={() => setExpanded(true)}
         sx={{
-          position: "fixed",
-          zIndex: 1050,
-          insetInlineEnd: 12,
-          bottom: "calc(90px + env(safe-area-inset-bottom, 0px))",
+          position: "relative",
+          zIndex: 1,
           width: 44,
           height: 44,
           borderRadius: "8px",
           bgcolor: "background.paper",
           color: "primary.dark",
-          border: "1px solid rgba(244, 121, 32, .28)",
-          boxShadow: "0 6px 18px rgba(23, 26, 47, .16)",
+          border: "1px solid rgba(217, 83, 30, .28)",
+          boxShadow: "0 6px 18px rgba(18, 18, 21, .16)",
           "&:hover": { bgcolor: "action.hover" },
         }}
       >
@@ -65,13 +63,8 @@ function SuggestionBanner() {
       role="region"
       aria-label={isArabic ? "اقتراحات للطلب" : "Order suggestions"}
       sx={{
-        position: "fixed",
-        zIndex: 1050,
-        left: "50%",
-        bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
-        transform: "translateX(-50%)",
-        width: "calc(100% - 24px)",
-        maxWidth: "720px",
+        position: "relative",
+        width: "100%",
         boxSizing: "border-box",
         minHeight: "76px",
         bgcolor: "background.paper",
@@ -83,8 +76,8 @@ function SuggestionBanner() {
         justifyContent: "space-between",
         gap: 1,
         border: "1.5px solid",
-        borderColor: "#f47920",
-        boxShadow: "0 8px 26px rgba(23, 26, 47, .16)",
+        borderColor: "#D9531E",
+        boxShadow: "0 4px 14px rgba(18, 18, 21, .08)",
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, overflow: "hidden", minWidth: 0 }}>
@@ -103,7 +96,7 @@ function SuggestionBanner() {
             <Chip
               size="small"
               label={isArabic ? "اختيار سريع" : "Quick pick"}
-              sx={{ display: { xs: "none", sm: "inline-flex" }, height: 18, borderRadius: "7px", fontSize: ".58rem", fontWeight: 900, bgcolor: "#f47920", color: "#171a2f", "& .MuiChip-label": { px: 0.65 } }}
+              sx={{ display: { xs: "none", sm: "inline-flex" }, height: 18, borderRadius: "7px", fontSize: ".58rem", fontWeight: 900, bgcolor: "#D9531E", color: "#FAF7F2", "& .MuiChip-label": { px: 0.65 } }}
             />
           </Box>
           <Typography variant="body2" sx={{ fontWeight: 750, fontSize: ".82rem", lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -120,7 +113,7 @@ function SuggestionBanner() {
           variant="contained"
           disableElevation
           onClick={() => addToCart(currentSuggestion)}
-          sx={{ borderRadius: "8px", fontWeight: 800, px: 1.25, py: 0.45, minWidth: "auto", fontSize: ".72rem", whiteSpace: "nowrap", bgcolor: "#f47920", color: "#171a2f", "&:hover": { bgcolor: "#d96816" } }}
+          sx={{ borderRadius: "8px", fontWeight: 800, px: 1.25, py: 0.45, minWidth: "auto", fontSize: ".72rem", whiteSpace: "nowrap", bgcolor: "#D9531E", color: "#FAF7F2", "&:hover": { bgcolor: "#B84214" } }}
         >
           {isArabic ? "اطلب" : "Order"}
         </Button>

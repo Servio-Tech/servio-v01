@@ -7,6 +7,7 @@ import CustomerTopNav from "../components/menu/CustomerTopNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import MenuSearchBar from "../components/menu/MenuSearchBar";
 import MenuHero from "../components/menu/MenuHero";
+import FloatingCartBar from "../components/menu/FloatingCartBar";
 import TrialNotice from "../components/TrialNotice";
 import { useMenu } from "../context/MenuContext";
 import Box from "@mui/material/Box";
@@ -110,6 +111,7 @@ function Menu() {
           </div>
         </div>
       </div>
+      <FloatingCartBar />
       <TrialNotice />
     </Box>
   );

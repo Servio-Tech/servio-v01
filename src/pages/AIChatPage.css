@@ -5,7 +5,7 @@
 .ai-waiter-status > button { margin-inline-start: auto; }
 .ai-waiter-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--customer-menu-muted); }
 .ai-waiter-status-dot.is-ready { background: #25845d; }
-.ai-waiter-panel { overflow: hidden; background: var(--customer-menu-paper); border: 1px solid var(--customer-menu-line); border-radius: 12px; }
+.ai-waiter-panel { overflow: hidden; background: transparent; border: 0; border-radius: 0; }
 .ai-waiter-log { height: clamp(240px, 44dvh, 520px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 14px; scroll-padding-block: 14px; }
 .ai-waiter-message { display: flex; flex-direction: column; align-items: flex-start; margin-block-end: 18px; }
 .ai-waiter-message.is-user { align-items: flex-end; }
@@ -17,7 +17,7 @@
 .ai-waiter-typing { display: flex; align-items: center; gap: 8px; padding: 8px; color: var(--customer-menu-muted); font-size: .85rem; }
 .ai-waiter-quick-questions { display: flex; gap: 7px; flex-wrap: wrap; padding: 0 14px 12px; }
 .ai-waiter-quick-questions .MuiChip-root { max-width: 100%; font-size: .76rem; border-color: var(--customer-menu-line); color: var(--customer-menu-muted); }
-.ai-waiter-composer { display: flex; gap: 8px; align-items: flex-end; padding: 12px; border-top: 1px solid var(--customer-menu-line); background: var(--customer-menu-paper); }
+.ai-waiter-composer { display: flex; gap: 8px; align-items: flex-end; padding: 12px 0 0; border-top: 1px solid var(--customer-menu-line); background: transparent; }
 .ai-waiter-composer .MuiInputBase-root { font-size: .94rem; padding: 12px; }
 .ai-waiter-checkout { margin-block-start: 20px; }
 @media (max-width: 360px) {

@@ -389,6 +389,9 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
 
       {cartItems.length > 0 ? <Box
         sx={{
+          position: "sticky",
+          bottom: 0,
+          zIndex: 3,
           flexShrink: 0,
           px: { xs: 2, sm: 2.5 },
           pt: 1.5,
@@ -396,6 +399,7 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
           borderTop: "1px solid",
           borderColor: "divider",
           backgroundColor: "background.paper",
+          boxShadow: "0 -8px 20px rgba(18,18,21,.08)",
           display: "flex",
           flexDirection: "column",
           gap: 1.25,

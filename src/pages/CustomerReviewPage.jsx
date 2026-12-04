@@ -2,8 +2,8 @@ import { Alert, Box, Button, Paper, Stack, Typography } from "@mui/material";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import { useLocation, useNavigate } from "react-router-dom";
-import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
+import CustomerTopNav from "../components/menu/CustomerTopNav";
 import { useLanguage } from "../context/LanguageContext";
 import { useTenant } from "../context/TenantContext";
 import { buildCustomerMenuPath, getCustomerReviewUrl } from "../utils/customerMenuNavigation";
@@ -23,6 +23,7 @@ export default function CustomerReviewPage() {
     <Box className="customer-experience-page customer-review-page">
       <Box className="customer-page-shell">
         <CustomerPageHeader tableNumber={displayTable} />
+        <CustomerTopNav activePage="menu" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
         <Paper
           component="main"
           elevation={0}
@@ -89,11 +90,6 @@ export default function CustomerReviewPage() {
           </Stack>
         </Paper>
       </Box>
-      <CustomerMenuBottomNav
-        activePage="review"
-        canCallWaiter={!cashierMode && Boolean(tableNumber)}
-        tableNumber={displayTable}
-      />
     </Box>
   );
 }

@@ -31,17 +31,17 @@ export default function CustomerExperienceTheme({ children }) {
     direction,
     palette: {
       mode,
-      primary: { main: "#f47920", light: "#ffad68", dark: "#d96816", contrastText: "#171a2f" },
-      secondary: { main: "#171a2f", light: "#343955", dark: "#0b0d1a", contrastText: "#fffaf1" },
+      primary: { main: "#D9531E", light: "#E9794D", dark: "#B84214", contrastText: "#FAF7F2" },
+      secondary: { main: "#121215", light: "#303035", dark: "#0A0A0C", contrastText: "#FAF7F2" },
       background: mode === "dark"
-        ? { default: "#111214", paper: "#1d1f24" }
-        : { default: "#f6f5f1", paper: "#ffffff" },
+        ? { default: "#0A0A0C", paper: "#1b1a1a" }
+        : { default: "#FAF7F2", paper: "#ffffff" },
       text: mode === "dark"
-        ? { primary: "#f4f0e8", secondary: "#b8b5ad", disabled: "#77746f" }
-        : { primary: "#171a2f", secondary: "#626a7a", disabled: "#8a8e98" },
-      divider: mode === "dark" ? "rgba(255,255,255,.11)" : "rgba(23,26,47,.1)",
+        ? { primary: "#FAF7F2", secondary: "#b9b0aa", disabled: "#77746f" }
+        : { primary: "#121215", secondary: "#6d6862", disabled: "#8a8e98" },
+      divider: mode === "dark" ? "rgba(255,255,255,.11)" : "rgba(18,18,21,.12)",
       action: {
-        selected: mode === "dark" ? "rgba(244,121,32,.18)" : "rgba(244,121,32,.12)",
+        selected: mode === "dark" ? "rgba(217,83,30,.18)" : "rgba(217,83,30,.10)",
       },
       info: mode === "dark"
         ? { main: "#70b5d5", light: "#b4e2f2", dark: "#4188a6" }

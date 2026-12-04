@@ -168,10 +168,10 @@ function MenuItemCard({ itemDetails, priority = false }) {
                 minHeight: 38,
                 fontWeight: 800,
                 fontSize: { xs: ".7rem", sm: ".8rem" },
-                boxShadow: "0 4px 10px rgba(244, 121, 32, .18)",
+                boxShadow: "0 4px 10px rgba(217, 83, 30, .18)",
                 "&:hover": {
                   backgroundColor: "primary.dark",
-                  boxShadow: "0 6px 14px rgba(244, 121, 32, .25)",
+                  boxShadow: "0 6px 14px rgba(217, 83, 30, .25)",
                 },
               }}
             >

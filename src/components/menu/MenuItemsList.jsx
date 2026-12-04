@@ -6,7 +6,6 @@ import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import Skeleton from "@mui/material/Skeleton";
 
 // DATA
 import { useMenu } from "../../context/MenuContext";
@@ -21,21 +20,10 @@ function MenuItemsList() {
 
   if (menuLoading && (!customerMenu || customerMenu.length === 0)) {
     return (
-      <Box role="status" aria-label={isEnglish ? "Loading menu items" : "جارٍ تحميل الأصناف"} sx={{ display: "flex", flexDirection: "column", gap: 1.5, pb: cartItems.length > 0 ? "90px" : 0 }}>
-        {[0, 1, 2].map((placeholder) => (
-          <Box key={placeholder} sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr) 100px", sm: "minmax(0, 1fr) 124px" }, alignItems: "center", gap: 1.5, p: { xs: 1.25, sm: 1.5 }, minHeight: 126, border: "1px solid", borderColor: "divider", borderRadius: 3, bgcolor: "background.paper", boxShadow: "0 5px 18px rgba(23,26,47,.04)" }}>
-            <Box sx={{ flex: 1 }}>
-              <Skeleton width="55%" height={28} />
-              <Skeleton width="90%" />
-              <Skeleton width="75%" />
-              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mt: 1 }}>
-                <Skeleton width="28%" height={30} />
-                <Skeleton width="42%" height={36} variant="rounded" />
-              </Box>
-            </Box>
-            <Skeleton variant="rounded" width={{ xs: 100, sm: 124 }} height={{ xs: 100, sm: 124 }} sx={{ borderRadius: "8px" }} />
-          </Box>
-        ))}
+      <Box role="status" aria-label={isEnglish ? "Loading menu items" : "جارٍ تحميل الأصناف"} sx={{ minHeight: 180, pb: cartItems.length > 0 ? "90px" : 0 }}>
+        <Typography color="text.secondary" sx={{ py: 7, textAlign: "center", fontSize: ".85rem" }}>
+          {isEnglish ? "Loading the menu…" : "جارٍ تحميل المنيو…"}
+        </Typography>
       </Box>
     );
   }
@@ -86,7 +74,7 @@ function MenuItemsList() {
       sx={{
         display: "flex",
         flexDirection: "column",
-        gap: 2,
+        gap: 0,
         pb: cartItems.length > 0 ? "90px" : "0",
       }}
     >
