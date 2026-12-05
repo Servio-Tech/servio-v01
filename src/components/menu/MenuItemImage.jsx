@@ -3,38 +3,46 @@ import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 import Typography from "@mui/material/Typography";
 import { useLanguage } from "../../context/LanguageContext";
+import { isMenuImageLoaded, markMenuImageLoaded } from "../../utils/menuImageCache";
 
 function MenuItemImage({ src, alt, imageLoading = false, imageError = false, loadImage, priority = false, width = "100%", height = 140, borderRadius = 0 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const containerRef = useRef(null);
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const imageRef = useRef(null);
+  const loaderRef = useRef(loadImage);
+  loaderRef.current = loadImage;
   const imageSrc = src || "/logo-icon.webp";
+  const [loadedSrc, setLoadedSrc] = useState(() => isMenuImageLoaded(imageSrc) ? imageSrc : null);
+  const [failedSrc, setFailedSrc] = useState(null);
 
   useEffect(() => {
-    setLoaded(false);
-    setFailed(false);
+    if (imageRef.current?.complete && imageRef.current.naturalWidth > 0) {
+      markMenuImageLoaded(imageSrc);
+      setLoadedSrc(imageSrc);
+    }
   }, [imageSrc]);
 
+  const canLoad = Boolean(loadImage);
   useEffect(() => {
-    if (!imageLoading || !loadImage) return undefined;
+    if (!imageLoading || !canLoad) return undefined;
     if (priority || typeof IntersectionObserver === "undefined") {
-      void loadImage();
+      void loaderRef.current?.();
       return undefined;
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         observer.disconnect();
-        void loadImage();
+        void loaderRef.current?.();
       }
     }, { rootMargin: "280px 0px" });
     if (containerRef.current) observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [imageLoading, loadImage, priority]);
+  }, [imageLoading, canLoad, priority]);
 
-  const showLoading = imageLoading || (!loaded && !failed && !imageError);
-  const showError = imageError || failed;
+  const loaded = loadedSrc === imageSrc || isMenuImageLoaded(imageSrc);
+  const showError = (!src && imageError) || failedSrc === imageSrc;
+  const showLoading = !showError && ((imageLoading && !src) || !loaded);
   const shouldRenderImage = Boolean(src) || (!imageLoading && !imageError);
 
   return (
@@ -57,13 +65,14 @@ function MenuItemImage({ src, alt, imageLoading = false, imageError = false, loa
       {shouldRenderImage && !showError && (
         <Box
           component="img"
+          ref={imageRef}
           src={imageSrc}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          onLoad={() => { markMenuImageLoaded(imageSrc); setLoadedSrc(imageSrc); setFailedSrc(null); }}
+          onError={() => setFailedSrc(imageSrc)}
           sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
       )}

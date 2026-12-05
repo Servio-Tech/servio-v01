@@ -1,5 +1,4 @@
 import { lazy, Suspense } from "react";
-import { MenuProvider } from "../context/MenuContext";
 import { OrdersProvider } from "../context/OrdersContext";
 import { StoreInfoProvider } from "../context/StoreInfoContext";
 import Box from "@mui/material/Box";
@@ -21,14 +20,12 @@ function CartLoading() {
 
 export default function CartRoute() {
   return (
-    <MenuProvider>
-      <OrdersProvider>
-        <StoreInfoProvider>
-          <Suspense fallback={<CartLoading />}>
-            <CartPage />
-          </Suspense>
-        </StoreInfoProvider>
-      </OrdersProvider>
-    </MenuProvider>
+    <OrdersProvider>
+      <StoreInfoProvider>
+        <Suspense fallback={<CartLoading />}>
+          <CartPage />
+        </Suspense>
+      </StoreInfoProvider>
+    </OrdersProvider>
   );
 }
