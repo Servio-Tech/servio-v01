@@ -163,11 +163,14 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
     });
   };
   const startNewPaymentOrder = () => {
-    clearCustomerPaymentDraft(slug, undefined, {
-      expectedRequestId: activePaymentDraft?.requestId,
-      expectedPaymentSessionId: activePaymentDraft?.paymentSessionId,
-    });
-    clearCustomerPaymentAttempt(slug, activePaymentDraft?.requestId);
+    // The old gateway attempt remains safely recorded on the server, but it must
+    // not be reused when the customer explicitly starts a separate order.
+    clearCustomerPaymentDraft(slug);
+    clearCustomerPaymentAttempt(slug);
+    try {
+      window.localStorage?.removeItem(`servio.paymentAttempt.${slug}`);
+      window.sessionStorage?.removeItem(`servio.paymentAttempt.${slug}`);
+    } catch { /* storage is optional */ }
     paymentAttemptRef.current = null;
     setActivePaymentDraft(null);
     setPaymentLocked(false);
