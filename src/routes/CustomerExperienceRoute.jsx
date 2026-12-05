@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { BranchProvider } from "../context/BranchContext";
+import { MenuProvider } from "../context/MenuContext";
 import { CartProvider } from "../context/CartContext";
 import { TenantProvider } from "../context/TenantContext";
 import CustomerExperienceTheme from "../theme/CustomerExperienceTheme";
@@ -11,13 +12,15 @@ export default function CustomerExperienceRoute() {
     <CustomerExperienceTheme>
       <TenantProvider>
         <BranchProvider>
-          <CartProvider>
-            <CustomerCheckoutProvider>
-              <AIChatProvider>
-                <Outlet />
-              </AIChatProvider>
-            </CustomerCheckoutProvider>
-          </CartProvider>
+          <MenuProvider>
+            <CartProvider>
+              <CustomerCheckoutProvider>
+                <AIChatProvider>
+                  <Outlet />
+                </AIChatProvider>
+              </CustomerCheckoutProvider>
+            </CartProvider>
+          </MenuProvider>
         </BranchProvider>
       </TenantProvider>
     </CustomerExperienceTheme>

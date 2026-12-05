@@ -27,7 +27,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { v4 as uuidV4 } from "uuid";
 import { compressImage } from "../../../utils/compressImage";
 import { uploadMenuItemImage } from "../../../utils/menuItemImageStorage";
-import { resolveMenuItemImageForSave } from "../../../utils/menuItemImageValue";
+import { buildMenuItemSavePayload, createMenuItemImageSelection } from "../../../utils/menuItemImageValue";
 import FreeAddonItemsDrawer from "./FreeAddonItemsDrawer";
 import { normalizeAddonItemIds, normalizeAddonLimit, normalizeAddonOptions } from "../../../utils/menuItemOptions";
 
@@ -81,6 +81,8 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
   const imageUploadRef = useRef(null);
+  const editSessionRef = useRef(0);
+  const saveOperationRef = useRef(null);
   const itemIdRef = useRef(null);
 
   useEffect(() => {
@@ -89,7 +91,10 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
 
   useEffect(() => {
     itemIdRef.current = itemToEdit?.id || uuidV4();
+    editSessionRef.current += 1;
+    saveOperationRef.current = null;
     imageUploadRef.current = null;
+    setSaving(false);
     setImageProcessing(false);
     setImageUploadStatus("idle");
     setSubmitError("");
@@ -148,80 +153,58 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
 
   const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const selection = { source: null, promise: null };
-    imageUploadRef.current = selection;
+    e.target.value = "";
+    if (!file || saveOperationRef.current) return;
     setSubmitError("");
     setImageProcessing(true);
     setImageUploadStatus("idle");
-    try {
-      const image = await compressImage(file, { maxWidth: 768, maxHeight: 768, quality: 0.68, maxBytes: 140 * 1024 });
-      if (imageUploadRef.current !== selection) return;
-      setFormData((prev) => ({ ...prev, image }));
-      selection.source = image;
-      setImageProcessing(false);
-      setImageUploadStatus("uploading");
-      selection.promise = uploadMenuItemImage(image, {
+    const selection = createMenuItemImageSelection(file, {
+      prepareImage: (pickedFile) => compressImage(pickedFile, { maxWidth: 768, maxHeight: 768, quality: 0.68, maxBytes: 140 * 1024 }),
+      uploadImage: (image) => uploadMenuItemImage(image, {
         tenantId,
         branchId: itemToEdit?.branch_id || selectedBranchId,
         itemId: itemIdRef.current || itemToEdit?.id || uuidV4(),
-      }).then((url) => ({ url }), (error) => ({ error }));
-      const result = await selection.promise;
-      if (imageUploadRef.current === selection) {
-        setImageUploadStatus(result.error ? "error" : "uploaded");
-        if (result.error) {
-          imageUploadRef.current = null;
-          setSubmitError(result.error?.message || (language === "ar" ? "تعذر رفع الصورة؛ أعد المحاولة عند الحفظ." : "Could not upload the image; retry when saving."));
-        }
+      }),
+      isCurrent: () => imageUploadRef.current === selection,
+      onPrepared: (image) => {
+        setFormData((prev) => ({ ...prev, image }));
+        setImageProcessing(false);
+        setImageUploadStatus("uploading");
+      },
+    });
+    // Assign immediately, before compression/upload completes or Save runs.
+    imageUploadRef.current = selection;
+    const result = await selection.promise;
+    if (imageUploadRef.current === selection) {
+      setImageProcessing(false);
+      setImageUploadStatus(result.error ? "error" : "uploaded");
+      if (result.error) {
+        setSubmitError(result.error?.message || (language === "ar" ? "تعذر رفع الصورة؛ أعد المحاولة عند الحفظ." : "Could not upload the image; retry when saving."));
       }
-    } catch (error) {
-      console.error("تعذر ضغط الصورة:", error);
-      if (imageUploadRef.current === selection) {
-        setImageUploadStatus("error");
-        setSubmitError(error?.message || (language === "ar" ? "تعذر تجهيز الصورة" : "Could not prepare the image"));
-      }
-    } finally {
-      if (imageUploadRef.current === selection) setImageProcessing(false);
-      e.target.value = "";
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || formData.price === "" || formData.price == null) return;
-    if (saving) return;
+    if (saveOperationRef.current) return;
+    const operation = {};
+    const session = editSessionRef.current;
+    const selection = imageUploadRef.current;
+    saveOperationRef.current = operation;
     setSubmitError("");
     setSaving(true);
 
     const itemId = itemIdRef.current || itemToEdit?.id || uuidV4();
     itemIdRef.current = itemId;
     try {
-      let image;
-      if (String(formData.image || "").startsWith("data:image/")) {
-        const pendingUpload = imageUploadRef.current;
-        if (pendingUpload?.source === formData.image && pendingUpload.promise) {
-          const result = await pendingUpload.promise;
-          if (result.error) {
-            imageUploadRef.current = null;
-            throw result.error;
-          }
-          image = result.url;
-        } else {
-          image = await uploadMenuItemImage(formData.image, {
-            tenantId,
-            branchId: itemToEdit?.branch_id || selectedBranchId,
-            itemId,
-          });
-        }
-      } else {
-        image = resolveMenuItemImageForSave(formData.image, itemToEdit?.image);
-      }
-      const payload = {
+      const payload = await buildMenuItemSavePayload({ itemToEdit, selection, fields: {
+        id: itemId,
         name: formData.name,
         price: parseFloat(formData.price),
         category_id: formData.category_id || (categoriesList[0]?.id ?? "all"),
         description: formData.description,
-        image: image || "/logo-icon.webp",
+        image: formData.image,
         allergens: formData.allergens,
         recommendation_item_ids: formData.recommendation_item_ids,
         ingredient_ids: formData.ingredient_ids,
@@ -232,11 +215,13 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
           normalizeAddonOptions(formData.addon_options).length + normalizeAddonItemIds(formData.free_addon_item_ids).filter((id) => id !== itemToEdit?.id).length,
         ),
         available: formData.available,
-      };
+      } });
+      if (session !== editSessionRef.current || selection !== imageUploadRef.current) return;
 
       const result = itemToEdit
-        ? await updateItem({ ...itemToEdit, ...payload })
-        : await addNewItem({ id: itemId, ...payload });
+        ? await updateItem(payload)
+        : await addNewItem(payload);
+      if (session !== editSessionRef.current) return;
       if (result?.error) {
         setSubmitError(result.error.message || "تعذر حفظ الصنف");
         return;
@@ -244,9 +229,14 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
       onClose();
     } catch (error) {
       console.error("تعذر حفظ صورة أو بيانات الصنف:", error?.message || error);
-      setSubmitError(error?.message || (language === "ar" ? "تعذر رفع الصورة إلى التخزين" : "Could not upload the image"));
+      if (session === editSessionRef.current) {
+        setSubmitError(error?.message || (language === "ar" ? "تعذر رفع الصورة إلى التخزين" : "Could not upload the image"));
+      }
     } finally {
-      setSaving(false);
+      if (saveOperationRef.current === operation) {
+        saveOperationRef.current = null;
+        setSaving(false);
+      }
     }
   };
 
@@ -374,7 +364,7 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
               type="file"
               accept="image/*"
               onChange={handleImageChange}
-              disabled={imageProcessing}
+              disabled={imageProcessing || saving}
             />
           </Button>
 

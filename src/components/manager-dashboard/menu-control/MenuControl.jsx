@@ -79,10 +79,13 @@ function MenuControl() {
     filteredMenu = [], items = [], reorderMenuItems, categoriesList = [], addonComplements = [],
     searchQuery, setSearchQuery, deleteItem, toggleAvailable, addCategory, updateCategory,
     updateCategoryPrintRoutes, deleteCategory, addAddonComplement, deleteAddonComplement,
-    menuLoading, menuRefreshing, menuError, refreshMenu, loadItemImage,
+    menuLoading, menuRefreshing, menuError, refreshMenu, loadItemImage, preloadMenuImages,
   } = useMenu();
 
   useEffect(() => { refreshMenu(); }, [refreshMenu]);
+  useEffect(() => {
+    preloadMenuImages(items.map((item) => item.id));
+  }, [preloadMenuImages, items.length, menuLoading, menuRefreshing]);
 
   const visibleItems = categoryFilter === "all"
     ? filteredMenu
@@ -167,22 +170,11 @@ function MenuControl() {
     setIsOpen(true);
   };
 
-  const handleOpenEdit = async (product) => {
+  const handleOpenEdit = (product) => {
     setImageEditError("");
-    let editProduct = product;
-    if (product.imageLoading || product.imageError) {
-      try {
-        const imageResult = await loadItemImage(product.id);
-        if (!imageResult || imageResult.error) throw imageResult?.error;
-        editProduct = { ...product, image: imageResult.image, imageLoading: false, imageError: false };
-      } catch {
-        setImageEditError(isArabic
-          ? "تعذر تحميل صورة الصنف. أعد المحاولة قبل تعديل بياناته حتى لا تُستبدل الصورة الحالية."
-          : "Could not load the current item image. Retry before editing so the existing photo is not replaced.");
-        return;
-      }
-    }
-    setItemToEdit(editProduct);
+    // Metadata edits omit image unless the manager explicitly picks a new file.
+    // A pending/failed image fetch must not block editing names or prices.
+    setItemToEdit(product);
     setIsOpen(true);
   };
 

@@ -7,12 +7,14 @@ import { normalizeAddonItemIds, normalizeAddonLimit, normalizeAddonOptions } fro
 import { getCustomerMenuItems, withIngredientAvailability } from "../utils/menuAvailability";
 import { isCompleteMenuOrder } from "../utils/menuOrder";
 
+import { createMenuImageCache, warmMenuImage } from "../utils/menuImageCache";
+
 const MenuContext = createContext();
 const MENU_ITEM_COLUMNS = "id,created_at,name,price,category_id,description,allergens,available,tenant_id,branch_id,sort_order,recommendation_item_ids,addon_options,free_addon_item_ids,max_addons";
 
 export const MenuProvider = ({ children }) => {
   const { slug, tenantId, isPublic, isTracking, loading: tenantLoading } = useTenant();
-  const { selectedBranchId: branchId, branchSlug } = useBranch();
+  const { selectedBranchId: branchId, branchSlug, loading: branchLoading } = useBranch();
   const [items, setItems] = useState([]);
   const [categoriesList, setCategoriesList] = useState([]);
   const [addonComplements, setAddonComplements] = useState([]);
@@ -27,7 +29,30 @@ export const MenuProvider = ({ children }) => {
   const guard = useRef(createRequestGuard()).current;
   const reloadRef = useRef(null);
   const itemsRef = useRef(items);
-  const imageRequestsRef = useRef(new Map());
+  const scope = JSON.stringify([isPublic ? "public" : "staff", slug, tenantId, branchId, branchSlug]);
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const dataScopeRef = useRef(null);
+  const [dataScope, setDataScope] = useState(null);
+  const mountedRef = useRef(true);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
+  const currentImageCacheRef = useRef(null);
+  const imageCache = useMemo(() => createMenuImageCache(async (ids) => {
+    const result = isPublic
+      ? await supabase.rpc("get_public_menu_item_images", { p_slug: slug, p_branch_slug: branchSlug, p_item_ids: ids })
+      : await supabase.from("menu_items").select("id,image").eq("tenant_id", tenantId).eq("branch_id", branchId).in("id", ids);
+    if (result.error) throw result.error;
+    return result.data || [];
+  }, (results) => {
+    if (!mountedRef.current || scopeRef.current !== scope || currentImageCacheRef.current !== imageCache) return;
+    const byId = new Map(results.map((row) => [String(row.id), row]));
+    setItems((current) => current.map((item) => {
+      const row = byId.get(String(item.id));
+      return row ? { ...item, image: row.image, imageLoading: false, imageError: row.error } : item;
+    }));
+    results.forEach((row) => { if (!row.error) warmMenuImage(row.image); });
+  }), [scope]);
+  currentImageCacheRef.current = imageCache;
 
   useEffect(() => { itemsRef.current = items; }, [items]);
 
@@ -38,28 +63,20 @@ export const MenuProvider = ({ children }) => {
     let reloadTimer = null;
     let availabilityTimer = null;
     let channel = null;
-    const hasLoadedRef = { current: false };
+    const hasLoadedRef = { current: dataScopeRef.current === scope && itemsRef.current.length > 0 };
 
     // يظل المتصفح على آخر نشاط/جلسة مؤكدة؛ لا نقرأ قائمة فارغة قبل جاهزية tenant.
     setMenuError(null);
-    if (tenantLoading) {
+    if (tenantLoading || branchLoading) {
       setMenuLoading(true);
       reloadRef.current = null;
       return () => { active = false; };
     }
 
-    setSearchQuery("");
-    setSelectedCategory("all");
-
+    // Direct tracking never waits on a catalog. A warm menu survives the trip.
     if (isTracking) {
-      setItems([]);
-      setCategoriesList([]);
-      setAddonComplements([]);
-      setIngredients([]);
-      setMenuItemIngredients([]);
       setMenuLoading(false);
       setMenuRefreshing(false);
-      setMenuError(null);
       reloadRef.current = null;
       return () => { active = false; };
     }
@@ -90,16 +107,22 @@ export const MenuProvider = ({ children }) => {
       return () => { active = false; };
     }
 
-    // عند الانتقال إلى نشاط/مسار مختلف نمسح القائمة السابقة حتى لا تتسرب بين المستأجرين.
-    setItems([]);
-    setCategoriesList([]);
-    setAddonComplements([]);
-    setIngredients([]);
-    setMenuItemIngredients([]);
-    setMenuLoading(true);
+    // Reset only for a resolved tenant/branch change, never for a customer tab.
+    if (dataScopeRef.current !== scope) {
+      dataScopeRef.current = scope;
+      setDataScope(scope);
+      setItems([]);
+      setCategoriesList([]);
+      setAddonComplements([]);
+      setIngredients([]);
+      setMenuItemIngredients([]);
+      setSearchQuery("");
+      setSelectedCategory("all");
+      setMenuLoading(true);
+      setMenuRealtimeStatus("disconnected");
+    }
     setMenuRefreshing(false);
     setMenuError(null);
-    setMenuRealtimeStatus("disconnected");
 
     const fetchMenu = async () => {
       if (!active) return;
@@ -156,12 +179,12 @@ export const MenuProvider = ({ children }) => {
           }
         }
 
+        if (!active) return;
         if (isPublic) {
           // اعرض بيانات الأصناف النصية أولًا؛ الصور تُحمّل في طلب منفصل كي لا تحجب المنيو.
-          const previousItems = new Map(itemsRef.current.map((item) => [item.id, item]));
           const publicItems = (itemsResult.data || []).filter((item) => item.available === true);
           setItems(publicItems.map((item) => {
-            const previous = previousItems.get(item.id);
+            const cached = imageCache.peek(item.id);
             const promotion = publicPromotions.get(String(item.id));
             return {
               ...item,
@@ -170,9 +193,9 @@ export const MenuProvider = ({ children }) => {
                 promotionOriginalPrice: Number(promotion.original_price),
                 promotionPrice: Number(promotion.sale_price),
               } : {}),
-              image: previous?.image ?? null,
-              imageLoading: previous?.imageLoading ?? true,
-              imageError: previous?.imageError ?? false,
+              image: cached?.image ?? null,
+              imageLoading: !cached,
+              imageError: cached?.error ?? false,
             };
           }));
           setIngredients([]);
@@ -180,11 +203,10 @@ export const MenuProvider = ({ children }) => {
         } else {
           // لا تجعل صور Base64 الكبيرة تحجب أسماء وأسعار الأصناف عن لوحة المدير.
           // نحتفظ مؤقتًا بصورة الصنف الحالية كي لا تومض البطاقات عند إعادة المزامنة.
-          const previousImages = new Map(itemsRef.current.map((item) => [item.id, item.image]));
           const nextIngredients = ingredientsResult.data || [];
           const nextIngredientLinks = ingredientLinksResult.data || [];
           const nextItems = withIngredientAvailability(itemsResult.data || [], nextIngredients, nextIngredientLinks)
-            .map((item) => ({ ...item, image: previousImages.get(item.id) || null, imageLoading: !previousImages.has(item.id) }));
+            .map((item) => { const cached = imageCache.peek(item.id); return { ...item, image: cached?.image ?? null, imageLoading: !cached, imageError: cached?.error ?? false }; });
           setIngredients(nextIngredients);
           setMenuItemIngredients(nextIngredientLinks);
           setItems(nextItems);
@@ -262,7 +284,11 @@ export const MenuProvider = ({ children }) => {
     if (!isPublic && tenantId) {
       channel = supabase
         .channel(`tenant:${tenantId}:menu_catalog`, { config: { private: true } })
-        .on("broadcast", { event: "menu_catalog_changed" }, scheduleReload)
+        .on("broadcast", { event: "menu_catalog_changed" }, ({ payload }) => {
+          const id = payload?.row_id;
+          if (id && payload?.table_name === "menu_items") imageCache.invalidate(id);
+          scheduleReload();
+        })
         .subscribe((status) => {
           if (!active) return;
           setMenuRealtimeStatus(status === "SUBSCRIBED" ? "connected" : "disconnected");
@@ -280,7 +306,7 @@ export const MenuProvider = ({ children }) => {
       if (reloadRef.current === fetchMenu) reloadRef.current = null;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [slug, tenantId, branchId, branchSlug, isPublic, isTracking, tenantLoading]);
+  }, [scope, imageCache, slug, tenantId, branchId, branchSlug, isPublic, isTracking, tenantLoading, branchLoading]);
 
   // تستدعيها شاشة إدارة المنيو عند فتح تبويبها؛ مزود المنيو يبقى مركبًا في الخلفية.
   const refreshMenu = useCallback(() => {
@@ -289,42 +315,19 @@ export const MenuProvider = ({ children }) => {
   }, []);
 
   const loadItemImage = useCallback((itemId) => {
-    if (!itemId) return Promise.resolve();
-    if (imageRequestsRef.current.has(itemId)) return imageRequestsRef.current.get(itemId);
-    const request = (async () => {
-      try {
-        let image;
-        if (isPublic) {
-          const { data, error } = await supabase.rpc("get_public_menu_item_images", {
-            p_slug: slug,
-            p_branch_slug: branchSlug,
-            p_item_ids: [itemId],
-          });
-          if (error) throw error;
-          image = data?.[0]?.image || null;
-        } else {
-          const { data, error } = await supabase.from("menu_items").select("image")
-            .eq("id", itemId).eq("tenant_id", tenantId).eq("branch_id", branchId).maybeSingle();
-          if (error) throw error;
-          image = data?.image || null;
-        }
-        setItems((currentItems) => currentItems.map((item) => item.id === itemId
-          ? { ...item, image, imageLoading: false, imageError: false }
-          : item));
-        return { image, error: false };
-      } catch (error) {
-        console.warn("تعذر تحميل صورة الصنف:", error?.message || error);
-        setItems((currentItems) => currentItems.map((item) => item.id === itemId
-          ? { ...item, imageLoading: false, imageError: true }
-          : item));
-        return { image: null, error: true };
-      } finally {
-        imageRequestsRef.current.delete(itemId);
-      }
-    })();
-    imageRequestsRef.current.set(itemId, request);
-    return request;
-  }, [isPublic, slug, branchSlug, tenantId, branchId]);
+    if (tenantLoading || branchLoading || !branchId || scopeRef.current !== scope || currentImageCacheRef.current !== imageCache) return Promise.resolve();
+    return imageCache.load(itemId);
+  }, [scope, imageCache, tenantLoading, branchLoading, branchId]);
+
+  const preloadMenuImages = useCallback((itemIds) => {
+    if (tenantLoading || branchLoading || dataScopeRef.current !== scope || isTracking) return;
+    const ids = Array.isArray(itemIds) ? itemIds : itemsRef.current.map((item) => item.id);
+    ids.forEach((id) => { void loadItemImage(id); });
+  }, [scope, tenantLoading, branchLoading, isTracking, loadItemImage]);
+
+  useEffect(() => {
+    if (isPublic && items.length && !menuLoading) preloadMenuImages(items.map((item) => item.id));
+  }, [isPublic, items.length, menuLoading, preloadMenuImages]);
 
   const linksForItem = (itemId, ingredientIds) => [
     ...menuItemIngredients.filter((link) => String(link.menu_item_id) !== String(itemId)),
@@ -390,6 +393,7 @@ export const MenuProvider = ({ children }) => {
     const savedItem = { ...row, ...persistedItem, tenant_id: tenantId,
       branch_id: effectiveBranchId, created_at: new Date().toISOString(), image: newItem.image || null };
     if (!error) {
+      if (savedItem.image != null) imageCache.prime(savedItem.id, savedItem.image);
       const nextLinks = linksForItem(savedItem.id, ingredientIds);
       setMenuItemIngredients(nextLinks);
       setItems((prev) => withIngredientAvailability([savedItem, ...prev.filter((item) => item.id !== savedItem.id)], ingredients, nextLinks));
@@ -413,7 +417,7 @@ export const MenuProvider = ({ children }) => {
       price: updatedItem.price,
       category_id: updatedItem.category_id || "all",
       description: updatedItem.description,
-      image: updatedItem.image,
+      ...(updatedItem.imageChanged === true ? { image: updatedItem.image } : {}),
       allergens: updatedItem.allergens,
       available: updatedItem.available,
       recommendation_item_ids: recommendationIds,
@@ -424,8 +428,12 @@ export const MenuProvider = ({ children }) => {
     };
     const { data: persistedItem, error } = await persistMenuItem(row, ingredientIds, true);
     const savedItem = { ...updatedItem, ...row, ...persistedItem, tenant_id: tenantId,
-      branch_id: effectiveBranchId, image: updatedItem.image || null };
+      branch_id: effectiveBranchId,
+      image: updatedItem.imageChanged === true ? (updatedItem.image || null) : (itemsRef.current.find((item) => item.id === updatedItem.id)?.image ?? updatedItem.image ?? null),
+      imageLoading: updatedItem.imageChanged === true ? false : (itemsRef.current.find((item) => item.id === updatedItem.id)?.imageLoading ?? updatedItem.imageLoading),
+      imageError: updatedItem.imageChanged === true ? false : (itemsRef.current.find((item) => item.id === updatedItem.id)?.imageError ?? updatedItem.imageError) };
     if (!error) {
+      if (updatedItem.imageChanged === true) imageCache.prime(savedItem.id, savedItem.image);
       const nextLinks = linksForItem(savedItem.id, ingredientIds);
       setMenuItemIngredients(nextLinks);
       setItems((prev) => withIngredientAvailability(prev.map((item) => item.id === savedItem.id ? savedItem : item), ingredients, nextLinks));
@@ -573,10 +581,12 @@ export const MenuProvider = ({ children }) => {
   });
 
   const handleAlignment = (_, newCategory) => { if (newCategory) setSelectedCategory(newCategory); };
-  const filteredMenu = useMemo(() => items.filter((item) => (selectedCategory === "all" || selectedCategory === item.category_id) && (!searchQuery.trim() || item.name.toLowerCase().includes(searchQuery.trim().toLowerCase()) || item.description?.toLowerCase().includes(searchQuery.trim().toLowerCase()))), [items, selectedCategory, searchQuery]);
+  const scopeReady = dataScope === scope && !tenantLoading && !branchLoading;
+  const visibleItems = scopeReady ? items : [];
+  const filteredMenu = useMemo(() => (scopeReady ? items : []).filter((item) => (selectedCategory === "all" || selectedCategory === item.category_id) && (!searchQuery.trim() || item.name.toLowerCase().includes(searchQuery.trim().toLowerCase()) || item.description?.toLowerCase().includes(searchQuery.trim().toLowerCase()))), [scopeReady, items, selectedCategory, searchQuery]);
 
   return (
-    <MenuContext.Provider value={{ items, filteredMenu, customerMenu: getCustomerMenuItems(filteredMenu), categoriesList, addonComplements, ingredients, menuItemIngredients, selectedCategory, searchQuery, setSearchQuery, handleAlignment, reorderMenuItems, addNewItem, updateItem, deleteItem, toggleAvailable, addIngredient, updateIngredient, setIngredientAvailability, addCategory, updateCategory, updateCategoryPrintRoute, updateCategoryPrintRoutes, deleteCategory, addAddonComplement, deleteAddonComplement, menuLoading, menuRefreshing, menuError, menuRealtimeStatus, refreshMenu, loadItemImage }}>
+    <MenuContext.Provider value={{ items: visibleItems, filteredMenu, customerMenu: getCustomerMenuItems(filteredMenu), categoriesList: scopeReady ? categoriesList : [], addonComplements: scopeReady ? addonComplements : [], ingredients: scopeReady ? ingredients : [], menuItemIngredients: scopeReady ? menuItemIngredients : [], selectedCategory, searchQuery, setSearchQuery, handleAlignment, reorderMenuItems, addNewItem, updateItem, deleteItem, toggleAvailable, addIngredient, updateIngredient, setIngredientAvailability, addCategory, updateCategory, updateCategoryPrintRoute, updateCategoryPrintRoutes, deleteCategory, addAddonComplement, deleteAddonComplement, menuLoading, menuRefreshing, menuError, menuRealtimeStatus, refreshMenu, loadItemImage, preloadMenuImages }}>
       {children}
     </MenuContext.Provider>
   );
