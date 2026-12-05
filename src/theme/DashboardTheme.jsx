@@ -46,8 +46,41 @@ const createDashboardTheme = (direction) => createTheme({
     MuiTab: { styleOverrides: { root: { minHeight: 48, textTransform: "none", color: "#bfb7a9", fontWeight: 700, "&.Mui-selected": { color: "#fdba74" } } } },
     MuiDialog: { defaultProps: { className: "dashboard-theme-portal", dir: direction }, styleOverrides: { paper: { border: "1px solid rgba(233, 222, 207, 0.14)", borderRadius: 10, backgroundImage: "none" } } },
     MuiDrawer: { defaultProps: { className: "dashboard-theme-portal" }, styleOverrides: { paper: { backgroundImage: "none" } } },
-    MuiPopover: { defaultProps: { className: "dashboard-theme-portal" } },
-    MuiMenu: { defaultProps: { className: "dashboard-theme-portal" } },
+    MuiMenu: {
+      defaultProps: { className: "dashboard-theme-portal" },
+      styleOverrides: {
+        paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary, backgroundImage: "none" }),
+        list: ({ theme }) => ({ color: theme.palette.text.primary }),
+      },
+    },
+    MuiPopover: {
+      defaultProps: { className: "dashboard-theme-portal" },
+      styleOverrides: {
+        paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary, backgroundImage: "none" }),
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          color: theme.palette.text.primary,
+          "&.Mui-selected": { backgroundColor: theme.palette.action.selected },
+          "&.Mui-selected:hover, &:hover": { backgroundColor: theme.palette.action.hover },
+          "&.Mui-disabled": { color: theme.palette.text.disabled },
+        }),
+      },
+    },
+    MuiAutocomplete: {
+      styleOverrides: {
+        paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary }),
+        listbox: ({ theme }) => ({ color: theme.palette.text.primary }),
+        option: ({ theme }) => ({
+          color: theme.palette.text.primary,
+          "&[aria-selected='true']": { backgroundColor: theme.palette.action.selected },
+          "&.Mui-focused": { backgroundColor: theme.palette.action.hover },
+          "&.Mui-disabled": { color: theme.palette.text.disabled },
+        }),
+      },
+    },
     MuiPickerPopper: {
       styleOverrides: {
         paper: {

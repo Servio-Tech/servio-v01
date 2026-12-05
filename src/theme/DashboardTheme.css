@@ -56,6 +56,13 @@
     background-image: none;
   }
 
+  .dashboard-theme-portal .MuiMenu-list,
+  .dashboard-theme-portal .MuiMenuItem-root,
+  .dashboard-theme-portal .MuiAutocomplete-listbox,
+  .dashboard-theme-portal .MuiAutocomplete-option {
+    color: #f4f0e8;
+  }
+
   .dashboard-manager-sidebar .MuiDrawer-paper.MuiPaper-root:not(.MuiPopover-paper):not(.MuiMenu-paper) {
     background-color: #161615;
   }

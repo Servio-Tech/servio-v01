@@ -26,9 +26,9 @@ export async function uploadMenuItemImage(dataUrl, { tenantId, branchId, itemId 
 
   let uploadDataUrl = dataUrl;
   let { blob, mimeType } = dataUrlToBlob(uploadDataUrl);
-  if (mimeType !== "image/webp" || blob.size > 180 * 1024) {
+  if (mimeType !== "image/webp" || blob.size > 140 * 1024) {
     const imageFile = new File([blob], "menu-item-image", { type: mimeType });
-    uploadDataUrl = await compressImage(imageFile, { maxWidth: 768, maxHeight: 768, quality: 0.68, maxBytes: 180 * 1024 });
+    uploadDataUrl = await compressImage(imageFile, { maxWidth: 768, maxHeight: 768, quality: 0.68, maxBytes: 140 * 1024 });
     ({ blob, mimeType } = dataUrlToBlob(uploadDataUrl));
   }
   const extension = mimeType === "image/webp" ? "webp" : mimeType === "image/jpeg" ? "jpg" : "png";

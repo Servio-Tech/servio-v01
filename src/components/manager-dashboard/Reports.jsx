@@ -23,7 +23,7 @@ import { createTheme, ThemeProvider, useTheme } from "@mui/material/styles";
 import Analytics from "./Analytics";
 import ManagerExportMenu from "./ManagerExportMenu";
 import { useAnalytics } from "../../context/AnalyticsContext";
-import { buildReportExportModel, downloadCsv, downloadPdf, downloadXlsx } from "./Analytics/reportExport";
+import { buildReportExportModel, downloadCsv, openReportPdfPrintDialog, downloadXlsx } from "./Analytics/reportExport";
 import { BarChart } from "@mui/x-charts/BarChart";
 import LocalPrintshopOutlinedIcon from "@mui/icons-material/LocalPrintshopOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
@@ -238,10 +238,13 @@ function Reports() {
       const model = buildReportExportModel({ report, tableTurnover, tableTurnoverDetails, series, range, text, currency, analyticsCurrency: t("currencySar"), analytics, language });
       if (kind === "csv") downloadCsv(model);
       else if (kind === "xlsx") await downloadXlsx(model);
-      else await downloadPdf(reportRef.current, model.filename);
+      else openReportPdfPrintDialog(model);
     } catch (exportFailure) {
       console.error("Report export failed:", exportFailure);
-      setExportError(language === "ar" ? "تعذر تصدير التقرير. حاول مرة أخرى أو جرّب صيغة أخرى." : "Could not export the report. Try again or choose another format.");
+      const popupBlocked = kind === "pdf" && exportFailure?.message?.includes("pop-ups");
+      setExportError(popupBlocked
+        ? (language === "ar" ? "اسمح بالنوافذ المنبثقة لفتح نافذة PDF، ثم اختر «حفظ كملف PDF»." : "Allow pop-ups to open the PDF print dialog, then choose Save as PDF.")
+        : (language === "ar" ? "تعذر تصدير التقرير. حاول مرة أخرى أو جرّب صيغة أخرى." : "Could not export the report. Try again or choose another format."));
     } finally {
       setExportBusy("");
     }

@@ -339,114 +339,54 @@ export async function downloadXlsx(model) {
   );
 }
 
-// Render the real report DOM, including charts and Arabic shaping, into a multi-page PDF.
-// Sections are captured in bounded-height tiles rather than one oversized browser canvas.
-export async function downloadPdf(root, filename) {
-  if (!root) throw new Error("Report view is unavailable");
-  const [{ default: html2canvas }, jspdf] = await Promise.all([
-    import("html2canvas"),
-    import("jspdf"),
-  ]);
-  if (document.fonts?.ready) await document.fonts.ready;
-  const clone = root.cloneNode(true);
-  clone.setAttribute("aria-hidden", "true");
-  Object.assign(clone.style, {
-    position: "absolute",
-    left: "0",
-    top: "0",
-    zIndex: "-1",
-    width: "1100px",
-    maxWidth: "1100px",
-    minWidth: "1100px",
-    pointerEvents: "none",
-  });
-  clone.querySelectorAll(".reports-no-print").forEach((node) => node.remove());
-  clone.querySelectorAll(".reports-pdf-paired").forEach((node) => {
-    node.style.gridTemplateColumns = "1fr";
-  });
-  clone.querySelectorAll(".MuiTableContainer-root").forEach((node) => {
-    node.style.overflow = "visible";
-    node.style.width = "100%";
-  });
-  document.body.appendChild(clone);
-  try {
-    const sections = [...clone.querySelectorAll("[data-pdf-section]")];
-    if (!sections.length) throw new Error("Report has no printable sections");
-    const pdf = new jspdf.jsPDF({
-      orientation: "portrait",
-      unit: "mm",
-      format: "a4",
-      compress: true,
-    });
-    const width = 190,
-      bottom = 287,
-      pageHeight = 277,
-      gap = 3;
-    let y = 10;
-    for (const section of sections) {
-      const height = Math.ceil(section.getBoundingClientRect().height);
-      if (!height) continue;
-      const wholeHeight = (height / 1100) * width;
-      if (wholeHeight <= pageHeight && wholeHeight > bottom - y && y > 10) {
-        pdf.addPage();
-        y = 10;
-      }
-      let offset = 0;
-      while (offset < height) {
-        let availablePixels = Math.floor(((bottom - y) * 1100) / width);
-        if (availablePixels < 100) {
-          pdf.addPage();
-          y = 10;
-          availablePixels = Math.floor((pageHeight * 1100) / width);
-        }
-        let sliceHeight = Math.min(height - offset, availablePixels);
-        // Prefer table-row boundaries when a long section spans pages.
-        if (offset + sliceHeight < height) {
-          const sectionTop = section.getBoundingClientRect().top;
-          const boundaries = [...section.querySelectorAll("tr")]
-            .map((row) => row.getBoundingClientRect().bottom - sectionTop)
-            .filter(
-              (edge) => edge > offset + 100 && edge <= offset + sliceHeight,
-            );
-          if (boundaries.length)
-            sliceHeight = Math.floor(Math.max(...boundaries) - offset);
-        }
-        const canvas = await html2canvas(section, {
-          backgroundColor: "#191714",
-          scale: 1.5,
-          width: 1100,
-          height: sliceHeight,
-          y: offset,
-          windowWidth: window.innerWidth,
-          scrollX: 0,
-          scrollY: 0,
-          logging: false,
-          useCORS: true,
-        });
-        const drawnHeight = (sliceHeight / 1100) * width;
-        pdf.addImage(
-          canvas.toDataURL("image/png"),
-          "PNG",
-          10,
-          y,
-          width,
-          drawnHeight,
-          undefined,
-          "FAST",
-        );
-        canvas.width = 0;
-        canvas.height = 0;
-        offset += sliceHeight;
-        y += drawnHeight;
-        if (offset < height) {
-          pdf.addPage();
-          y = 10;
-        }
-      }
-      y += gap;
-    }
-    pdf.save(`${filename}.pdf`);
-  } finally {
-    clone.remove();
+// Build a native print document from report data so PDF output stays text and tables.
+function escapePdfHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+function formatPdfValue(value, locale) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
   }
+  return value == null ? "" : String(value);
+}
+
+export function buildReportPdfHtml(model) {
+  const locale = model.rtl ? "ar-SA" : "en-SA";
+  const title = model.sections?.[0]?.title || (model.rtl ? "تقرير سيرفيو" : "SERVIO report");
+  const sections = (model.sections || []).map(({ title: sectionTitle, columns = [], rows = [] }) => {
+    const header = columns.map((column) => `<th scope="col" dir="auto">${escapePdfHtml(column)}</th>`).join("");
+    const body = rows.length
+      ? rows.map((row) => `<tr>${row.map((value) => `<td dir="auto">${escapePdfHtml(formatPdfValue(value, locale))}</td>`).join("")}</tr>`).join("")
+      : `<tr><td colspan="${Math.max(columns.length, 1)}">${model.rtl ? "لا توجد بيانات" : "No data"}</td></tr>`;
+    return `<section class="report-section"><h2>${escapePdfHtml(sectionTitle || "")}</h2><table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></section>`;
+  }).join("");
+
+  if (!sections) throw new Error("Report has no tabular sections");
+  return `<!doctype html>
+<html lang="${model.rtl ? "ar" : "en"}" dir="${model.rtl ? "rtl" : "ltr"}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapePdfHtml(title)}</title>
+<style>
+@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#20212a;font-family:Arial,"Noto Sans Arabic",sans-serif;font-size:11pt;line-height:1.55}h1{margin:0 0 9mm;color:#171A2F;font-size:20pt}h2{margin:0 0 3mm;color:#171A2F;font-size:14pt;break-after:avoid}.report-section{margin:0 0 8mm}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d9dde5;padding:6px 8px;text-align:start;vertical-align:top;overflow-wrap:anywhere}th{background:#171A2F!important;color:#fff!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}tbody tr:nth-child(even){background:#f7f8fa!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:flex;justify-content:flex-end;margin:0 0 8mm}.toolbar button{border:0;border-radius:5px;background:#f47920;color:#fff;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}@media print{.toolbar{display:none!important}a{color:inherit;text-decoration:none}}
+</style></head>
+<body><div class="toolbar"><button type="button" onclick="window.print()">${model.rtl ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button></div><h1>${escapePdfHtml(title)}</h1>${sections}</body></html>`;
+}
+
+export function openReportPdfPrintDialog(model) {
+  if (typeof window === "undefined") throw new Error("PDF printing is only available in a browser");
+  const printWindow = window.open("", "_blank", "width=1000,height=800");
+  if (!printWindow) throw new Error("Allow pop-ups to print or save this report as PDF");
+  printWindow.onload = () => {
+    printWindow.focus();
+    printWindow.print();
+  };
+  printWindow.document.open();
+  printWindow.document.write(buildReportPdfHtml(model));
+  printWindow.document.close();
 }

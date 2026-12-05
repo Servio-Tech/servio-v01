@@ -64,6 +64,39 @@ export default function CustomerExperienceTheme({ children }) {
     components: {
       MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
       MuiCard: { styleOverrides: { root: { backgroundImage: "none" } } },
+      MuiMenu: {
+        styleOverrides: {
+          paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary, backgroundImage: "none" }),
+          list: ({ theme }) => ({ color: theme.palette.text.primary }),
+        },
+      },
+      MuiPopover: {
+        styleOverrides: {
+          paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary, backgroundImage: "none" }),
+        },
+      },
+      MuiMenuItem: {
+        styleOverrides: {
+          root: ({ theme }) => ({
+            color: theme.palette.text.primary,
+            "&.Mui-selected": { backgroundColor: theme.palette.action.selected },
+            "&.Mui-selected:hover, &:hover": { backgroundColor: theme.palette.action.hover },
+            "&.Mui-disabled": { color: theme.palette.text.disabled },
+          }),
+        },
+      },
+      MuiAutocomplete: {
+        styleOverrides: {
+          paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary }),
+          listbox: ({ theme }) => ({ color: theme.palette.text.primary }),
+          option: ({ theme }) => ({
+            color: theme.palette.text.primary,
+            "&[aria-selected='true']": { backgroundColor: theme.palette.action.selected },
+            "&.Mui-focused": { backgroundColor: theme.palette.action.hover },
+            "&.Mui-disabled": { color: theme.palette.text.disabled },
+          }),
+        },
+      },
       MuiButton: { styleOverrides: { root: { minHeight: 42, borderRadius: 8, textTransform: "none" } } },
       MuiOutlinedInput: {
         styleOverrides: {

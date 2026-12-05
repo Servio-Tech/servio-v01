@@ -1,6 +1,6 @@
 // مكوّن واجهة `AddItemDrawer` ضمن مجموعة `menu-control`.
 import { FullscreenSwipeableDrawer as SwipeableDrawer } from "../../common/FullscreenOverlays";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMenu } from "../../../context/MenuContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useTenant } from "../../../context/TenantContext";
@@ -27,6 +27,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { v4 as uuidV4 } from "uuid";
 import { compressImage } from "../../../utils/compressImage";
 import { uploadMenuItemImage } from "../../../utils/menuItemImageStorage";
+import { resolveMenuItemImageForSave } from "../../../utils/menuItemImageValue";
 import FreeAddonItemsDrawer from "./FreeAddonItemsDrawer";
 import { normalizeAddonItemIds, normalizeAddonLimit, normalizeAddonOptions } from "../../../utils/menuItemOptions";
 
@@ -76,12 +77,22 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
   const [formData, setFormData] = useState(INITIAL_FORM_STATE);
   const [freeAddonDrawerOpen, setFreeAddonDrawerOpen] = useState(false);
   const [imageProcessing, setImageProcessing] = useState(false);
+  const [imageUploadStatus, setImageUploadStatus] = useState("idle");
+  const [submitError, setSubmitError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const imageUploadRef = useRef(null);
+  const itemIdRef = useRef(null);
 
   useEffect(() => {
     if (!open) setFreeAddonDrawerOpen(false);
   }, [open]);
 
   useEffect(() => {
+    itemIdRef.current = itemToEdit?.id || uuidV4();
+    imageUploadRef.current = null;
+    setImageProcessing(false);
+    setImageUploadStatus("idle");
+    setSubmitError("");
     if (itemToEdit) {
       setFormData({
         name: itemToEdit.name || "",
@@ -138,22 +149,42 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
   const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const selection = { source: null, promise: null };
+    imageUploadRef.current = selection;
     setSubmitError("");
     setImageProcessing(true);
+    setImageUploadStatus("idle");
     try {
-      const image = await compressImage(file, { maxWidth: 768, maxHeight: 768, quality: 0.68, maxBytes: 180 * 1024 });
+      const image = await compressImage(file, { maxWidth: 768, maxHeight: 768, quality: 0.68, maxBytes: 140 * 1024 });
+      if (imageUploadRef.current !== selection) return;
       setFormData((prev) => ({ ...prev, image }));
+      selection.source = image;
+      setImageProcessing(false);
+      setImageUploadStatus("uploading");
+      selection.promise = uploadMenuItemImage(image, {
+        tenantId,
+        branchId: itemToEdit?.branch_id || selectedBranchId,
+        itemId: itemIdRef.current || itemToEdit?.id || uuidV4(),
+      }).then((url) => ({ url }), (error) => ({ error }));
+      const result = await selection.promise;
+      if (imageUploadRef.current === selection) {
+        setImageUploadStatus(result.error ? "error" : "uploaded");
+        if (result.error) {
+          imageUploadRef.current = null;
+          setSubmitError(result.error?.message || (language === "ar" ? "تعذر رفع الصورة؛ أعد المحاولة عند الحفظ." : "Could not upload the image; retry when saving."));
+        }
+      }
     } catch (error) {
       console.error("تعذر ضغط الصورة:", error);
-      setSubmitError(error?.message || (language === "ar" ? "تعذر تجهيز الصورة" : "Could not prepare the image"));
+      if (imageUploadRef.current === selection) {
+        setImageUploadStatus("error");
+        setSubmitError(error?.message || (language === "ar" ? "تعذر تجهيز الصورة" : "Could not prepare the image"));
+      }
     } finally {
-      setImageProcessing(false);
+      if (imageUploadRef.current === selection) setImageProcessing(false);
       e.target.value = "";
     }
   };
-
-  const [submitError, setSubmitError] = useState("");
-  const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -162,13 +193,29 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
     setSubmitError("");
     setSaving(true);
 
-    const itemId = itemToEdit?.id || uuidV4();
+    const itemId = itemIdRef.current || itemToEdit?.id || uuidV4();
+    itemIdRef.current = itemId;
     try {
-      const image = await uploadMenuItemImage(formData.image || "/logo-icon.webp", {
-        tenantId,
-        branchId: itemToEdit?.branch_id || selectedBranchId,
-        itemId,
-      });
+      let image;
+      if (String(formData.image || "").startsWith("data:image/")) {
+        const pendingUpload = imageUploadRef.current;
+        if (pendingUpload?.source === formData.image && pendingUpload.promise) {
+          const result = await pendingUpload.promise;
+          if (result.error) {
+            imageUploadRef.current = null;
+            throw result.error;
+          }
+          image = result.url;
+        } else {
+          image = await uploadMenuItemImage(formData.image, {
+            tenantId,
+            branchId: itemToEdit?.branch_id || selectedBranchId,
+            itemId,
+          });
+        }
+      } else {
+        image = resolveMenuItemImageForSave(formData.image, itemToEdit?.image);
+      }
       const payload = {
         name: formData.name,
         price: parseFloat(formData.price),
@@ -320,6 +367,8 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
           >
             {imageProcessing
               ? (language === "ar" ? "جارٍ تجهيز الصورة…" : "Preparing image…")
+              : imageUploadStatus === "uploading"
+                ? (language === "ar" ? "جارٍ رفع الصورة بالخلفية…" : "Uploading image in background…")
               : formData.image ? t("menuChangeImage") : t("menuChooseImage")}
             <VisuallyHiddenInput
               type="file"
@@ -328,6 +377,12 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
               disabled={imageProcessing}
             />
           </Button>
+
+          {imageUploadStatus === "uploading" && (
+            <Typography variant="caption" color="text.secondary">
+              {language === "ar" ? "يتم رفع الصورة الآن؛ يمكنك متابعة تعبئة بيانات الصنف." : "Uploading now; you can continue filling in the item details."}
+            </Typography>
+          )}
 
           {formData.image && (
             <Box

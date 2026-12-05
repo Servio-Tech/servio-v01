@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs/lib/exceljs.browser.js";
-import { buildReportExportModel, createSafeCsv, createWorkbook, safeSpreadsheetCell } from "./reportExport.js";
+import { buildReportExportModel, buildReportPdfHtml, createSafeCsv, createWorkbook, safeSpreadsheetCell } from "./reportExport.js";
 
 const text = {
   csvTitle: "تقرير", csvFrom: "من", csvTo: "إلى", gross: "الإجمالي", net: "الصافي", vat: "الضريبة", orders: "الطلبات", average: "متوسط الطلب", itemQuantity: "الكمية", table: "الطاولة", tableOrders: "طلبات الطاولة", tableRevenue: "إيرادات الطاولات", unspecifiedTable: "غير محددة", turnsPerTable: "الدوران", averageDuration: "المدة", minutes: "دقيقة", tableOrderDetails: "تفاصيل الطاولات", orderNumber: "رقم الطلب", orderTime: "الوقت", previousOrderGap: "الفاصل", orderDuration: "المدة", topItems: "الأصناف", rank: "الترتيب", item: "الصنف", quantity: "الكمية", itemSales: "المبيعات", unknownItem: "غير معروف",
@@ -29,6 +29,27 @@ test("failed analytics is explicitly unavailable instead of inventing zeroes", (
   const model = buildReportExportModel({ ...input, analytics: { analyticsReady: false } });
   assert.equal(model.sections.length, 6);
   assert.match(model.sections[5].rows[0][0], /غير متاحة/);
+});
+
+test("PDF print output contains selectable RTL table rows and no rasterized report images", () => {
+  const model = buildReportExportModel(input);
+  const html = buildReportPdfHtml(model);
+  assert.match(html, /<html lang="ar" dir="rtl">/);
+  assert.equal((html.match(/<table>/g) || []).length, model.sections.length);
+  assert.match(html, /<th scope="col"/);
+  assert.match(html, /<tbody><tr>/);
+  assert.doesNotMatch(html, /<img\b|<canvas\b|addImage/);
+  assert.match(html, /HYPERLINK\(1\)/);
+
+  const unsafe = {
+    ...model,
+    sections: model.sections.map((section, index) => index === 0
+      ? { ...section, rows: [["<script>alert(1)</script>", "& test"]] }
+      : section),
+  };
+  const safeHtml = buildReportPdfHtml(unsafe);
+  assert.match(safeHtml, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(safeHtml, /<script>/);
 });
 
 test("spreadsheet formula attacks and CSV escaping are neutralized without converting numbers", () => {

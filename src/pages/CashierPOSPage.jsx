@@ -752,8 +752,8 @@ function CashierPOSPage() {
   );
 
   return (
-    <Box className="cashier-pos-page" dir={language === "ar" ? "rtl" : "ltr"} sx={{ minHeight: "100vh", minWidth: 0, background: "radial-gradient(circle at 84% 4%, rgba(244,121,32,.14), transparent 23%), linear-gradient(135deg, #fff8f1 0%, #f7f8fb 46%, #eef1f7 100%)", py: { xs: 1.25, md: 3 }, pb: { xs: cart.length ? 12 : 1.25, md: 3 }, px: { xs: 1.25, sm: 2.5, lg: 4 }, "& .MuiPaper-root, & .MuiCard-root": { backdropFilter: "none", WebkitBackdropFilter: "none", boxShadow: "0 5px 16px rgba(23,26,47,.045)" } }}>
-      <Box sx={{ maxWidth: 1540, minWidth: 0, mx: "auto" }}>
+    <Box className="cashier-pos-page" dir={language === "ar" ? "rtl" : "ltr"} sx={{ minHeight: "100vh", minWidth: 0, display: "flex", flexDirection: "column", background: "radial-gradient(circle at 84% 4%, rgba(244,121,32,.14), transparent 23%), linear-gradient(135deg, #fff8f1 0%, #f7f8fb 46%, #eef1f7 100%)", py: { xs: 1.25, md: 3 }, pb: { xs: cart.length ? 12 : 1.25, md: 3 }, px: { xs: 1.25, sm: 2.5, lg: 4 }, "& .MuiPaper-root, & .MuiCard-root": { backdropFilter: "none", WebkitBackdropFilter: "none", boxShadow: "0 5px 16px rgba(23,26,47,.045)" } }}>
+      <Box sx={{ maxWidth: 1540, width: "100%", minWidth: 0, mx: "auto", flex: 1, display: "flex", flexDirection: "column" }}>
         <CashierShiftGate />
         <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2.2, md: 2.6 }, mb: 2, borderRadius: { xs: 2.5, md: 3.5 }, border: "1px solid rgba(255,255,255,.2)", background: "linear-gradient(120deg, #171A2F 0%, #202744 66%, #2d3555 100%)", color: "#fff", boxShadow: "0 18px 40px rgba(23,26,47,.18)", position: "relative", overflow: "hidden", "&:after": { content: '""', position: "absolute", width: 220, height: 220, borderRadius: "50%", background: "rgba(244,121,32,.18)", insetInlineEnd: -85, top: -110 } }}>
           <Stack direction="row"    sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
@@ -811,8 +811,8 @@ function CashierPOSPage() {
           </Box>
         </Paper>
 
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1.2fr) minmax(265px, .8fr)", lg: "minmax(0, 1.55fr) minmax(320px, .75fr)" }, gap: { xs: 1.25, md: 2 }, alignItems: "start" }}>
-          <Paper elevation={0} sx={{ p: { xs: 1.35, sm: 2.1 }, borderRadius: { xs: 2.5, md: 3.5 }, border: "1px solid rgba(23,26,47,.08)", minWidth: 0, display: "grid", gridTemplateColumns: { xs: "1fr", md: filtersOpen ? "156px minmax(0,1fr)" : "minmax(0,1fr)" }, gridTemplateRows: "auto auto auto auto", columnGap: { md: 1.8 }, alignItems: "start", boxShadow: "0 10px 26px rgba(23,26,47,.045)" }}>
+        <Box sx={{ display: "grid", flex: 1, minHeight: 0, gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1.2fr) minmax(265px, .8fr)", lg: "minmax(0, 1.55fr) minmax(320px, .75fr)" }, gap: { xs: 1.25, md: 2 }, alignItems: "stretch" }}>
+          <Paper elevation={0} sx={{ p: { xs: 1.35, sm: 2.1 }, borderRadius: { xs: 2.5, md: 3.5 }, border: "1px solid rgba(23,26,47,.08)", minWidth: 0, minHeight: 0, height: "100%", display: "grid", gridTemplateColumns: { xs: "1fr", md: filtersOpen ? "156px minmax(0,1fr)" : "minmax(0,1fr)" }, gridTemplateRows: "auto auto auto auto", columnGap: { md: 1.8 }, alignItems: "start", boxShadow: "0 10px 26px rgba(23,26,47,.045)" }}>
             <TextField
               fullWidth
               size="small"
@@ -911,7 +911,7 @@ function CashierPOSPage() {
             </Box>
           </Paper>
 
-          <Paper elevation={0} sx={{ display: { xs: "none", sm: "block" }, position: { sm: "sticky" }, top: { sm: 12 }, alignSelf: "start", maxHeight: { sm: "calc(100dvh - 24px)" }, overflowY: { sm: "auto" }, overscrollBehaviorY: "auto", p: { sm: 1.5, md: 1.9 }, borderRadius: { sm: 2.5, md: 3.5 }, border: "1px solid rgba(23,26,47,.1)", minWidth: 0, background: "linear-gradient(180deg, rgba(255,255,255,.98), rgba(247,248,251,.96))", boxShadow: "0 14px 34px rgba(23,26,47,.08)" }}>
+          <Paper elevation={0} sx={{ display: { xs: "none", sm: "block" }, position: { sm: "sticky" }, top: { sm: 12 }, alignSelf: "stretch", height: { sm: "100%" }, minHeight: 0, maxHeight: { sm: "calc(100dvh - 24px)" }, overflowY: { sm: "auto" }, overscrollBehaviorY: "auto", p: { sm: 1.5, md: 1.9 }, borderRadius: { sm: 2.5, md: 3.5 }, border: "1px solid rgba(23,26,47,.1)", minWidth: 0, background: "linear-gradient(180deg, rgba(255,255,255,.98), rgba(247,248,251,.96))", boxShadow: "0 14px 34px rgba(23,26,47,.08)" }}>
             {renderCartContents(false)}
           </Paper>
         </Box>

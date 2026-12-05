@@ -68,6 +68,39 @@ export const createAppTheme = (direction = 'rtl') => createTheme({
     MuiFormControl: {
       defaultProps: { margin: 'none' },
     },
+    MuiMenu: {
+      styleOverrides: {
+        paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary, backgroundImage: 'none' }),
+        list: ({ theme }) => ({ color: theme.palette.text.primary }),
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary, backgroundImage: 'none' }),
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          color: theme.palette.text.primary,
+          '&.Mui-selected': { backgroundColor: theme.palette.action.selected },
+          '&.Mui-selected:hover, &:hover': { backgroundColor: theme.palette.action.hover },
+          '&.Mui-disabled': { color: theme.palette.text.disabled },
+        }),
+      },
+    },
+    MuiAutocomplete: {
+      styleOverrides: {
+        paper: ({ theme }) => ({ backgroundColor: theme.palette.background.paper, color: theme.palette.text.primary }),
+        listbox: ({ theme }) => ({ color: theme.palette.text.primary }),
+        option: ({ theme }) => ({
+          color: theme.palette.text.primary,
+          '&[aria-selected="true"]': { backgroundColor: theme.palette.action.selected },
+          '&.Mui-focused': { backgroundColor: theme.palette.action.hover },
+          '&.Mui-disabled': { color: theme.palette.text.disabled },
+        }),
+      },
+    },
     MuiPickerPopper: {
       styleOverrides: {
         paper: {
