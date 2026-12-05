@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildTapCustomer } from "./tapCustomer.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -401,10 +402,7 @@ export function createTenantPaymentsHandler({
           body: JSON.stringify({
             amount: Number(transaction.amount),
             currency: transaction.currency,
-            customer: {
-              ...(customerName ? { first_name: customerName } : {}),
-              ...(customerEmail ? { email: customerEmail } : {}),
-            },
+            customer: buildTapCustomer({ name: customerName, email: customerEmail, orderId: created.order_id }),
             source: { id: "src_all" },
             redirect: { url: orderUrl.toString() },
             post: { url: new URL("/functions/v1/tenant-payments?action=tap-webhook", url).toString() },
@@ -420,8 +418,16 @@ export function createTenantPaymentsHandler({
       try { charge = await tapResponse.json(); } catch { charge = null; }
       if (!tapResponse.ok || !charge?.id) {
         if ([401, 403].includes(tapResponse.status)) {
-          await finishFailed(service, transaction);
+          const result = await finishFailed(service, transaction);
+          if (!result.ok) return fail(503, "PAYMENT_UNCERTAIN", "Payment status is being checked; retry shortly");
           return fail(422, "TAP_AUTH_FAILED", "Tap rejected this merchant key; contact the store administrator");
+        }
+        const tapErrorCode = String(charge?.response?.code || charge?.code || "").slice(0, 80);
+        console.warn("Tap charge creation returned no charge", { status: tapResponse.status, code: tapErrorCode });
+        if (tapResponse.status >= 400 && tapResponse.status < 500) {
+          const result = await finishFailed(service, transaction);
+          if (!result.ok) return fail(503, "PAYMENT_UNCERTAIN", "Payment status is being checked; retry shortly");
+          return fail(422, "TAP_REQUEST_REJECTED", "Tap rejected the payment request; review the store payment configuration");
         }
         return fail(503, "TAP_UNAVAILABLE", "Tap could not start this payment; retry this checkout");
       }

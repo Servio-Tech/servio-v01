@@ -273,7 +273,7 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
         const responseBody = await error?.context?.clone?.().json();
         responseCode = String(responseBody?.code || responseCode);
       } catch { /* بعض أخطاء الشبكة لا تحمل استجابة JSON */ }
-      const definiteNoPayment = ["INVALID_CHECKOUT", "STORE_NOT_FOUND", "PAYMENT_NOT_ACTIVE", "ORDER_REJECTED"].includes(responseCode);
+      const definiteNoPayment = ["INVALID_CHECKOUT", "STORE_NOT_FOUND", "PAYMENT_NOT_ACTIVE", "ORDER_REJECTED", "TAP_AUTH_FAILED", "TAP_REQUEST_REJECTED"].includes(responseCode);
       if (paymentRequestStarted && !cashierMode && paymentMethod === "tap") {
         if (definiteNoPayment) {
           clearCustomerPaymentDraft(slug, undefined, { expectedRequestId: paymentDraftForRequest?.requestId });
