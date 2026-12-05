@@ -207,14 +207,17 @@ function Dashboard() {
     <Box
       sx={{
         width: "100%",
-        minHeight: "100dvh",
+        minHeight: "100vh",
+        "@supports (min-height: 100dvh)": { minHeight: "100dvh" },
+        display: "flex",
+        flexDirection: "column",
         background: "radial-gradient(circle at 88% 0%, rgba(244,121,32,.10), transparent 24%), radial-gradient(circle at 0% 60%, rgba(145,182,206,.035), transparent 28%), #111110",
         py: { xs: 1.5, sm: 2.5, md: 3 },
         px: { xs: 1.25, sm: 2.5, md: 3.5 },
       }}
     >
-      <Container maxWidth="xl" disableGutters>
-        <Stack spacing={{ xs: 1.25, md: 1.8 }}>
+      <Container maxWidth="xl" disableGutters sx={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+        <Stack spacing={{ xs: 1.25, md: 1.8 }} sx={{ flex: 1, minWidth: 0 }}>
           <Paper
             elevation={0}
             sx={{
@@ -245,7 +248,7 @@ function Dashboard() {
             </Paper>
           </Stack>
 
-          <Box component="main" sx={{ minWidth: 0 }}>
+          <Box component="main" sx={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column" }}>
             <Paper
               elevation={0}
               sx={{
@@ -254,6 +257,9 @@ function Dashboard() {
                 border: "1px solid rgba(233,222,207,.12)",
                 background: "#1b1a18",
                 boxShadow: "none",
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
                 minHeight: { xs: 360, md: 480 },
                 minWidth: 0,
               }}
@@ -306,7 +312,7 @@ function Dashboard() {
                   label={language === "ar" ? "الورديات" : "Shifts"}
                 />
               </Tabs>
-              <Box sx={{ minWidth: 0, pt: { xs: 1.5, sm: 2 } }}>
+              <Box sx={{ minWidth: 0, flex: 1, pt: { xs: 1.5, sm: 2 } }}>
                 <Suspense fallback={<DashboardTabLoading />}>
                   {activeTab === "orders" ? (
                     <Stack spacing={{ xs: 1.5, md: 2 }}>
