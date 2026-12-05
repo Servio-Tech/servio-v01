@@ -162,20 +162,20 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
       state: { trackingToken: activePaymentDraft.trackingToken, tableNumber: activePaymentDraft.tableNumber || null },
     });
   };
+  const startNewPaymentOrder = () => {
+    clearCustomerPaymentDraft(slug, undefined, {
+      expectedRequestId: activePaymentDraft?.requestId,
+      expectedPaymentSessionId: activePaymentDraft?.paymentSessionId,
+    });
+    clearCustomerPaymentAttempt(slug, activePaymentDraft?.requestId);
+    paymentAttemptRef.current = null;
+    setActivePaymentDraft(null);
+    setPaymentLocked(false);
+    setRestoredPaymentRetry(false);
+    setSendError("");
+  };
   const handleConfirmOrder = async () => {
     if (cartItems.length === 0 || sendingRef.current || (compact && !cashierMode && (paymentConfig.loading || paymentConfig.error))) return;
-    if (paymentLocked && activePaymentDraft?.orderId) {
-      setSendError(isEnglish
-        ? "Tap has not confirmed the previous payment yet. Check its status before placing another order."
-        : "لم يؤكد Tap نتيجة محاولة الدفع السابقة بعد. تحقّق من حالتها قبل إرسال طلب آخر.");
-      return;
-    }
-    if (paymentLocked && paymentMethod !== "tap") {
-      setSendError(isEnglish
-        ? "A previous online payment is still being verified. Do not place another order until its status is confirmed."
-        : "ما زالت حالة محاولة الدفع السابقة قيد التحقق. لا ترسل طلبًا آخر قبل تأكيد النتيجة.");
-      return;
-    }
     const submissionToken = sharedCheckout?.beginSubmission();
     if (sharedCheckout && !submissionToken) return;
     sendingRef.current = true;
@@ -212,8 +212,7 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
         if (isActiveCustomerPaymentDraft(existingDraft) && existingDraft.branchSlug === (branchSlug || "main")) {
           const resumable = !existingDraft.orderId && existingDraft.signatureHash === signatureHash &&
             /^[0-9a-f-]{36}$/i.test(existingDraft.requestId || "") && /^[0-9a-f]{64}$/.test(existingDraft.trackingToken || "");
-          if (!resumable) throw new Error("PAYMENT_RESUME_REQUIRED");
-          paymentAttemptRef.current = {
+          if (resumable) paymentAttemptRef.current = {
             signatureHash,
             requestId: existingDraft.requestId,
             trackingToken: existingDraft.trackingToken,
@@ -375,8 +374,8 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
           : "يشترط هذا المتجر نجاح الدفع الإلكتروني. أعد تحميل خيارات الدفع ثم حاول مجددًا.");
       } else if (errorMessage === "PAYMENT_RESUME_REQUIRED") {
         setSendError(isEnglish
-          ? "Use the same customer details as your previous attempt to resume it safely. A new payment will not be started while its result is unknown."
-          : "أدخل بيانات العميل نفسها للمحاولة السابقة لاستئنافها بأمان. لن نبدأ دفعًا جديدًا ما دامت نتيجتها غير محسومة.");
+          ? "You can resume the previous payment, or start a separate order after changing the cart or payment method."
+          : "يمكنك استئناف الدفع السابق، أو بدء طلب منفصل بعد تعديل السلة أو طريقة الدفع.");
       } else if (/ORDER_ITEM_PRICE_MISMATCH|ORDER_TOTAL_MISMATCH/.test(errorMessage)) {
         setMenuNeedsRefresh(true);
         setSendError(isEnglish
@@ -385,8 +384,8 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
       } else {
         setSendError(paymentUncertain
           ? (isEnglish
-            ? "Tap’s result is not confirmed yet. Your cart is saved; do not start another payment until you check the previous attempt."
-            : "لم تتأكد نتيجة Tap بعد. سلتك محفوظة؛ لا تبدأ محاولة دفع أخرى قبل التحقق من السابقة.")
+            ? "Tap’s result is not confirmed yet. You can resume it, or start a separate order with different items or another payment method."
+            : "لم تتأكد نتيجة Tap بعد. يمكنك استئنافها، أو بدء طلب منفصل بأصناف أو طريقة دفع مختلفة.")
           : (isEnglish
             ? "Your order couldn’t be sent. Check your connection and try again; your cart is saved."
             : "تعذر إرسال الطلب الآن. تحقق من الاتصال وحاول مرة أخرى؛ سلتك محفوظة."));
@@ -466,18 +465,23 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
             {paymentLocked && (
               <Alert
                 severity="warning"
-                action={activePaymentDraft?.orderId && activePaymentDraft?.paymentSessionId
-                  ? <Button color="inherit" size="small" onClick={openPendingPaymentTracking}>{isEnglish ? "Check status" : "تحقّق من الحالة"}</Button>
-                  : undefined}
+                action={
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={.5} sx={{ alignItems: "flex-end" }}>
+                    {activePaymentDraft?.orderId && activePaymentDraft?.paymentSessionId && (
+                      <Button color="inherit" size="small" onClick={openPendingPaymentTracking}>{isEnglish ? "Resume / check" : "استئناف / تحقق"}</Button>
+                    )}
+                    <Button color="inherit" size="small" onClick={startNewPaymentOrder}>{isEnglish ? "Start new order" : "بدء طلب جديد"}</Button>
+                  </Stack>
+                }
                 sx={{ mt: 1.5, borderRadius: 2 }}
               >
                 {isEnglish
                   ? (activePaymentDraft?.orderId
-                    ? "A previous payment is still being verified. We will not create another payment until Tap confirms its result."
-                    : "Enter the same customer details to resume the existing request with its original id; we will not create a second payment.")
+                    ? "A previous payment is still being verified. You can resume it, or start a separate order with different items or cash."
+                    : "The previous payment attempt is not confirmed. Resume it, or start a new order and choose different items or cash.")
                   : (activePaymentDraft?.orderId
-                    ? "ما زالت حالة محاولة الدفع السابقة قيد التحقق. لن ننشئ محاولة أخرى قبل تأكيد Tap للنتيجة."
-                    : "أدخل بيانات العميل نفسها لاستئناف الطلب السابق بمعرّفه الأصلي؛ لن ننشئ دفعة ثانية.")}
+                    ? "ما زالت حالة الدفع السابقة قيد التحقق. يمكنك استئنافها، أو بدء طلب منفصل بأصناف مختلفة أو نقدًا."
+                    : "محاولة الدفع السابقة لم تتأكد بعد. يمكنك استئنافها، أو بدء طلب جديد واختيار أصناف مختلفة أو الدفع نقدًا.")}
               </Alert>
             )}
 
@@ -612,17 +616,19 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
           fullWidth
           variant="contained"
           size="large"
-          disabled={sending || sharedCheckout?.isSending || (paymentLocked && Boolean(activePaymentDraft?.orderId)) || (compact && !cashierMode && (paymentConfig.loading || paymentConfig.error))}
+          disabled={sending || sharedCheckout?.isSending || (compact && !cashierMode && (paymentConfig.loading || paymentConfig.error))}
           onClick={handleConfirmOrder}
           sx={{ minHeight: 50, borderRadius: "8px", fontWeight: 850, fontSize: "1rem" }}
         >
           {sending
             ? (isEnglish ? "Sending order…" : "جارٍ إرسال الطلب…")
+            : (restoredPaymentRetry && paymentMethod === "tap" && !cashierMode
+              ? (isEnglish ? "Retry Tap payment" : "إعادة محاولة الدفع عبر Tap")
             : (paymentMethod === "tap" && !cashierMode
               ? (paymentLocked && !activePaymentDraft?.orderId
                 ? (isEnglish ? "Resume previous attempt" : "استئناف المحاولة السابقة")
                 : (isEnglish ? "Continue to Tap" : "المتابعة إلى Tap"))
-              : (isEnglish ? "Place order" : "تأكيد وإرسال الطلب"))}
+              : (isEnglish ? "Place order" : "تأكيد وإرسال الطلب")))}
         </Button>
       </Box> : (
         <Box sx={{ px: 2, pb: "calc(16px + env(safe-area-inset-bottom, 0px))" }}>
