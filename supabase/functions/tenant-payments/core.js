@@ -401,10 +401,10 @@ export function createTenantPaymentsHandler({
           body: JSON.stringify({
             amount: Number(transaction.amount),
             currency: transaction.currency,
-            ...(customerName || customerEmail ? { customer: {
+            customer: {
               ...(customerName ? { first_name: customerName } : {}),
               ...(customerEmail ? { email: customerEmail } : {}),
-            } } : {}),
+            },
             source: { id: "src_all" },
             redirect: { url: orderUrl.toString() },
             post: { url: new URL("/functions/v1/tenant-payments?action=tap-webhook", url).toString() },
@@ -529,4 +529,3 @@ export function createTenantPaymentsHandler({
     return fail(400, "UNKNOWN_ACTION", "Unknown action");
   };
 }
-

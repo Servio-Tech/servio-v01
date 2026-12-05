@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
 import reactPlugin from "@vitejs/plugin-react";
@@ -10,6 +11,7 @@ if (!jsdomPath) {
 } else {
   const { JSDOM } = await import(pathToFileURL(jsdomPath));
   const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/chat/cafe/7?branch=main", pretendToBeVisual: true });
+  Object.defineProperty(dom.window.crypto, "subtle", { configurable: true, value: webcrypto.subtle });
   Object.assign(globalThis, { window: dom.window, document: dom.window.document, Node: dom.window.Node, HTMLElement: dom.window.HTMLElement, MutationObserver: dom.window.MutationObserver, getComputedStyle: dom.window.getComputedStyle, IS_REACT_ACT_ENVIRONMENT: true });
   globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
   globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
@@ -30,6 +32,10 @@ if (!jsdomPath) {
     globalThis.__aiCheckoutClient = { functions: { invoke: async (name, options) => {
       model.invocations.push({ name, body: options.body });
       if (options.body.action === "public-config") return model.configError ? { error: new Error("offline") } : { data: model.config };
+      if (options.body.action === "create-checkout") return { data: {
+        order_id: "tap-order-1", tracking_token: "b".repeat(64), payment_session_id: "payment-session-1",
+        status: "initiated", checkout_url: "https://checkout.tap.company/test", created_at: new Date().toISOString(),
+      } };
       throw new Error("no checkout endpoint allowed in this test");
     } } };
   };
@@ -113,22 +119,28 @@ if (!jsdomPath) {
     const nav = screen.getByRole("navigation");
     assert.ok([...nav.querySelectorAll("button")].every((button) => button.disabled));
     fireEvent.click(screen.getByTestId("forced-navigation"));
-    await waitFor(() => assert.equal(screen.getByRole("button", { name: "Place order" }).disabled, true));
-    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    const pendingButton = await screen.findByRole("button", { name: "Sending order…" });
+    assert.equal(pendingButton.disabled, true);
+    fireEvent.click(pendingButton);
     assert.equal(model.orders.length, 1);
     await act(async () => release());
     await screen.findByTestId("tracking");
     cleanup();
   });
-  test("online-required store exposes Tap only and cannot submit a cash order", async () => {
+  test("online-required store continues to Tap when name and email are left blank", async () => {
     setup(); model.config = { available: true, required: true };
     render(app());
     await screen.findByRole("button", { name: "Continue to Tap" });
     assert.equal(screen.queryByLabelText("Cash at the store"), null);
     fireEvent.click(screen.getByRole("button", { name: "Continue to Tap" }));
-    await screen.findByText("Enter your name and email to continue to Tap.");
+    await waitFor(() => assert.ok(model.invocations.some((entry) => entry.body.action === "create-checkout")));
+    const checkout = model.invocations.find((entry) => entry.body.action === "create-checkout");
+    assert.ok(checkout);
+    assert.equal(Object.hasOwn(checkout.body, "customer_name"), false);
+    assert.equal(Object.hasOwn(checkout.body, "customer_email"), false);
     assert.equal(model.orders.length, 0);
     assert.equal(model.cleared, false);
+    await waitFor(() => assert.equal(screen.queryByRole("alert"), null));
     cleanup();
   });
   test("failed payment config fails closed in chat invoice, leaving cart untouched", async () => {
