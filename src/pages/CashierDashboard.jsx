@@ -209,6 +209,7 @@ function Dashboard() {
         position: "fixed",
         inset: 0,
         width: "auto",
+        overflowX: "hidden",
         overflowY: "auto",
         minHeight: "100vh",
         "@supports (min-height: 100dvh)": { minHeight: "100dvh" },
@@ -242,7 +243,7 @@ function Dashboard() {
 
           <Stack direction={{ xs: "column", md: "row" }} sx={{ alignItems: { xs: "stretch", md: "center" }, gap: 1.1 }}>
             {activeTab !== "shifts" && (
-              <Box sx={{ flex: "1 1 320px", minWidth: 0 }}>
+              <Box sx={{ flex: { xs: "0 0 auto", md: "1 1 320px" }, minWidth: 0 }}>
                 <CashierShiftGate compact requireStart={false} />
               </Box>
             )}
