@@ -1,5 +1,6 @@
-export const getCartStorageKey = (slug, branchSlug, publicBranchSlug) => {
+export const getCartStorageKey = (slug, branchSlug, publicBranchSlug, tableNumber) => {
   const tenantPart = encodeURIComponent(String(slug || "app").trim().toLowerCase());
   const branchPart = encodeURIComponent(String(branchSlug || publicBranchSlug || "main").trim().toLowerCase());
-  return `servio.cart.v2:${tenantPart}:${branchPart}`;
+  const tablePart = encodeURIComponent(String(tableNumber || "none").trim().toLowerCase());
+  return `servio.cart.v3:${tenantPart}:${branchPart}:${tablePart}`;
 };

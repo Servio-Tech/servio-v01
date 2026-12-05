@@ -1,5 +1,6 @@
 // إدارة سلة مستقلة لكل مطعم وفرع، مع إبقاء عناصر السلة خارج طلب الشبكة.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import { v4 as uuidV4 } from "uuid";
 import { toggleSelectedAddon } from "../utils/menuItemOptions";
 import { getAddonSelectionSignature, getCartLineKey, splitCartLine, splitCartLineIntoUnits } from "../utils/cartItemUtils";
@@ -23,7 +24,11 @@ function readCart(storageKey) {
 export const CartProvider = ({ children }) => {
   const { slug } = useTenant();
   const { branchSlug, publicBranchSlug } = useBranch();
-  const storageKey = useMemo(() => getCartStorageKey(slug, branchSlug, publicBranchSlug), [slug, branchSlug, publicBranchSlug]);
+  const { tableNumber: routeTableNumber } = useParams();
+  const location = useLocation();
+  const queryTableNumber = new URLSearchParams(location.search).get("table");
+  const activeTableNumber = routeTableNumber || queryTableNumber || "none";
+  const storageKey = useMemo(() => getCartStorageKey(slug, branchSlug, publicBranchSlug, activeTableNumber), [slug, branchSlug, publicBranchSlug, activeTableNumber]);
 
   const [cartState, setCartState] = useState({ storageKey: null, items: [] });
   const cartReady = cartState.storageKey === storageKey;

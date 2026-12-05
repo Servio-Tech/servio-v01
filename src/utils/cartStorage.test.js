@@ -12,4 +12,8 @@ describe("cart storage scope", () => {
   test("uses the public branch slug while branch data is still loading", () => {
     expect(getCartStorageKey("cafe-one", null, "north")).toBe(getCartStorageKey("cafe-one", "north"));
   });
+
+  test("keeps each table cart separate within the same branch", () => {
+    expect(getCartStorageKey("cafe-one", "main", null, "7")).not.toBe(getCartStorageKey("cafe-one", "main", null, "8"));
+  });
 });
