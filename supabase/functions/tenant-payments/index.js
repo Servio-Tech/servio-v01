@@ -95,7 +95,8 @@ function allowedReturnOrigin(request) {
     const host = url.hostname.toLowerCase();
     const local = host === "localhost" || host === "127.0.0.1";
     const servioVercel = host === "servio.vercel.app" || host === "servio-mvp.vercel.app" ||
-      (host.endsWith(".vercel.app") && /(^|\.)servio([-.]|$)/.test(host));
+      host === "tappo-mvp.vercel.app" ||
+      (host.endsWith(".vercel.app") && /(^|\.)(servio|tappo)([-.]|$)/.test(host));
     const servioDomain = host === "servio.sa" || host.endsWith(".servio.sa");
     if ((!local && url.protocol !== "https:") || (!local && !servioVercel && !servioDomain)) return null;
     return url.origin;
