@@ -206,7 +206,10 @@ function Dashboard() {
   return (
     <Box
       sx={{
-        width: "100%",
+        position: "fixed",
+        inset: 0,
+        width: "auto",
+        overflowY: "auto",
         minHeight: "100vh",
         "@supports (min-height: 100dvh)": { minHeight: "100dvh" },
         display: "flex",
