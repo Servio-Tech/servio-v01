@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Box,
   Button,
   CircularProgress,
@@ -14,6 +17,7 @@ import {
 } from "@mui/material";
 import CreditCardRoundedIcon from "@mui/icons-material/CreditCardRounded";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import supabase from "../../../supabase";
 import { useLanguage } from "../../../context/LanguageContext";
 
@@ -192,6 +196,53 @@ function PaymentSettings() {
           </Stack>
         </Stack>
       </Paper>
+
+      <Accordion variant="outlined" disableGutters sx={{ borderRadius: "10px !important", overflow: "hidden", "&::before": { display: "none" } }}>
+        <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />}>
+          <Box>
+            <Typography fontWeight={900}>{isEnglish ? "How to connect Tap" : "طريقة ربط Tap"}</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {isEnglish ? "Official setup steps for a Saudi merchant account." : "خطوات الإعداد الرسمية لحساب التاجر في السعودية."}
+            </Typography>
+          </Box>
+        </AccordionSummary>
+        <AccordionDetails>
+          <Stack spacing={1.2}>
+            <Typography variant="body2" sx={{ lineHeight: 1.8 }}>
+              {isEnglish
+                ? "1. Create or activate your Tap merchant account. 2. Open Tap Dashboard → Accounts → the operator ID → Merchant. 3. Copy the Live Secret Key for production, or the Test Secret Key for testing. 4. Paste the secret key above, test the connection, then save and enable Tap."
+                : "١. أنشئ حساب التاجر في Tap أو فعّله. ٢. افتح لوحة Tap ثم Accounts ← رقم المشغّل ← Merchant. ٣. انسخ Live Secret Key للإنتاج، أو Test Secret Key للاختبار. ٤. ألصق المفتاح السري أعلاه، اختبر الاتصال، ثم احفظ الإعدادات وفعّل Tap."}
+            </Typography>
+            <Typography variant="body2" sx={{ lineHeight: 1.8 }}>
+              {isEnglish
+                ? "Servio creates the hosted checkout, sends the return URL and webhook URL to Tap, verifies the signed webhook, and checks the amount, currency, order and payment status before accepting the order. No card data is stored in Servio."
+                : "ينشئ سيرفيو صفحة الدفع المستضافة ويرسل إلى Tap رابط العودة ورابط webhook، ثم يتحقق من توقيع webhook والمبلغ والعملة ورقم الطلب وحالة الدفع قبل قبول الطلب. لا تُخزَّن بيانات البطاقات في سيرفيو."}
+            </Typography>
+            <Alert severity="warning" sx={{ borderRadius: 2 }}>
+              {isEnglish
+                ? "Never paste a Public Key here and never expose a Secret Key in frontend code, chat, email or screenshots."
+                : "لا تلصق المفتاح العام هنا، ولا تكشف المفتاح السري في كود الواجهة أو المحادثات أو البريد أو لقطات الشاشة."}
+            </Alert>
+            <Typography variant="body2" sx={{ lineHeight: 1.8 }}>
+              {isEnglish ? "Official documentation: " : "التوثيق الرسمي: "}
+              <a href="https://developers.tap.company/docs/get-started.md" target="_blank" rel="noreferrer">Tap setup and API keys</a>{" · "}
+              <a href="https://developers.tap.company/docs/webhook.md" target="_blank" rel="noreferrer">Tap webhooks</a>
+            </Typography>
+          </Stack>
+        </AccordionDetails>
+      </Accordion>
+
+      <Alert severity="info" sx={{ borderRadius: 2 }}>
+        <Typography fontWeight={900} sx={{ mb: .35 }}>
+          {isEnglish ? "Tap or Moyasar in Saudi Arabia?" : "Tap أم Moyasar في السعودية؟"}
+        </Typography>
+        <Typography variant="body2" sx={{ lineHeight: 1.75 }}>
+          {isEnglish
+            ? "Both support Saudi payment methods such as Mada, cards and wallets. Tap is the provider currently integrated and tested in Servio. Moyasar is a strong Saudi-first alternative, especially if its onboarding, support or commercial offer fits your business better. Compare the final fees, settlement schedule, refund process and activation requirements directly with both providers before switching."
+            : "كلاهما يدعم طرق دفع سعودية مثل مدى والبطاقات والمحافظ. Tap هي البوابة المربوطة والمختبرة حاليًا داخل سيرفيو. Moyasar بديل سعودي قوي، خصوصًا إذا كان التسجيل أو الدعم أو العرض التجاري أنسب لنشاطك. قارن الرسوم النهائية وجدول التحويلات وآلية الاسترداد ومتطلبات التفعيل مباشرة مع الشركتين قبل التغيير."}{" "}
+          <a href="https://docs.moyasar.com/" target="_blank" rel="noreferrer">Moyasar Docs</a>
+        </Typography>
+      </Alert>
     </Stack>
   );
 }

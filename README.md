@@ -45,6 +45,7 @@ Scan a table QR → Browse the menu → Place an order → Team manages the requ
 - **Backend services:** Supabase.
 - **Hosting:** Vercel.
 - **Interface:** responsive layouts, Arabic-first copy, and right-to-left support.
+- **Payments:** tenant-isolated Tap Payments Checkout with signed webhooks. See [Tap payment setup](docs/TAP_PAYMENT_SETUP.md).
 
 ## Run locally
 

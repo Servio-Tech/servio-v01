@@ -196,7 +196,6 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
     try {
       if (!cashierMode && paymentMethod === "tap") {
         if (!paymentConfig.available) throw new Error("PAYMENT_GATEWAY_NOT_ACTIVE");
-        if (!customerName.trim() || !customerEmail.trim()) throw new Error("PAYMENT_CUSTOMER_DETAILS_REQUIRED");
         const signature = JSON.stringify({
           slug,
           branchSlug,
@@ -257,8 +256,8 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
             total_price: totalPrice,
             table_number: tableNumber || "غير محدد",
             notes,
-            customer_name: customerName.trim(),
-            customer_email: customerEmail.trim().toLowerCase(),
+            ...(customerName.trim() ? { customer_name: customerName.trim() } : {}),
+            ...(customerEmail.trim() ? { customer_email: customerEmail.trim().toLowerCase() } : {}),
           },
         });
         if (error || !data?.order_id || !data?.tracking_token || !data?.payment_session_id) throw error || new Error("PAYMENT_START_FAILED");
@@ -374,8 +373,6 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
         setSendError(isEnglish
           ? "This store requires successful online payment. Reload payment options and try again."
           : "يشترط هذا المتجر نجاح الدفع الإلكتروني. أعد تحميل خيارات الدفع ثم حاول مجددًا.");
-      } else if (errorMessage === "PAYMENT_CUSTOMER_DETAILS_REQUIRED") {
-        setSendError(isEnglish ? "Enter your name and email to continue to Tap." : "أدخل الاسم والبريد الإلكتروني للمتابعة إلى Tap.");
       } else if (errorMessage === "PAYMENT_RESUME_REQUIRED") {
         setSendError(isEnglish
           ? "Use the same customer details as your previous attempt to resume it safely. A new payment will not be started while its result is unknown."
@@ -524,21 +521,24 @@ function CartDrawer({ close, cashierMode = false, compact = false, onSendingChan
               <Stack spacing={1.2} sx={{ mt: 1.5 }}>
                 <TextField
                   fullWidth
-                  label={isEnglish ? "Your name" : "الاسم"}
+                  label={isEnglish ? "Name for the invoice (optional)" : "الاسم للفاتورة (اختياري)"}
                   value={customerName}
                   onChange={(event) => setCustomerName(event.target.value.slice(0, 120))}
                   autoComplete="name"
                   disabled={sending}
                 />
-                <TextField
+                  <TextField
                   fullWidth
                   type="email"
-                  label={isEnglish ? "Email for the payment receipt" : "البريد الإلكتروني لإيصال الدفع"}
+                  label={isEnglish ? "Email for the payment receipt (optional)" : "البريد الإلكتروني لإيصال الدفع (اختياري)"}
                   value={customerEmail}
                   onChange={(event) => setCustomerEmail(event.target.value.slice(0, 254))}
                   autoComplete="email"
                   disabled={sending}
                 />
+                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                  {isEnglish ? "Name and email are optional. Add them only if you want the payment receipt." : "الاسم والبريد اختياريان. أضفهما فقط إذا أردت إيصال الدفع."}
+                </Typography>
               </Stack>
             )}
           </>

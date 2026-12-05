@@ -290,8 +290,8 @@ export function createTenantPaymentsHandler({
       const branchSlug = String(body.branch_slug || "main").trim().toLowerCase().slice(0, 100);
       const returnOrigin = allowedReturnOrigin(request);
       if (!slug || slug.length > 100 || !UUID.test(requestId) || !TRACKING_TOKEN.test(trackingToken) ||
-          !Array.isArray(items) || items.length < 1 || items.length > 100 || !customerName ||
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) || !returnOrigin)
+          !Array.isArray(items) || items.length < 1 || items.length > 100 ||
+          (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) || !returnOrigin)
         return fail(400, "INVALID_CHECKOUT", "Some checkout information is invalid");
 
       const { tenant, error: tenantError } = await getTenantBySlug(slug);
@@ -400,7 +400,10 @@ export function createTenantPaymentsHandler({
           body: JSON.stringify({
             amount: Number(transaction.amount),
             currency: transaction.currency,
-            customer: { first_name: customerName, email: customerEmail },
+            ...(customerName || customerEmail ? { customer: {
+              ...(customerName ? { first_name: customerName } : {}),
+              ...(customerEmail ? { email: customerEmail } : {}),
+            } } : {}),
             source: { id: "src_all" },
             redirect: { url: orderUrl.toString() },
             post: { url: new URL("/functions/v1/tenant-payments?action=tap-webhook", url).toString() },
