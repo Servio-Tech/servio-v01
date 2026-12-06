@@ -25,7 +25,16 @@ The database currently contains the Rukn Mahrousa catalog scoped by both tenant 
 - أطباق الدجاج
 - المكرونات
 
-The latest verification query returned 58 menu items across these categories. Existing compatibility arrays are populated for the main meal categories (typically pointing to rice and/or mixed mahashi items); sandwich, pasta, and the add-on item currently have no declared recommendations. No production write was made in this milestone.
+The latest verification query returned 58 menu items across these categories. Existing compatibility arrays are populated for the main meal categories (typically pointing to rice and/or mixed mahashi items); sandwich, pasta, and the add-on item currently have no declared recommendations.
+
+## Language and translation milestone
+
+- Migration file: `supabase/migrations/20261206180000_menu_bilingual_fields.sql`
+- Applied Supabase migration: `menu_bilingual_fields_fix` (project `ilsedfirfdrbipsvxopu`)
+- Added nullable `menu_items.name_en`, `menu_items.description_en`, and `categories.name_en`.
+- The manager can enter optional English item/category names and descriptions; no duplicate entry is required.
+- The customer menu uses English values when the customer selects English and falls back to Arabic when a translation is empty.
+- Existing Arabic values and all tenant/branch scoping remain unchanged. No Zafran rows were copied or updated.
 
 ## Source evidence
 
@@ -33,12 +42,12 @@ The menu reference photos are stored locally in `restore-artifacts/page-1-uprigh
 
 ## Previous task checkpoint
 
-The previous task reported 193 passing tests, one skipped test, and a successful build after the Urdu RTL direction work. The next implementation must preserve that state and should not re-import any Zafran seed or attachment.
+The previous task reported 193 passing tests, one skipped test, and a successful build after the Urdu RTL direction work. This checkout now passes 187 tests, with one skipped external-jsdom test, and has a successful production build. The count differs because this GitHub checkout contains the current test set; no prior passing coverage was intentionally removed.
 
 ## Next safe steps
 
-1. Compare the 58 existing rows against the two menu photos, adding only clearly legible missing rows.
-2. Use an idempotent, tenant-and-branch-scoped migration for any catalog changes.
-3. Add/verify compatibility relationships only between Rukn Mahrousa rows.
-4. Run the project test suite and production build.
+1. Populate reviewed English translations for the 58 Mahrousa items/categories if the restaurant supplies or approves the wording; the schema and UI are ready.
+2. Compare the 58 existing rows against the two menu photos, adding only clearly legible missing rows.
+3. Use an idempotent, tenant-and-branch-scoped migration for any catalog changes.
+4. Add/verify compatibility relationships only between Rukn Mahrousa rows.
 5. Commit and push each completed milestone, then update this handoff with the commit and migration identifiers.

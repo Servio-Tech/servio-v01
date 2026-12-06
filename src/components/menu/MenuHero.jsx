@@ -10,6 +10,7 @@ import { useTenant } from "../../context/TenantContext";
 import { useBranch } from "../../context/BranchContext";
 import supabase from "../../supabase";
 import MenuItemImage from "./MenuItemImage";
+import { getMenuItemDescription, getMenuItemName } from "../../utils/localizedMenuText";
 
 export default function MenuHero() {
   const { items = [], loadItemImage, setSearchQuery, handleAlignment } = useMenu();
@@ -57,9 +58,9 @@ export default function MenuHero() {
             : (isEnglish ? "A menu favorite" : "اختيار من قائمتنا")}
           size="small"
         />
-        <Typography className="customer-menu-hero-title" component="h2">{featured.name}</Typography>
-        {featured.description && (
-          <Typography className="customer-menu-hero-description" component="p">{featured.description}</Typography>
+        <Typography className="customer-menu-hero-title" component="h2">{getMenuItemName(featured, language)}</Typography>
+        {getMenuItemDescription(featured, language) && (
+          <Typography className="customer-menu-hero-description" component="p">{getMenuItemDescription(featured, language)}</Typography>
         )}
         <Typography className="customer-menu-hero-price" component="p">
           {Number(featured.price || 0).toLocaleString(isEnglish ? "en-SA" : "ar-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -86,7 +87,7 @@ export default function MenuHero() {
       <div className="customer-menu-hero-photo">
         <MenuItemImage
           src={featured.image}
-          alt={featured.name}
+          alt={getMenuItemName(featured, language)}
           imageLoading={featured.imageLoading}
           imageError={featured.imageError}
           loadImage={() => loadItemImage(featured.id)}
