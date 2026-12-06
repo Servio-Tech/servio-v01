@@ -10,7 +10,7 @@ import { isCompleteMenuOrder } from "../utils/menuOrder";
 import { createMenuImageCache, warmMenuImage } from "../utils/menuImageCache";
 
 const MenuContext = createContext();
-const MENU_ITEM_COLUMNS = "id,created_at,name,name_en,price,category_id,description,description_en,allergens,available,tenant_id,branch_id,sort_order,recommendation_item_ids,addon_options,free_addon_item_ids,max_addons";
+const MENU_ITEM_COLUMNS = "id,created_at,name,price,category_id,description,allergens,available,tenant_id,branch_id,sort_order,recommendation_item_ids,addon_options,free_addon_item_ids,max_addons";
 
 export const MenuProvider = ({ children }) => {
   const { slug, tenantId, isPublic, isTracking, loading: tenantLoading } = useTenant();
@@ -377,11 +377,9 @@ export const MenuProvider = ({ children }) => {
     const row = {
       id: newItem.id,
       name: newItem.name,
-      name_en: newItem.name_en,
       price: newItem.price,
       category_id: newItem.category_id,
       description: newItem.description,
-      description_en: newItem.description_en,
       image: newItem.image,
       allergens: newItem.allergens,
       available: newItem.available,
@@ -416,11 +414,9 @@ export const MenuProvider = ({ children }) => {
     const row = {
       id: updatedItem.id,
       name: updatedItem.name,
-      name_en: updatedItem.name_en,
       price: updatedItem.price,
       category_id: updatedItem.category_id || "all",
       description: updatedItem.description,
-      description_en: updatedItem.description_en,
       ...(updatedItem.imageChanged === true ? { image: updatedItem.image } : {}),
       allergens: updatedItem.allergens,
       available: updatedItem.available,
@@ -533,14 +529,14 @@ export const MenuProvider = ({ children }) => {
 
   const addCategory = (newCategory) => guard("menu:add-category", async () => {
     if (isPublic || !tenantId) return { error: new Error("غير مصرح") };
-    const { data, error } = await supabase.from("categories").insert([{ name: newCategory.name, name_en: newCategory.name_en, separate_print: Boolean(newCategory.separate_print), split_print: Boolean(newCategory.split_print), tenant_id: tenantId, branch_id: branchId }]).select("*").single();
+    const { data, error } = await supabase.from("categories").insert([{ name: newCategory.name, separate_print: Boolean(newCategory.separate_print), split_print: Boolean(newCategory.split_print), tenant_id: tenantId, branch_id: branchId }]).select("*").single();
     if (!error && data) setCategoriesList((prev) => [data, ...prev.filter((entry) => entry.id !== data.id)]);
     return { data, error };
   });
 
   const updateCategory = (cat) => guard(`menu:update-category:${cat.id}`, async () => {
     if (isPublic || !tenantId) return { error: new Error("غير مصرح") };
-    const { data, error } = await supabase.from("categories").update({ name: cat.name, name_en: cat.name_en, separate_print: Boolean(cat.separate_print), split_print: Boolean(cat.split_print) }).eq("id", cat.id).eq("tenant_id", tenantId).eq("branch_id", branchId).select("*").maybeSingle();
+    const { data, error } = await supabase.from("categories").update({ name: cat.name, separate_print: Boolean(cat.separate_print), split_print: Boolean(cat.split_print) }).eq("id", cat.id).eq("tenant_id", tenantId).eq("branch_id", branchId).select("*").maybeSingle();
     if (!error && data) setCategoriesList((prev) => prev.map((entry) => entry.id === cat.id ? data : entry));
     return { data, error: error || (!data ? new Error("التصنيف غير موجود") : null) };
   });

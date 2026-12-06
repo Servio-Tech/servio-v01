@@ -6,7 +6,6 @@ import { useCart } from "../../context/CartContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { useTenant } from "../../context/TenantContext";
 import { buildAddonChoices, normalizeAddonLimit } from "../../utils/menuItemOptions";
-import { getMenuItemDescription, getMenuItemName } from "../../utils/localizedMenuText";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
@@ -29,7 +28,6 @@ export default function MenuItemCard({ itemDetails, priority = false }) {
     && Number.isFinite(Number(itemDetails.promotionPrice))
     && Number(itemDetails.promotionPrice) < originalPrice;
   const customerItem = hasPromotion ? { ...itemDetails, price: Number(itemDetails.promotionPrice) } : itemDetails;
-  const localizedItem = { ...customerItem, name: getMenuItemName(customerItem, language), description: getMenuItemDescription(customerItem, language) };
   const price = Number(customerItem.price || 0).toLocaleString(isArabic ? "ar-SA" : "en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const oldPrice = originalPrice.toLocaleString(isArabic ? "ar-SA" : "en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const hasAllergy = Array.isArray(itemDetails.allergens) && itemDetails.allergens.length > 0;
@@ -43,16 +41,16 @@ export default function MenuItemCard({ itemDetails, priority = false }) {
       setIsDrawerOpen(true);
       return;
     }
-    addToCart(localizedItem);
+    addToCart(customerItem);
   };
 
   return (
     <>
       <Card id={`customer-menu-item-${itemDetails.id}`} className="customer-menu-item-card">
-        <Box component="button" type="button" className="customer-menu-item-image-button" onClick={() => setIsDrawerOpen(true)} aria-label={isArabic ? `عرض تفاصيل ${localizedItem.name}` : `View ${localizedItem.name} details`} aria-haspopup="dialog">
+        <Box component="button" type="button" className="customer-menu-item-image-button" onClick={() => setIsDrawerOpen(true)} aria-label={isArabic ? `عرض تفاصيل ${itemDetails.name}` : `View ${itemDetails.name} details`} aria-haspopup="dialog">
           <MenuItemImage
             src={itemDetails.image}
-            alt={localizedItem.name}
+            alt={itemDetails.name}
             imageLoading={itemDetails.imageLoading}
             imageError={itemDetails.imageError}
             loadImage={() => loadItemImage(itemDetails.id)}
@@ -70,8 +68,8 @@ export default function MenuItemCard({ itemDetails, priority = false }) {
         </Box>
         <Box className="customer-menu-item-body">
           <Box component="button" type="button" className="customer-menu-item-open" onClick={() => setIsDrawerOpen(true)} aria-haspopup="dialog">
-            <Typography className="customer-menu-item-title" component="h3">{localizedItem.name}</Typography>
-            {localizedItem.description && <Typography className="customer-menu-item-description" component="p">{localizedItem.description}</Typography>}
+            <Typography className="customer-menu-item-title" component="h3">{itemDetails.name}</Typography>
+            {itemDetails.description && <Typography className="customer-menu-item-description" component="p">{itemDetails.description}</Typography>}
           </Box>
           <Box className="customer-menu-item-price-row">
             <Box className="customer-menu-item-price">
@@ -84,7 +82,7 @@ export default function MenuItemCard({ itemDetails, priority = false }) {
           </Box>
         </Box>
       </Card>
-      <ItemDetailsDrawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} itemDetails={localizedItem} />
+      <ItemDetailsDrawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} itemDetails={customerItem} />
     </>
   );
 }

@@ -63,7 +63,6 @@ function MenuControl() {
   const [isPrinterRoutingOpen, setPrinterRoutingOpen] = useState(false);
   const [isComplementDrawerOpen, setComplementDrawerOpen] = useState(false);
   const [newCategoryTitle, setNewCategoryTitle] = useState("");
-  const [newCategoryTitleEn, setNewCategoryTitleEn] = useState("");
   const [categoryError, setCategoryError] = useState("");
   const [editingCategory, setEditingCategory] = useState(null);
   const [categorySaving, setCategorySaving] = useState(false);
@@ -216,12 +215,11 @@ function MenuControl() {
     setCategorySaving(true);
     try {
       const result = editingCategory
-        ? await updateCategory({ ...editingCategory, name: newCategoryTitle.trim(), name_en: newCategoryTitleEn.trim() || null })
-        : await addCategory({ id: uuidV4(), name: newCategoryTitle.trim(), name_en: newCategoryTitleEn.trim() || null, separate_print: false });
+        ? await updateCategory({ ...editingCategory, name: newCategoryTitle.trim() })
+        : await addCategory({ id: uuidV4(), name: newCategoryTitle.trim(), separate_print: false });
       if (result?.error) throw result.error;
       setEditingCategory(null);
       setNewCategoryTitle("");
-      setNewCategoryTitleEn("");
     } catch (error) {
       setCategoryError(error?.message || (isArabic ? "تعذر حفظ التصنيف" : "Could not save category"));
     } finally {
@@ -427,17 +425,16 @@ function MenuControl() {
           {categoryError && <Alert severity="error" sx={{ mb: 2 }}>{categoryError}</Alert>}
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 3 }}>
             <TextField size="small" sx={{ flex: "1 1 180px" }} label={editingCategory ? t("menuEditCategory") : t("menuAddCategory")} placeholder={t("menuCategoryExample")} value={newCategoryTitle} onChange={(event) => setNewCategoryTitle(event.target.value)} />
-            <TextField size="small" sx={{ flex: "1 1 180px" }} label={isArabic ? "اسم التصنيف بالإنجليزية (اختياري)" : "English category name (optional)"} value={newCategoryTitleEn} onChange={(event) => setNewCategoryTitleEn(event.target.value)} inputProps={{ dir: "ltr" }} />
             <Button variant="contained" onClick={handleSaveCategory} disabled={categorySaving || !newCategoryTitle.trim()} sx={{ whiteSpace: "nowrap", fontWeight: 700 }}>
               {categorySaving ? (isArabic ? "جارٍ الحفظ…" : "Saving…") : (editingCategory ? t("menuSave") : t("menuAdd"))}
             </Button>
-            {editingCategory && <Button color="inherit" onClick={() => { setEditingCategory(null); setNewCategoryTitle(""); setNewCategoryTitleEn(""); }}>{t("menuCancel")}</Button>}
+            {editingCategory && <Button color="inherit" onClick={() => { setEditingCategory(null); setNewCategoryTitle(""); }}>{t("menuCancel")}</Button>}
           </Box>
           <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>{t("menuCurrentCategories")} ({categoriesList.length})</Typography>
           <List disablePadding sx={{ maxHeight: 240, overflowY: "auto" }}>
             {categoriesList.map((category) => <ListItem key={category.id || category.name} disableGutters sx={{ display: "flex", alignItems: "center", gap: 1, border: "1px solid", borderColor: "divider", borderRadius: 1.5, mb: 1, py: .75, px: 1 }}>
               <ListItemText primary={category.name} sx={{ minWidth: 0, my: 0 }} />
-              <IconButton size="small" aria-label={isArabic ? `تعديل ${category.name}` : `Edit ${category.name}`} onClick={() => { setEditingCategory(category); setNewCategoryTitle(category.name); setNewCategoryTitleEn(category.name_en || ""); }} disabled={Boolean(busyId)}><EditIcon fontSize="small" /></IconButton>
+              <IconButton size="small" aria-label={isArabic ? `تعديل ${category.name}` : `Edit ${category.name}`} onClick={() => { setEditingCategory(category); setNewCategoryTitle(category.name); }} disabled={Boolean(busyId)}><EditIcon fontSize="small" /></IconButton>
               <IconButton size="small" color="error" aria-label={isArabic ? `حذف ${category.name}` : `Delete ${category.name}`} onClick={() => handleDeleteCategory(category.id)} disabled={Boolean(busyId)}><DeleteOutlinedIcon fontSize="small" /></IconButton>
             </ListItem>)}
           </List>

@@ -55,11 +55,9 @@ const VisuallyHiddenInput = styled("input")({
 
 const INITIAL_FORM_STATE = {
   name: "",
-  name_en: "",
   price: "",
   category_id: "",
   description: "",
-  description_en: "",
   image: "",
   allergens: [],
   recommendation_item_ids: [],
@@ -103,11 +101,9 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
     if (itemToEdit) {
       setFormData({
         name: itemToEdit.name || "",
-        name_en: itemToEdit.name_en || "",
         price: itemToEdit.price ?? "",
         category_id: itemToEdit.category_id || "",
         description: itemToEdit.description || "",
-        description_en: itemToEdit.description_en || "",
         image: itemToEdit.image || "",
         allergens: itemToEdit.allergens || [],
         recommendation_item_ids: itemToEdit.recommendation_item_ids || [],
@@ -205,11 +201,9 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
       const payload = await buildMenuItemSavePayload({ itemToEdit, selection, fields: {
         id: itemId,
         name: formData.name,
-        name_en: formData.name_en,
         price: parseFloat(formData.price),
         category_id: formData.category_id || (categoriesList[0]?.id ?? "all"),
         description: formData.description,
-        description_en: formData.description_en,
         image: formData.image,
         allergens: formData.allergens,
         recommendation_item_ids: formData.recommendation_item_ids,
@@ -294,17 +288,6 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
           size="small"
           fullWidth
           required
-        />
-
-        <TextField
-          label={language === "ar" ? "اسم الصنف بالإنجليزية (اختياري)" : "English item name (optional)"}
-          name="name_en"
-          value={formData.name_en}
-          onChange={handleChange}
-          size="small"
-          fullWidth
-          inputProps={{ dir: "ltr" }}
-          helperText={language === "ar" ? "يظهر للعميل عند اختيار اللغة الإنجليزية، ويعود للعربية إذا تُرك فارغًا." : "Shown to guests in English; Arabic is used automatically when this is blank."}
         />
 
         <TextField
@@ -541,18 +524,6 @@ function AddItemDrawer({ open, onClose, itemToEdit = null }) {
           rows={3}
           size="small"
           fullWidth
-        />
-
-        <TextField
-          label={language === "ar" ? "الوصف بالإنجليزية (اختياري)" : "English description (optional)"}
-          name="description_en"
-          value={formData.description_en}
-          onChange={handleChange}
-          multiline
-          rows={3}
-          size="small"
-          fullWidth
-          inputProps={{ dir: "ltr" }}
         />
 
         <Box sx={{ display: "flex", gap: 1.5, mt: 2 }}>
