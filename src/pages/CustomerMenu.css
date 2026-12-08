@@ -273,3 +273,39 @@
 @media (prefers-reduced-motion: reduce) {
   .customer-menu .customer-menu-item-card { transition: none; }
 }
+
+.customer-menu .customer-menu-filter-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 14px; padding: 4px 6px 4px 14px; border: 1px solid var(--customer-menu-line); border-radius: 15px; background: var(--customer-menu-paper); color: var(--customer-menu-muted); font-size: .8rem; font-weight: 850; }
+.customer-menu .customer-menu-filter-toolbar .MuiIconButton-root { color: var(--customer-menu-orange); background: color-mix(in srgb, var(--customer-menu-orange) 10%, transparent); }
+.customer-menu-filter-drawer { width: min(86vw, 350px); padding: 18px; }
+.customer-menu-filter-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; color: var(--customer-menu-ink); font-size: 1rem; }
+.customer-menu-filter-drawer .customer-menu-filter-tabs { display: block; overflow: visible; }
+.customer-menu-filter-drawer .customer-menu-filter-tabs > .MuiStack-root { width: 100%; min-width: 0; flex-direction: column; align-items: stretch; }
+.customer-menu-filter-drawer .customer-menu-filter-tabs .MuiChip-root { justify-content: flex-start; min-height: 46px; }
+
+.customer-menu-style-bars .customer-menu-items-grid { display: flex !important; flex-direction: column; gap: 10px; }
+.customer-menu-style-bars .customer-menu-item-card { display: grid !important; grid-template-columns: 104px minmax(0, 1fr); min-height: 118px; border-radius: 16px; }
+.customer-menu-style-bars .customer-menu-item-image-button { height: 100%; min-height: 118px; }
+.customer-menu-style-bars .customer-menu-item-body { gap: 7px; padding: 12px 14px; }
+.customer-menu-style-bars .customer-menu-item-price-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.customer-menu-style-bars .customer-menu-item-add { width: auto; min-width: 84px; min-height: 36px; }
+
+.customer-menu-style-cards { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.customer-menu-style-cards .customer-menu-page-shell { padding-bottom: 8px; }
+.customer-menu-style-cards .customer-menu-items-grid { grid-template-columns: 1fr; gap: 16px; }
+.customer-menu-style-cards .customer-menu-item-card { position: relative; display: block !important; min-height: 300px; border: 0; border-radius: 22px; background: #201a17; box-shadow: 0 16px 30px rgba(35, 29, 24, .15); }
+.customer-menu-style-cards .customer-menu-item-image-button { position: absolute; inset: 0; height: 100%; border-radius: 22px; }
+.customer-menu-style-cards .customer-menu-item-image-button::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,11,9,.02) 30%, rgba(15,11,9,.9) 100%); content: ""; }
+.customer-menu-style-cards .customer-menu-item-body { position: absolute; z-index: 2; inset: auto 0 0; gap: 8px; padding: 26px 18px 18px; color: #fff; background: linear-gradient(0deg, rgba(17,12,10,.88), rgba(17,12,10,0)); pointer-events: none; }
+.customer-menu-style-cards .customer-menu-item-open, .customer-menu-style-cards .customer-menu-item-price-row { pointer-events: auto; }
+.customer-menu-style-cards .customer-menu-item-title, .customer-menu-style-cards .customer-menu-item-current-price { color: #fff; }
+.customer-menu-style-cards .customer-menu-item-description { color: rgba(255,255,255,.78); }
+.customer-menu-style-cards .customer-menu-item-price-row { flex-direction: row; align-items: center; justify-content: space-between; }
+.customer-menu-style-cards .customer-menu-item-add { width: auto; min-width: 112px; box-shadow: 0 8px 18px rgba(0,0,0,.18); }
+.customer-menu-style-cards .customer-menu-item-old-price { color: rgba(255,255,255,.65); }
+.customer-menu-style-cards .customer-menu-allergy-badge { top: 12px; }
+.customer-menu-style-cards .customer-menu-promo-badge { bottom: auto; top: 12px; }
+.customer-menu-style-cards .customer-menu-bottom-nav { bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+
+@media (min-width: 680px) {
+  .customer-menu-style-cards .customer-menu-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

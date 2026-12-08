@@ -9,6 +9,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useLanguage } from "../../context/LanguageContext";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
+import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
@@ -31,6 +32,7 @@ const groups = [
     ar: "إدارة النشاط", en: "MANAGE",
     items: [
       { id: "menu", key: "menuControl", icon: <TuneOutlinedIcon /> },
+      { id: "menuDesign", key: "menuDesign", icon: <PaletteOutlinedIcon /> },
       { id: "promotions", ar: "إدارة العروض", en: "Promotions", icon: <LocalOfferOutlinedIcon /> },
       { id: "inventory", ar: "إدارة النفاد", en: "Availability", icon: <Inventory2OutlinedIcon /> },
       { id: "qrGen", key: "qrCodes", icon: <QrCode2OutlinedIcon /> },

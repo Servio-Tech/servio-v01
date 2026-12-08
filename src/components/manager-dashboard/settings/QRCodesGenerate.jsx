@@ -30,7 +30,8 @@ const copy = {
     eyebrow: "بطاقات المنيو", studio: "صمّم بطاقة QR", studioHint: "اضبط التفاصيل وشاهد النتيجة مباشرة قبل الطباعة.",
     live: "معاينة مباشرة", sample: "نموذج لطاولة", appearance: "الخط والنص", colors: "الألوان والحواف", logo: "الشعار",
     tableSize: "حجم رقم الطاولة", caption: "النص أسفل الرمز", captionSize: "حجم النص", qrSize: "حجم رمز QR",
-    qrColor: "لون رمز QR", cardColor: "خلفية البطاقة", borderColor: "لون الحواف", frame: "نمط الحواف",
+    qrColor: "لون رمز QR", cardColor: "خلفية البطاقة", borderColor: "لون الحواف", frame: "نمط الحواف", radius: "استدارة الحواف", transparent: "خلفية شفافة", gradient: "تدرج لوني", gradientStart: "بداية التدرج", gradientEnd: "نهاية التدرج", gradientAngle: "زاوية التدرج",
+    logoPosition: "موضع الشعار", logoTop: "فوق الرمز", logoCenter: "وسط الرمز", logoBottom: "تحت الرمز", textPosition: "موضع الكتابة", textTop: "فوق البطاقة", textBottom: "تحت الرمز",
     solid: "كلاسيكي", double: "مزدوج", dashed: "متقطع", dotted: "منقّط", square: "زوايا حادة",
     showLogo: "إظهار الشعار", upload: "رفع شعار", changeLogo: "استبدال الشعار", removeLogo: "إزالة الشعار المرفوع",
     storeLogo: "يُستخدم شعار النشاط إن وُجد، أو ارفع شعارًا خاصًا بالبطاقة.",
@@ -49,7 +50,8 @@ const copy = {
     eyebrow: "MENU CARDS", studio: "Design your QR card", studioHint: "Adjust the details and preview the result before printing.",
     live: "LIVE PREVIEW", sample: "Sample table", appearance: "Type & message", colors: "Colors & borders", logo: "Logo",
     tableSize: "Table number size", caption: "Text below the code", captionSize: "Text size", qrSize: "QR code size",
-    qrColor: "QR code color", cardColor: "Card background", borderColor: "Border color", frame: "Border style",
+    qrColor: "QR code color", cardColor: "Card background", borderColor: "Border color", frame: "Border style", radius: "Corner radius", transparent: "Transparent background", gradient: "Gradient background", gradientStart: "Gradient start", gradientEnd: "Gradient end", gradientAngle: "Gradient angle",
+    logoPosition: "Logo position", logoTop: "Above the code", logoCenter: "Centered on the code", logoBottom: "Below the code", textPosition: "Text position", textTop: "At the top", textBottom: "Below the code",
     solid: "Classic", double: "Double", dashed: "Dashed", dotted: "Dotted", square: "Square corners",
     showLogo: "Show logo", upload: "Upload logo", changeLogo: "Replace logo", removeLogo: "Remove uploaded logo",
     storeLogo: "The business logo is used when available, or upload a logo for this card.",
@@ -113,10 +115,18 @@ function CardDesign({ settings, logo, title, value, caption }) {
     dotted: { border: `3px dotted ${settings.borderColor}`, borderRadius: 16 },
     square: { border: `3px solid ${settings.borderColor}`, borderRadius: 0 },
   };
-  return <div className="qr-card-design" style={{ ...borderStyles[settings.borderStyle], backgroundColor: settings.cardColor, color: readableTextColor(settings.cardColor) }}>
-    {settings.showLogo && logo && <img className="qr-card-logo" src={logo} alt="" />}
-    <div className="qr-card-title" style={{ fontSize: `${settings.tableSize}px` }}>{title}</div>
-    <div className="qr-code-paper"><QRCodeSVG value={value} size={settings.qrSize} fgColor={settings.qrColor} bgColor="#ffffff" level="H" marginSize={4} style={{ maxWidth: "100%", height: "auto", display: "block" }} /></div>
+  const surface = settings.transparentCard ? "transparent" : settings.useGradient ? `linear-gradient(${settings.gradientAngle}deg, ${settings.gradientStart}, ${settings.gradientEnd})` : settings.cardColor;
+  const logoNode = settings.showLogo && logo ? <img className={`qr-card-logo qr-card-logo--${settings.logoPosition}`} src={logo} alt="" /> : null;
+  const titleNode = <div className="qr-card-title" style={{ fontSize: `${settings.tableSize}px` }}>{title}</div>;
+  return <div className="qr-card-design" style={{ ...borderStyles[settings.borderStyle], borderRadius: `${settings.borderRadius}px`, background: surface, color: readableTextColor(settings.transparentCard ? settings.cardColor : settings.cardColor) }}>
+    {settings.textPosition === "top" && titleNode}
+    {settings.logoPosition === "top" && logoNode}
+    <div className="qr-code-paper">
+      <QRCodeSVG value={value} size={settings.qrSize} fgColor={settings.qrColor} bgColor={settings.transparentCard ? "transparent" : "#ffffff"} level="H" marginSize={4} style={{ maxWidth: "100%", height: "auto", display: "block" }} />
+      {settings.logoPosition === "center" && logoNode}
+    </div>
+    {settings.logoPosition === "bottom" && logoNode}
+    {settings.textPosition === "bottom" && titleNode}
     {caption && <div className="qr-card-caption" style={{ fontSize: `${settings.captionSize}px` }}>{caption}</div>}
     <div className="qr-card-url" dir="ltr" title={value}>{value}</div>
   </div>;
@@ -213,13 +223,20 @@ function QRCodeStudio({ scopeKey, resolvedSlug, branchSlug, language, t, tables,
             <label className="qr-text-control"><span>{text.caption}</span><input type="text" maxLength={120} value={caption} onChange={(event) => update("caption", event.target.value)} /></label>
             <RangeControl label={text.captionSize} value={settings.captionSize} min={12} max={24} unit={text.px} onChange={(value) => update("captionSize", value)} />
             <RangeControl label={text.qrSize} value={settings.qrSize} min={150} max={240} unit={text.px} onChange={(value) => update("qrSize", value)} />
+            <RangeControl label={text.radius} value={settings.borderRadius} min={0} max={32} unit={text.px} onChange={(value) => update("borderRadius", value)} />
+            <div className="qr-choice-row"><span>{text.textPosition}</span>{["top", "bottom"].map((position) => <button key={position} type="button" className={settings.textPosition === position ? "is-selected" : ""} onClick={() => update("textPosition", position)}>{text[position === "top" ? "textTop" : "textBottom"]}</button>)}</div>
           </div>
           <div className="qr-control-section"><h3><span>02</span>{text.colors}</h3>
             <div className="qr-colors"><ColorControl label={text.qrColor} value={settings.qrColor} onChange={(value) => updateColor("qrColor", value)} /><ColorControl label={text.cardColor} value={settings.cardColor} onChange={(value) => updateColor("cardColor", value)} /><ColorControl label={text.borderColor} value={settings.borderColor} onChange={(value) => updateColor("borderColor", value)} /></div>
+            <label className="qr-logo-toggle"><input type="checkbox" checked={settings.transparentCard} onChange={(event) => update("transparentCard", event.target.checked)} />{text.transparent}</label>
+            <label className="qr-logo-toggle"><input type="checkbox" checked={settings.useGradient} onChange={(event) => update("useGradient", event.target.checked)} />{text.gradient}</label>
+            {settings.useGradient && <div className="qr-colors"><ColorControl label={text.gradientStart} value={settings.gradientStart} onChange={(value) => update("gradientStart", value)} /><ColorControl label={text.gradientEnd} value={settings.gradientEnd} onChange={(value) => update("gradientEnd", value)} /></div>}
+            {settings.useGradient && <RangeControl label={text.gradientAngle} value={settings.gradientAngle} min={0} max={360} unit="°" onChange={(value) => update("gradientAngle", value)} />}
             <div className="qr-frame-label">{text.frame}</div><div className="qr-frames" role="group" aria-label={text.frame}>{["solid", "double", "dashed", "dotted", "square"].map((style) => <button key={style} type="button" className={`qr-frame-choice ${settings.borderStyle === style ? "is-selected" : ""}`} aria-pressed={settings.borderStyle === style} onClick={() => update("borderStyle", style)}><span className={`qr-frame-swatch qr-frame-${style}`} aria-hidden="true" />{text[style]}</button>)}</div>
           </div>
           <div className="qr-control-section"><h3><span>03</span>{text.logo}</h3>
             <label className="qr-logo-toggle"><input type="checkbox" checked={settings.showLogo} onChange={(event) => update("showLogo", event.target.checked)} />{text.showLogo}</label>
+            <div className="qr-choice-row"><span>{text.logoPosition}</span>{["top", "center", "bottom"].map((position) => <button key={position} type="button" className={settings.logoPosition === position ? "is-selected" : ""} onClick={() => update("logoPosition", position)}>{text[position === "top" ? "logoTop" : position === "center" ? "logoCenter" : "logoBottom"]}</button>)}</div>
             <p className="qr-help">{text.storeLogo}</p><div className="qr-logo-tools">{logo ? <img className="qr-logo-thumb" src={logo} alt="" /> : <span className="qr-logo-empty">{text.noLogo}</span>}<label className="qr-upload">{settings.logoDataUrl ? text.changeLogo : text.upload}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleUpload} /></label>{settings.logoDataUrl && <button type="button" className="qr-remove-logo" onClick={() => update("logoDataUrl", "")}>{text.removeLogo}</button>}</div>
             <p className="qr-help">{text.logoHint}</p>
           </div>

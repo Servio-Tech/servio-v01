@@ -7,19 +7,24 @@ import CustomerTopNav from "../components/menu/CustomerTopNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import MenuSearchBar from "../components/menu/MenuSearchBar";
 import MenuHero from "../components/menu/MenuHero";
+import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import TrialNotice from "../components/TrialNotice";
 import { useMenu } from "../context/MenuContext";
 import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useCart } from "../context/CartContext";
 import { useTables } from "../context/TablesContext";
 import { useTenant } from "../context/TenantContext";
 import { useBranch } from "../context/BranchContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useSuggestions } from "../context/SuggestionsContext";
-import { useEffect } from "react";
+import { useStore } from "../context/StoreInfoContext";
+import { useEffect, useState } from "react";
 import "./CustomerMenu.css";
 
 function Menu() {
@@ -30,7 +35,11 @@ function Menu() {
   const { language } = useLanguage();
   const { suggestedItems = [] } = useSuggestions();
   const { items, menuError, refreshMenu } = useMenu();
+  const { storeInfo } = useStore();
   const isEnglish = language === "en";
+  const menuStyle = storeInfo?.menu_design?.style || "current";
+  const isLargeCards = menuStyle === "cards";
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const isCashierQr = new URLSearchParams(window.location.search).get("cashier") === "1";
   const orderLocation = isCashierQr ? (isEnglish ? "Cashier" : "كاشير") : tableNumber;
   const isValidTable = isCashierQr || (tableNumber
@@ -66,16 +75,25 @@ function Menu() {
   }
 
   return (
-    <Box className={`customer-menu${suggestedItems.length ? " customer-menu-has-suggestions" : ""}`}>
+    <Box className={`customer-menu customer-menu-style-${menuStyle}${suggestedItems.length ? " customer-menu-has-suggestions" : ""}`}>
       <div className="customer-menu-page-shell">
         <div className="customer-menu-header-shell">
           <CustomerPageHeader tableNumber={orderLocation} />
           <div className="customer-menu-search"><MenuSearchBar /></div>
         </div>
-        <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />
-        <div className="customer-menu-filter-shell">
-          <MenuFilterTabs />
-        </div>
+        {!isLargeCards && <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
+        {isLargeCards ? (
+          <div className="customer-menu-filter-toolbar">
+            <span>{isEnglish ? "Browse the menu" : "تصفح المنيو"}</span>
+            <IconButton aria-label={isEnglish ? "Open filters" : "فتح الفلاتر"} onClick={() => setFiltersOpen(true)}><TuneRoundedIcon /></IconButton>
+          </div>
+        ) : <div className="customer-menu-filter-shell"><MenuFilterTabs /></div>}
+        <Drawer anchor={isEnglish ? "right" : "left"} open={filtersOpen} onClose={() => setFiltersOpen(false)}>
+          <div className="customer-menu-filter-drawer" dir={isEnglish ? "ltr" : "rtl"}>
+            <div className="customer-menu-filter-drawer-head"><strong>{isEnglish ? "Filter menu" : "فلترة المنيو"}</strong><IconButton aria-label={isEnglish ? "Close filters" : "إغلاق الفلاتر"} onClick={() => setFiltersOpen(false)}>×</IconButton></div>
+            <MenuFilterTabs />
+          </div>
+        </Drawer>
         <MenuHero />
         <div className="customer-menu-content">
           <SuggestionBanner />
@@ -110,6 +128,7 @@ function Menu() {
           </div>
         </div>
       </div>
+      {isLargeCards && <CustomerMenuBottomNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
       <TrialNotice />
     </Box>
   );

@@ -29,6 +29,7 @@ function ManagerHeader({ onDrawerToggle, activeTab }) {
     history: t("orderHistory"),
     shifts: language === "ar" ? "الورديات" : "Shifts",
     menu: t("menuControl"),
+    menuDesign: t("menuDesign"),
     inventory: language === "ar" ? "إدارة التوفر" : "Availability",
     settings: t("settings"),
     qrGen: t("qrCodes"),

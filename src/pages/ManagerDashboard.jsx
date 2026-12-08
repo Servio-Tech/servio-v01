@@ -9,6 +9,7 @@ import BranchTabs from "../components/manager-dashboard/BranchTabs";
 
 const Reports = lazy(() => import("../components/manager-dashboard/Reports"));
 const MenuControl = lazy(() => import("../components/manager-dashboard/menu-control/MenuControl"));
+const MenuDesignSettings = lazy(() => import("../components/manager-dashboard/MenuDesignSettings"));
 const QRCodeGenerate = lazy(() => import("../components/manager-dashboard/settings/QRCodesGenerate"));
 const OrdersHistory = lazy(() => import("../components/manager-dashboard/orders/OrdersHistory"));
 const SettingsLayout = lazy(() => import("../components/manager-dashboard/settings/SettingsLayout"));
@@ -58,6 +59,7 @@ function ManagerDashboard() {
                   {activeTab === "history" && <OrdersHistory />}
                   {activeTab === "shifts" && <ShiftReports managerOnlyFeatures />}
                   {activeTab === "menu" && <MenuControl />}
+                  {activeTab === "menuDesign" && <MenuDesignSettings />}
                   {activeTab === "promotions" && <PromotionsManagement />}
                   {activeTab === "inventory" && <IngredientInventory canManage />}
                   {activeTab === "settings" && <SettingsLayout />}

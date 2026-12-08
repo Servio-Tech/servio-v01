@@ -8,11 +8,21 @@ export const DEFAULT_QR_SETTINGS = Object.freeze({
   cardColor: "#fffaf0",
   borderColor: "#b65125",
   borderStyle: "solid",
+  borderRadius: 16,
+  transparentCard: false,
+  useGradient: false,
+  gradientStart: "#fffaf0",
+  gradientEnd: "#f1d6bd",
+  gradientAngle: 135,
   showLogo: true,
+  logoPosition: "top",
+  textPosition: "bottom",
   logoDataUrl: "",
 });
 
 export const QR_BORDER_STYLES = ["solid", "double", "dashed", "dotted", "square"];
+export const QR_LOGO_POSITIONS = ["top", "center", "bottom"];
+export const QR_TEXT_POSITIONS = ["top", "bottom"];
 export const QR_COLOR_MIN_CONTRAST = 7;
 export const BORDER_MIN_CONTRAST = 2;
 export const MAX_LOGO_DATA_LENGTH = 400000;
@@ -51,6 +61,8 @@ export function normalizeQRSettings(input) {
     ? source.qrColor : defaults.qrColor;
   let cardColor = isHex(source.cardColor) ? source.cardColor : defaults.cardColor;
   let borderColor = isHex(source.borderColor) ? source.borderColor : defaults.borderColor;
+  const gradientStart = isHex(source.gradientStart) ? source.gradientStart : defaults.gradientStart;
+  const gradientEnd = isHex(source.gradientEnd) ? source.gradientEnd : defaults.gradientEnd;
   if (contrastRatio(cardColor, borderColor) < BORDER_MIN_CONTRAST) {
     cardColor = defaults.cardColor;
     borderColor = defaults.borderColor;
@@ -65,7 +77,14 @@ export function normalizeQRSettings(input) {
     qrSize: bounded(source.qrSize ?? defaults.qrSize, 150, 240, defaults.qrSize),
     qrColor, cardColor, borderColor,
     borderStyle: QR_BORDER_STYLES.includes(source.borderStyle) ? source.borderStyle : defaults.borderStyle,
+    borderRadius: bounded(source.borderRadius ?? defaults.borderRadius, 0, 32, defaults.borderRadius),
+    transparentCard: typeof source.transparentCard === "boolean" ? source.transparentCard : defaults.transparentCard,
+    useGradient: typeof source.useGradient === "boolean" ? source.useGradient : defaults.useGradient,
+    gradientStart, gradientEnd,
+    gradientAngle: bounded(source.gradientAngle ?? defaults.gradientAngle, 0, 360, defaults.gradientAngle),
     showLogo: typeof source.showLogo === "boolean" ? source.showLogo : defaults.showLogo,
+    logoPosition: QR_LOGO_POSITIONS.includes(source.logoPosition) ? source.logoPosition : defaults.logoPosition,
+    textPosition: QR_TEXT_POSITIONS.includes(source.textPosition) ? source.textPosition : defaults.textPosition,
     logoDataUrl,
   };
 }
