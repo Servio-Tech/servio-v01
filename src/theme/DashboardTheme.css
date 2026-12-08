@@ -126,3 +126,26 @@
 .menu-design-preview--cards .menu-design-preview-image { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
 .menu-design-preview--cards .menu-design-preview-copy { position: relative; z-index: 1; width: 100%; justify-content: flex-end; padding: 14px 12px; background: linear-gradient(0deg, rgba(16,12,10,.92), rgba(16,12,10,.1)); }
 .menu-design-preview--cards .menu-design-preview-line { background: rgba(255,255,255,.75); }
+
+/* New menu direction previews. */
+.menu-design-preview { min-height: 116px; border-radius: 3px; border-color: rgba(20,40,59,.18); background: #f2eee5; }
+.menu-design-preview-image { border-radius: 2px; background: linear-gradient(135deg, #34516a, #14283b 65%, #d5e34a); }
+.menu-design-preview-copy { gap: 8px; }
+.menu-design-preview-line { height: 6px; border-radius: 1px; background: rgba(20,40,59,.34); }
+.menu-design-preview-line--wide { background: #14283b; }
+.menu-design-preview-price { height: 7px; border-radius: 1px; background: #d5e34a; }
+.menu-design-preview--current { grid-template-columns: 1.15fr .85fr; gap: 7px; padding: 8px; background: #f2eee5; box-shadow: 5px 5px 0 #d5e34a; }
+.menu-design-preview--current .menu-design-preview-image { width: 100%; height: 48px; grid-column: 1 / -1; }
+.menu-design-preview--current .menu-design-preview-copy { display: contents; }
+.menu-design-preview--current .menu-design-preview-line { height: 5px; width: auto; }
+.menu-design-preview--current .menu-design-preview-price { height: 5px; width: 55%; }
+.menu-design-preview--bars { align-items: center; border-color: rgba(200,255,61,.24); background: #101516; }
+.menu-design-preview--bars .menu-design-preview-image { width: 74px; height: 74px; flex: 0 0 74px; border-radius: 0; background: linear-gradient(135deg, #657678, #1b292b); }
+.menu-design-preview--bars .menu-design-preview-line { background: rgba(244,247,233,.48); }
+.menu-design-preview--bars .menu-design-preview-line--wide { background: #f4f7e9; }
+.menu-design-preview--bars .menu-design-preview-price { background: #c8ff3d; }
+.menu-design-preview--cards { align-items: flex-end; padding: 0; border-color: rgba(255,109,179,.28); background: #120d1a; }
+.menu-design-preview--cards .menu-design-preview-image { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: linear-gradient(135deg, #8f5fae, #21162d 72%); }
+.menu-design-preview--cards .menu-design-preview-copy { position: relative; z-index: 1; width: 100%; justify-content: flex-end; padding: 14px 12px; background: linear-gradient(0deg, rgba(18,13,26,.94), rgba(18,13,26,.06)); }
+.menu-design-preview--cards .menu-design-preview-line { background: rgba(255,247,251,.76); }
+.menu-design-preview--cards .menu-design-preview-price { background: #ff6db3; }
