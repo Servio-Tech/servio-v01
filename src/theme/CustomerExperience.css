@@ -72,9 +72,12 @@
 .customer-experience-theme .customer-top-nav-item svg { width:21px; height:21px; }
 .customer-experience-theme .customer-top-nav-item.is-active { background:var(--customer-menu-soft); color:var(--customer-menu-orange); }
 .customer-experience-theme .customer-top-nav-count { position:absolute; top:5px; inset-inline-start:calc(50% + 7px); display:grid; min-width:16px; height:16px; place-items:center; padding-inline:3px; border:2px solid var(--customer-menu-nav-bg); border-radius:99px; background:var(--customer-menu-orange); color:#fff; font-size:.55rem; }
-.customer-experience-theme .customer-top-nav--large-cards { top:0; bottom:auto; border-top:0; border-bottom:1px solid var(--customer-menu-line); border-radius:0 0 24px 24px; box-shadow:0 10px 28px rgba(28,23,19,.1); }
-.customer-experience-theme:has(.customer-top-nav--large-cards) .customer-experience-page,
-.customer-experience-theme:has(.customer-top-nav--large-cards) .customer-menu { padding-top:calc(var(--customer-nav-total) + 12px); }
+.customer-experience-theme .customer-top-nav--top { top:0; bottom:auto; border-top:0; border-bottom:1px solid var(--customer-menu-line); border-radius:0 0 24px 24px; box-shadow:0 10px 28px rgba(28,23,19,.1); }
+.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top { background:var(--customer-menu-ink); color:var(--customer-menu-cream); border-color:rgba(255,255,255,.12); }
+.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top .customer-top-nav-item { color:rgba(255,255,255,.58); }
+.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top .customer-top-nav-item.is-active { background:var(--customer-menu-orange); color:#fff; }
+.customer-experience-theme .customer-menu[data-menu-nav-placement="top"],
+.customer-experience-theme .customer-experience-page[data-menu-nav-placement="top"] { padding-top:calc(var(--customer-nav-total) + 12px); }
 
 .customer-floating-cart {
   position:fixed; z-index:1180; inset-inline:14px; bottom:calc(88px + env(safe-area-inset-bottom,0px)); display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -205,6 +208,17 @@
   outline: 3px solid rgba(217,83,30,.42);
   outline-offset: 2px;
 }
+
+/* Design-specific navigation: same destinations, different customer rhythm. */
+.customer-experience-theme .customer-top-nav--bars.customer-top-nav--bottom {
+  width:min(100%, 860px);
+  border-radius:18px 18px 0 0;
+  background:var(--customer-menu-ink);
+  border-color:transparent;
+}
+.customer-experience-theme .customer-top-nav--bars.customer-top-nav--bottom .customer-top-nav-item { color:rgba(255,255,255,.62); }
+.customer-experience-theme .customer-top-nav--bars.customer-top-nav--bottom .customer-top-nav-item.is-active { background:var(--customer-menu-orange); color:#fff; }
+.customer-experience-theme .customer-top-nav--current.customer-top-nav--bottom { max-width:720px; }
 .customer-experience-page .MuiPaper-root,
 .customer-experience-page .MuiCard-root {
   background: var(--customer-menu-paper);

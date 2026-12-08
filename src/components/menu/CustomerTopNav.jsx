@@ -9,6 +9,7 @@ import { useTenant } from "../../context/TenantContext";
 import { useBranch } from "../../context/BranchContext";
 import { useCart } from "../../context/CartContext";
 import { getRecentCustomerOrders } from "../../utils/customerTracking";
+import { getMenuDesign } from "../../utils/menuDesign";
 import {
   buildCustomerMenuPath,
   buildCustomerMenuTrackingTarget,
@@ -24,7 +25,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
   const navigate = useNavigate();
   const location = useLocation();
   const isEnglish = language === "en";
-  const isLargeCards = storeInfo?.menu_design?.style === "cards";
+  const menuDesign = getMenuDesign(storeInfo?.menu_design);
   const tableNumber = pageTableNumber ?? routeTableNumber;
   const latestOrder = getRecentCustomerOrders(slug, branchSlug, Date.now(), tableNumber)[0] || null;
   const canRequestService = canCallWaiter && Boolean(tableNumber) && !/^(cashier|كاشير)$/i.test(String(tableNumber).trim());
@@ -42,7 +43,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
   };
 
   return (
-    <nav className={`customer-top-nav${isLargeCards ? " customer-top-nav--large-cards" : ""}`} style={{ "--customer-nav-count": items.length }} aria-label={isEnglish ? "Customer navigation" : "تنقل العميل"}>
+    <nav className={`customer-top-nav customer-top-nav--${menuDesign.style} customer-top-nav--${menuDesign.navPlacement}`} style={{ "--customer-nav-count": items.length }} aria-label={isEnglish ? "Customer navigation" : "تنقل العميل"}>
       {items.map((item) => (
         <button
           key={item.key}

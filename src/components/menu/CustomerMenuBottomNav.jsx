@@ -11,6 +11,7 @@ import { useTenant } from "../../context/TenantContext";
 import { useBranch } from "../../context/BranchContext";
 import { useCustomerCheckout } from "../../context/CustomerCheckoutContext";
 import { getRecentCustomerOrders } from "../../utils/customerTracking";
+import { getMenuDesign } from "../../utils/menuDesign";
 import {
   buildCustomerMenuPath,
   buildCustomerMenuTrackingTarget,
@@ -24,6 +25,7 @@ export default function CustomerMenuBottomNav({ activePage = "menu", canCallWait
   const { language } = useLanguage();
   const { slug, storeInfo, tableNumber: routeTableNumber } = useTenant();
   const { branchSlug } = useBranch();
+  const menuDesign = getMenuDesign(storeInfo?.menu_design);
   const isSending = useCustomerCheckout()?.isSending || false;
   const navigate = useNavigate();
   const location = useLocation();
@@ -66,7 +68,7 @@ export default function CustomerMenuBottomNav({ activePage = "menu", canCallWait
 
   return (
     <nav
-      className="customer-menu-bottom-nav"
+      className={`customer-menu-bottom-nav customer-menu-bottom-nav--${menuDesign.style}`}
       aria-label={isEnglish ? "Customer navigation" : "تنقل العميل"}
       style={{ "--customer-nav-count": navItems.length }}
     >

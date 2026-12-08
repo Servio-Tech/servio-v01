@@ -24,6 +24,7 @@ import { useBranch } from "../context/BranchContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useSuggestions } from "../context/SuggestionsContext";
 import { useStore } from "../context/StoreInfoContext";
+import { getMenuDesign } from "../utils/menuDesign";
 import { useEffect, useState } from "react";
 import "./CustomerMenu.css";
 
@@ -37,8 +38,9 @@ function Menu() {
   const { items, menuError, refreshMenu } = useMenu();
   const { storeInfo } = useStore();
   const isEnglish = language === "en";
-  const menuStyle = storeInfo?.menu_design?.style || "current";
-  const isLargeCards = menuStyle === "cards";
+  const menuDesign = getMenuDesign(storeInfo?.menu_design);
+  const menuStyle = menuDesign.style;
+  const isLargeCards = menuDesign.density === "immersive";
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const isCashierQr = new URLSearchParams(window.location.search).get("cashier") === "1";
@@ -76,14 +78,13 @@ function Menu() {
   }
 
   return (
-    <Box className={`customer-menu customer-menu-style-${menuStyle}${suggestedItems.length ? " customer-menu-has-suggestions" : ""}`}>
+      <Box className={`customer-menu customer-menu-style-${menuStyle}${suggestedItems.length ? " customer-menu-has-suggestions" : ""}`} data-menu-style={menuStyle} data-menu-nav-placement={menuDesign.navPlacement}>
       <div className="customer-menu-page-shell">
         <div className="customer-menu-header-shell">
           <CustomerPageHeader tableNumber={orderLocation} />
-          {!isLargeCards && <div className="customer-menu-search"><MenuSearchBar /></div>}
+          {menuDesign.showInlineSearch && <div className="customer-menu-search"><MenuSearchBar /></div>}
         </div>
-        {isLargeCards && <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
-        {!isLargeCards && <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
+        <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />
         {isLargeCards ? (
           <div className="customer-menu-filter-toolbar">
             <IconButton aria-label={isEnglish ? "Open search" : "فتح البحث"} onClick={() => setSearchOpen(true)}><SearchRoundedIcon /></IconButton>
@@ -101,7 +102,7 @@ function Menu() {
             <MenuFilterTabs />
           </div>
         </Drawer>
-        {!isLargeCards && <MenuHero />}
+        {menuDesign.showHero && <MenuHero />}
         <div className="customer-menu-content">
           {!isLargeCards && <SuggestionBanner />}
           {menuError && items.length > 0 && (

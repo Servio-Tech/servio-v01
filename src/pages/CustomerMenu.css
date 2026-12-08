@@ -29,7 +29,7 @@
   z-index: 20;
   margin-inline: -6px;
   padding: 8px 6px;
-  background: color-mix(in srgb, var(--customer-menu-bg) 92%, transparent);
+  background: rgba(248, 246, 242, .94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -157,7 +157,7 @@
 }
 .customer-menu .customer-menu-item-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--customer-menu-orange) 35%, var(--customer-menu-line));
+  border-color: rgba(217, 83, 30, .38);
   box-shadow: 0 11px 26px rgba(35, 29, 24, .10);
 }
 .customer-menu .customer-menu-item-image-button {
@@ -281,7 +281,7 @@
 .customer-menu-style-cards .customer-menu-card-nav .customer-top-nav-item svg { width: 18px; height: 18px; }
 .customer-menu-style-cards .customer-menu-card-nav .customer-top-nav-count { position: static; min-width: 15px; height: 15px; border: 0; font-size: .55rem; }
 .customer-menu .customer-menu-filter-label { display: none; }
-.customer-menu .customer-menu-filter-toolbar .MuiIconButton-root { color: var(--customer-menu-orange); background: color-mix(in srgb, var(--customer-menu-orange) 10%, transparent); }
+.customer-menu .customer-menu-filter-toolbar .MuiIconButton-root { color: var(--customer-menu-orange); background: rgba(217, 83, 30, .1); }
 .customer-menu-style-cards .customer-menu-filter-toolbar { justify-content: flex-end; margin-top: 4px; margin-bottom: 10px; border: 0; background: transparent; }
 .customer-menu-style-cards .customer-menu-filter-toolbar .MuiIconButton-root { min-width: 44px; min-height: 44px; border: 1px solid var(--customer-menu-line); background: var(--customer-menu-paper); box-shadow: 0 5px 14px rgba(35,29,24,.06); }
 .customer-menu-search-drawer { padding: 14px max(16px, env(safe-area-inset-inline-start, 0px)); background: var(--customer-menu-bg); }
@@ -326,4 +326,72 @@
 @media (max-width: 540px) {
   .customer-menu-style-cards .customer-menu-cards-suggestion { inset-inline: 10px; width: calc(100% - 20px); }
   .customer-menu-style-cards .customer-menu-card-nav .customer-top-nav-item { min-width: 56px; padding-inline: 7px; }
+}
+
+/* The three designs are intentionally different experiences, not just card skins. */
+.customer-menu-style-current .customer-menu-section-heading {
+  padding-inline: 4px;
+}
+.customer-menu-style-current .customer-menu-filter-shell {
+  border-bottom: 1px solid var(--customer-menu-line);
+}
+
+.customer-menu-style-bars .customer-menu-hero {
+  min-height: 126px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.customer-menu-style-bars .customer-menu-hero-photo,
+.customer-menu-style-bars .customer-menu-hero-photo > [role="img"] {
+  min-height: 126px;
+}
+.customer-menu-style-bars .customer-menu-hero-copy {
+  max-width: min(82%, 680px);
+  padding: 14px 18px;
+}
+.customer-menu-style-bars .customer-menu-section-heading {
+  margin-bottom: 10px;
+}
+.customer-menu-style-bars .customer-menu-items-grid {
+  gap: 8px;
+}
+.customer-menu-style-bars .customer-menu-item-card {
+  box-shadow: 0 2px 0 rgba(35, 29, 24, .04);
+}
+.customer-menu-style-bars .customer-menu-item-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.customer-menu-style-cards .customer-menu-page-shell {
+  width: min(calc(100% - 24px), 1080px);
+}
+.customer-menu-style-cards .customer-menu-header-shell {
+  padding-top: 10px;
+}
+.customer-menu-style-cards .customer-menu-filter-toolbar {
+  position: sticky;
+  top: var(--customer-nav-total, 78px);
+  z-index: 30;
+  width: max-content;
+  margin-inline-start: auto;
+  padding: 8px 0;
+}
+.customer-menu-style-cards .customer-menu-section-heading {
+  margin-top: 8px;
+}
+.customer-menu-style-cards .customer-menu-item-card {
+  min-height: clamp(280px, 34vw, 420px);
+}
+
+@supports (background: color-mix(in srgb, white, black)) {
+  .customer-menu .customer-menu-filter-shell {
+    background: color-mix(in srgb, var(--customer-menu-bg) 92%, transparent);
+  }
+  .customer-menu .customer-menu-item-card:hover {
+    border-color: color-mix(in srgb, var(--customer-menu-orange) 35%, var(--customer-menu-line));
+  }
 }
