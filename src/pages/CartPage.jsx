@@ -4,7 +4,7 @@ import { Box, Chip, Typography } from "@mui/material";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import CartDrawer from "../components/cart/CartDrawer";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
-import CustomerTopNav from "../components/menu/CustomerTopNav";
+import CustomerNavigation from "../components/menu/CustomerNavigation";
 import { useCart } from "../context/CartContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTenant } from "../context/TenantContext";
@@ -30,7 +30,7 @@ export default function CartPage() {
     <Box className="customer-experience-page customer-cart-page">
       <Box className="customer-page-shell customer-cart-page-shell">
         <CustomerPageHeader tableNumber={displayTable} />
-        <CustomerTopNav activePage="cart" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
+        <CustomerNavigation activePage="cart" canCallWaiter={!cashierMode && Boolean(tableNumber)} tableNumber={displayTable} />
         <Box className="customer-page-hero customer-cart-hero">
           <Box className="customer-page-hero-icon" aria-hidden="true"><ShoppingBagOutlinedIcon /></Box>
           <Box className="customer-page-hero-copy">

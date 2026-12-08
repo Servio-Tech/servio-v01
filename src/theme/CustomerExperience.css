@@ -73,26 +73,77 @@
 .customer-experience-theme .customer-top-nav-item.is-active { background:var(--customer-menu-soft); color:var(--customer-menu-orange); }
 .customer-experience-theme .customer-top-nav-count { position:absolute; top:5px; inset-inline-start:calc(50% + 7px); display:grid; min-width:16px; height:16px; place-items:center; padding-inline:3px; border:2px solid var(--customer-menu-nav-bg); border-radius:99px; background:var(--customer-menu-orange); color:#fff; font-size:.55rem; }
 .customer-experience-theme .customer-top-nav--top { top:0; bottom:auto; border-top:0; border-bottom:1px solid var(--customer-menu-line); border-radius:0 0 24px 24px; box-shadow:0 10px 28px rgba(28,23,19,.1); }
-.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top { background:var(--customer-menu-ink); color:var(--customer-menu-cream); border-color:rgba(255,255,255,.12); }
-.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top .customer-top-nav-item { color:rgba(255,255,255,.58); }
-.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top .customer-top-nav-item.is-active { background:var(--customer-menu-orange); color:#fff; }
 .customer-experience-theme .customer-page-header--cards {
-  position: sticky;
-  z-index: 1230;
-  top: env(safe-area-inset-top, 0px);
+  position: relative;
+  z-index: auto;
+  top: auto;
   margin-bottom: 0;
-  background: var(--customer-menu-bg);
-  background: color-mix(in srgb, var(--customer-menu-bg) 94%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top {
+.customer-experience-theme .customer-cards-top-nav {
   position: sticky;
-  z-index: 1220;
-  top: calc(env(safe-area-inset-top, 0px) + var(--customer-header-height));
-  bottom: auto;
+  z-index: 1240;
+  top: env(safe-area-inset-top, 0px);
+  display: grid;
+  grid-template-columns: repeat(var(--customer-nav-count, 4), minmax(0, 1fr));
   width: min(100%, 720px);
-  margin: 14px auto;
+  height: var(--customer-cards-nav-height, 64px);
+  min-height: var(--customer-cards-nav-height, 64px);
+  max-height: var(--customer-cards-nav-height, 64px);
+  box-sizing: border-box;
+  margin: 0 auto 12px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: #171717;
+  color: #fffaf4;
+  box-shadow: 0 8px 22px rgba(28,23,19,.16);
+  direction: inherit;
+}
+.customer-experience-theme .customer-cards-top-nav-item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 3px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(255,255,255,.68);
+  font: inherit;
+  font-size: .66rem;
+  font-weight: 850;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.customer-experience-theme .customer-cards-top-nav-item svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.customer-experience-theme .customer-cards-top-nav-item.is-active { background: var(--customer-menu-orange); color: #fff; }
+.customer-experience-theme .customer-cards-top-nav-count {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: calc(50% + 8px);
+  display: grid;
+  min-width: 15px;
+  height: 15px;
+  place-items: center;
+  padding-inline: 2px;
+  border: 1px solid #171717;
+  border-radius: 99px;
+  background: var(--customer-menu-orange);
+  color: #fff;
+  font-size: .52rem;
+}
+.customer-experience-theme .customer-cards-top-nav-item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .customer-experience-theme .customer-menu[data-menu-nav-placement="top"],
 .customer-experience-theme .customer-experience-page[data-menu-nav-placement="top"] { padding-top:calc(var(--customer-nav-total) + 12px); }
@@ -147,6 +198,7 @@
 .customer-experience-theme {
   --customer-nav-height: 78px;
   --customer-nav-total: calc(var(--customer-nav-height) + env(safe-area-inset-bottom, 0px));
+  --customer-cards-nav-height: 64px;
   --customer-header-height: 80px;
   --customer-nav-gap: 10px;
   --customer-cart-height: 58px;

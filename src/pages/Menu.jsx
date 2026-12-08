@@ -3,7 +3,7 @@ import MenuFilterTabs from "../components/menu/MenuFilterTabs";
 import MenuItemsList from "../components/menu/MenuItemsList";
 import NotFound from "../components/NotFound";
 import SuggestionBanner from "../components/menu/SuggestionBanner";
-import CustomerTopNav from "../components/menu/CustomerTopNav";
+import CustomerNavigation from "../components/menu/CustomerNavigation";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import MenuSearchBar from "../components/menu/MenuSearchBar";
 import MenuHero from "../components/menu/MenuHero";
@@ -93,7 +93,7 @@ function Menu() {
           <CustomerPageHeader tableNumber={orderLocation} />
           {menuDesign.showInlineSearch && <div className="customer-menu-search"><MenuSearchBar /></div>}
         </div>
-        <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />
+        <CustomerNavigation activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />
         {isLargeCards ? (
           <div className={`customer-menu-filter-toolbar${searchOpen ? " is-search-open" : ""}`}>
             <div className="customer-menu-inline-search">

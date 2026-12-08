@@ -20,7 +20,7 @@ import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import TrialNotice from "../components/TrialNotice";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
-import CustomerTopNav from "../components/menu/CustomerTopNav";
+import CustomerNavigation from "../components/menu/CustomerNavigation";
 import supabase from "../supabase";
 import { useTenant } from "../context/TenantContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -476,7 +476,7 @@ function OrderTrackingPage() {
       <Container maxWidth="sm" sx={{ flex: 1, display: "flex", flexDirection: "column", px: { xs: 0, sm: 1 } }}>
         <Stack spacing={{ xs: 2, sm: 2.5 }} sx={{ width: "100%", my: "auto" }}>
           <CustomerPageHeader tableNumber={returnTable} />
-          <CustomerTopNav activePage="track" canCallWaiter={Boolean(returnTable) && !/^(cashier|كاشير)$/i.test(String(returnTable).trim())} tableNumber={returnTable} />
+          <CustomerNavigation activePage="track" canCallWaiter={Boolean(returnTable) && !/^(cashier|كاشير)$/i.test(String(returnTable).trim())} tableNumber={returnTable} />
 
           <Box className="customer-page-hero customer-tracking-intro">
             <Box className="customer-page-hero-icon" aria-hidden="true"><ReceiptLongRoundedIcon /></Box>

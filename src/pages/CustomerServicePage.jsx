@@ -17,7 +17,7 @@ import RestaurantRoundedIcon from "@mui/icons-material/RestaurantRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import RoomServiceRoundedIcon from "@mui/icons-material/RoomServiceRounded";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
-import CustomerTopNav from "../components/menu/CustomerTopNav";
+import CustomerNavigation from "../components/menu/CustomerNavigation";
 import { useLanguage } from "../context/LanguageContext";
 import { useTenant } from "../context/TenantContext";
 import { useWaiterCalls } from "../context/WaiterCallsContext";
@@ -65,7 +65,7 @@ export default function CustomerServicePage() {
     <Box className="customer-experience-page customer-service-page">
       <Box className="customer-page-shell">
         <CustomerPageHeader tableNumber={displayTable} />
-        <CustomerTopNav activePage="service" canCallWaiter={canCallService} tableNumber={displayTable} />
+        <CustomerNavigation activePage="service" canCallWaiter={canCallService} tableNumber={displayTable} />
         <Stack className="customer-service-intro customer-page-hero" spacing={2} sx={{ mb: 2.5 }}>
           <Chip
             icon={<RoomServiceRoundedIcon />}
