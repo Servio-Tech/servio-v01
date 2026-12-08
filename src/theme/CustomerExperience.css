@@ -26,13 +26,15 @@
 
 .customer-experience-theme[data-color-scheme="dark"] {
   --customer-menu-ink: #fffaf4;
-  --customer-menu-cream: #fffaf4;
-  --customer-menu-paper: #211e1c;
+  --customer-menu-cream: #f4ede5;
+  --customer-menu-paper: #201d1b;
   --customer-menu-bg: #11100f;
   --customer-menu-muted: #b9b0aa;
   --customer-menu-line: rgba(255,255,255,.1);
   --customer-menu-field: #2a2725;
   --customer-menu-soft: rgba(217,83,30,.2);
+  --customer-menu-hero-bg: #201d1b;
+  --customer-menu-hero-text: #fffaf4;
   --customer-menu-nav-bg: #211e1c;
   --customer-menu-nav-color: #fffaf4;
   color-scheme: dark;
@@ -294,6 +296,47 @@
 .customer-experience-page .MuiCard-root {
   background: var(--customer-menu-paper);
   border-color: var(--customer-menu-line) !important;
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-experience-page .MuiPaper-root:not(.MuiPopover-paper):not(.MuiMenu-paper):not(.MuiAutocomplete-paper):not(.MuiAlert-root),
+.customer-experience-theme[data-color-scheme="dark"] .customer-experience-page .MuiCard-root {
+  background-color: var(--customer-menu-paper) !important;
+  color: var(--customer-menu-ink);
+  border-color: var(--customer-menu-line) !important;
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-menu .MuiPaper-root:not(.MuiPopover-paper):not(.MuiMenu-paper):not(.MuiAutocomplete-paper):not(.MuiAlert-root),
+.customer-experience-theme[data-color-scheme="dark"] .customer-menu .MuiCard-root {
+  background-color: var(--customer-menu-paper) !important;
+  color: var(--customer-menu-ink);
+  border-color: var(--customer-menu-line) !important;
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-menu-style-cards .customer-menu-item-card {
+  background-color: #201a17 !important;
+  color: #fffaf4;
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-cards-top-nav {
+  border-color: var(--customer-menu-line);
+  background: var(--customer-menu-nav-bg);
+  color: var(--customer-menu-nav-color);
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-cards-top-nav-item:focus-visible {
+  outline-color: var(--customer-menu-orange);
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-experience-page .MuiInputBase-root,
+.customer-experience-theme[data-color-scheme="dark"] .customer-menu .MuiInputBase-root {
+  color: var(--customer-menu-ink);
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-experience-page .MuiOutlinedInput-notchedOutline,
+.customer-experience-theme[data-color-scheme="dark"] .customer-menu .MuiOutlinedInput-notchedOutline {
+  border-color: var(--customer-menu-line);
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-experience-page .MuiChip-outlined,
+.customer-experience-theme[data-color-scheme="dark"] .customer-menu .MuiChip-outlined {
+  color: var(--customer-menu-ink);
+  border-color: var(--customer-menu-line);
+}
+.customer-experience-theme[data-color-scheme="dark"] .customer-experience-page .MuiAlert-root {
+  background-color: var(--customer-menu-paper);
+  color: var(--customer-menu-ink);
 }
 .customer-experience-page .MuiTypography-root { overflow-wrap: anywhere; }
 .customer-experience-page .MuiButton-root,
