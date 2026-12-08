@@ -7,7 +7,6 @@ import CustomerTopNav from "../components/menu/CustomerTopNav";
 import CustomerPageHeader from "../components/menu/CustomerPageHeader";
 import MenuSearchBar from "../components/menu/MenuSearchBar";
 import MenuHero from "../components/menu/MenuHero";
-import CustomerMenuBottomNav from "../components/menu/CustomerMenuBottomNav";
 import TrialNotice from "../components/TrialNotice";
 import { useMenu } from "../context/MenuContext";
 import Box from "@mui/material/Box";
@@ -84,7 +83,8 @@ function Menu() {
         {!isLargeCards && <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
         {isLargeCards ? (
           <div className="customer-menu-filter-toolbar">
-            <span>{isEnglish ? "Browse the menu" : "تصفح المنيو"}</span>
+            <div className="customer-menu-card-nav"><CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} /></div>
+            <span className="customer-menu-filter-label">{isEnglish ? "Filter" : "الفلاتر"}</span>
             <IconButton aria-label={isEnglish ? "Open filters" : "فتح الفلاتر"} onClick={() => setFiltersOpen(true)}><TuneRoundedIcon /></IconButton>
           </div>
         ) : <div className="customer-menu-filter-shell"><MenuFilterTabs /></div>}
@@ -94,9 +94,9 @@ function Menu() {
             <MenuFilterTabs />
           </div>
         </Drawer>
-        <MenuHero />
+        {!isLargeCards && <MenuHero />}
         <div className="customer-menu-content">
-          <SuggestionBanner />
+          {!isLargeCards && <SuggestionBanner />}
           {menuError && items.length > 0 && (
             <Alert
               severity="warning"
@@ -126,9 +126,9 @@ function Menu() {
           <div id="customer-menu-items">
             <MenuItemsList />
           </div>
+          {isLargeCards && <div className="customer-menu-cards-suggestion"><SuggestionBanner /></div>}
         </div>
       </div>
-      {isLargeCards && <CustomerMenuBottomNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
       <TrialNotice />
     </Box>
   );

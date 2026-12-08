@@ -5,6 +5,8 @@ export const DEFAULT_QR_SETTINGS = Object.freeze({
   caption: null, // null follows the current UI language; an empty string is intentional.
   qrSize: 180,
   qrColor: "#181512",
+  qrBackgroundMode: "white",
+  qrBackgroundColor: "#ffffff",
   cardColor: "#fffaf0",
   borderColor: "#b65125",
   borderStyle: "solid",
@@ -23,6 +25,7 @@ export const DEFAULT_QR_SETTINGS = Object.freeze({
 export const QR_BORDER_STYLES = ["solid", "double", "dashed", "dotted", "square"];
 export const QR_LOGO_POSITIONS = ["top", "center", "bottom"];
 export const QR_TEXT_POSITIONS = ["top", "bottom"];
+export const QR_BACKGROUND_MODES = ["white", "card"];
 export const QR_COLOR_MIN_CONTRAST = 7;
 export const BORDER_MIN_CONTRAST = 2;
 export const MAX_LOGO_DATA_LENGTH = 400000;
@@ -59,6 +62,9 @@ export function normalizeQRSettings(input) {
   const defaults = DEFAULT_QR_SETTINGS;
   const qrColor = isHex(source.qrColor) && contrastRatio(source.qrColor, "#ffffff") >= QR_COLOR_MIN_CONTRAST
     ? source.qrColor : defaults.qrColor;
+  const qrBackgroundMode = QR_BACKGROUND_MODES.includes(source.qrBackgroundMode) ? source.qrBackgroundMode : defaults.qrBackgroundMode;
+  const qrBackgroundColor = isHex(source.qrBackgroundColor) && contrastRatio(qrColor, source.qrBackgroundColor) >= QR_COLOR_MIN_CONTRAST
+    ? source.qrBackgroundColor : defaults.qrBackgroundColor;
   let cardColor = isHex(source.cardColor) ? source.cardColor : defaults.cardColor;
   let borderColor = isHex(source.borderColor) ? source.borderColor : defaults.borderColor;
   const gradientStart = isHex(source.gradientStart) ? source.gradientStart : defaults.gradientStart;
@@ -75,7 +81,7 @@ export function normalizeQRSettings(input) {
     captionSize: bounded(source.captionSize ?? defaults.captionSize, 12, 24, defaults.captionSize),
     caption: source.caption === null || typeof source.caption === "string" ? source.caption?.slice(0, 120) ?? null : null,
     qrSize: bounded(source.qrSize ?? defaults.qrSize, 150, 240, defaults.qrSize),
-    qrColor, cardColor, borderColor,
+    qrColor, qrBackgroundMode, qrBackgroundColor, cardColor, borderColor,
     borderStyle: QR_BORDER_STYLES.includes(source.borderStyle) ? source.borderStyle : defaults.borderStyle,
     borderRadius: bounded(source.borderRadius ?? defaults.borderRadius, 0, 32, defaults.borderRadius),
     transparentCard: typeof source.transparentCard === "boolean" ? source.transparentCard : defaults.transparentCard,

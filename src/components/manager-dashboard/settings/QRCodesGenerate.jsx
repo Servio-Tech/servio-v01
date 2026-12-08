@@ -30,7 +30,7 @@ const copy = {
     eyebrow: "بطاقات المنيو", studio: "صمّم بطاقة QR", studioHint: "اضبط التفاصيل وشاهد النتيجة مباشرة قبل الطباعة.",
     live: "معاينة مباشرة", sample: "نموذج لطاولة", appearance: "الخط والنص", colors: "الألوان والحواف", logo: "الشعار",
     tableSize: "حجم رقم الطاولة", caption: "النص أسفل الرمز", captionSize: "حجم النص", qrSize: "حجم رمز QR",
-    qrColor: "لون رمز QR", cardColor: "خلفية البطاقة", borderColor: "لون الحواف", frame: "نمط الحواف", radius: "استدارة الحواف", transparent: "خلفية شفافة", gradient: "تدرج لوني", gradientStart: "بداية التدرج", gradientEnd: "نهاية التدرج", gradientAngle: "زاوية التدرج",
+    qrColor: "لون رمز QR", qrBackground: "خلفية رمز QR", qrBackgroundWhite: "مربع أبيض منفصل", qrBackgroundCard: "مدمج مع خلفية البطاقة", qrBackgroundColor: "لون مربع QR", cardColor: "خلفية البطاقة", borderColor: "لون الحواف", frame: "نمط الحواف", radius: "استدارة الحواف", transparent: "خلفية البطاقة شفافة", gradient: "تدرج لوني", gradientStart: "بداية التدرج", gradientEnd: "نهاية التدرج", gradientAngle: "زاوية التدرج",
     logoPosition: "موضع الشعار", logoTop: "فوق الرمز", logoCenter: "وسط الرمز", logoBottom: "تحت الرمز", textPosition: "موضع الكتابة", textTop: "فوق البطاقة", textBottom: "تحت الرمز",
     solid: "كلاسيكي", double: "مزدوج", dashed: "متقطع", dotted: "منقّط", square: "زوايا حادة",
     showLogo: "إظهار الشعار", upload: "رفع شعار", changeLogo: "استبدال الشعار", removeLogo: "إزالة الشعار المرفوع",
@@ -50,7 +50,7 @@ const copy = {
     eyebrow: "MENU CARDS", studio: "Design your QR card", studioHint: "Adjust the details and preview the result before printing.",
     live: "LIVE PREVIEW", sample: "Sample table", appearance: "Type & message", colors: "Colors & borders", logo: "Logo",
     tableSize: "Table number size", caption: "Text below the code", captionSize: "Text size", qrSize: "QR code size",
-    qrColor: "QR code color", cardColor: "Card background", borderColor: "Border color", frame: "Border style", radius: "Corner radius", transparent: "Transparent background", gradient: "Gradient background", gradientStart: "Gradient start", gradientEnd: "Gradient end", gradientAngle: "Gradient angle",
+    qrColor: "QR code color", qrBackground: "QR code background", qrBackgroundWhite: "Separate white square", qrBackgroundCard: "Blend with card background", qrBackgroundColor: "QR square color", cardColor: "Card background", borderColor: "Border color", frame: "Border style", radius: "Corner radius", transparent: "Transparent card background", gradient: "Gradient background", gradientStart: "Gradient start", gradientEnd: "Gradient end", gradientAngle: "Gradient angle",
     logoPosition: "Logo position", logoTop: "Above the code", logoCenter: "Centered on the code", logoBottom: "Below the code", textPosition: "Text position", textTop: "At the top", textBottom: "Below the code",
     solid: "Classic", double: "Double", dashed: "Dashed", dotted: "Dotted", square: "Square corners",
     showLogo: "Show logo", upload: "Upload logo", changeLogo: "Replace logo", removeLogo: "Remove uploaded logo",
@@ -116,13 +116,14 @@ function CardDesign({ settings, logo, title, value, caption }) {
     square: { border: `3px solid ${settings.borderColor}`, borderRadius: 0 },
   };
   const surface = settings.transparentCard ? "transparent" : settings.useGradient ? `linear-gradient(${settings.gradientAngle}deg, ${settings.gradientStart}, ${settings.gradientEnd})` : settings.cardColor;
+  const qrSurface = settings.qrBackgroundMode === "card" ? "transparent" : settings.qrBackgroundColor;
   const logoNode = settings.showLogo && logo ? <img className={`qr-card-logo qr-card-logo--${settings.logoPosition}`} src={logo} alt="" /> : null;
   const titleNode = <div className="qr-card-title" style={{ fontSize: `${settings.tableSize}px` }}>{title}</div>;
   return <div className="qr-card-design" style={{ ...borderStyles[settings.borderStyle], borderRadius: `${settings.borderRadius}px`, background: surface, color: readableTextColor(settings.transparentCard ? settings.cardColor : settings.cardColor) }}>
     {settings.textPosition === "top" && titleNode}
     {settings.logoPosition === "top" && logoNode}
-    <div className="qr-code-paper">
-      <QRCodeSVG value={value} size={settings.qrSize} fgColor={settings.qrColor} bgColor={settings.transparentCard ? "transparent" : "#ffffff"} level="H" marginSize={4} style={{ maxWidth: "100%", height: "auto", display: "block" }} />
+    <div className="qr-code-paper" style={{ background: qrSurface }}>
+      <QRCodeSVG value={value} size={settings.qrSize} fgColor={settings.qrColor} bgColor={qrSurface} level="H" marginSize={4} style={{ maxWidth: "100%", height: "auto", display: "block" }} />
       {settings.logoPosition === "center" && logoNode}
     </div>
     {settings.logoPosition === "bottom" && logoNode}
@@ -151,7 +152,8 @@ function QRCodeStudio({ scopeKey, resolvedSlug, branchSlug, language, t, tables,
   const update = (key, value) => { setNotice(""); setSettings((current) => ({ ...current, [key]: value })); };
   const updateColor = (key, value) => {
     const next = { ...settings, [key]: value };
-    if (contrastRatio(next.qrColor, "#ffffff") < QR_COLOR_MIN_CONTRAST || contrastRatio(next.cardColor, next.borderColor) < BORDER_MIN_CONTRAST) {
+    const qrBackground = next.qrBackgroundMode === "white" ? next.qrBackgroundColor : next.cardColor;
+    if (contrastRatio(next.qrColor, qrBackground) < QR_COLOR_MIN_CONTRAST || contrastRatio(next.cardColor, next.borderColor) < BORDER_MIN_CONTRAST) {
       setNotice(text.contrastError);
       return;
     }
@@ -228,6 +230,8 @@ function QRCodeStudio({ scopeKey, resolvedSlug, branchSlug, language, t, tables,
           </div>
           <div className="qr-control-section"><h3><span>02</span>{text.colors}</h3>
             <div className="qr-colors"><ColorControl label={text.qrColor} value={settings.qrColor} onChange={(value) => updateColor("qrColor", value)} /><ColorControl label={text.cardColor} value={settings.cardColor} onChange={(value) => updateColor("cardColor", value)} /><ColorControl label={text.borderColor} value={settings.borderColor} onChange={(value) => updateColor("borderColor", value)} /></div>
+            <div className="qr-choice-row"><span>{text.qrBackground}</span>{["white", "card"].map((mode) => <button key={mode} type="button" className={settings.qrBackgroundMode === mode ? "is-selected" : ""} aria-pressed={settings.qrBackgroundMode === mode} onClick={() => update("qrBackgroundMode", mode)}>{text[mode === "white" ? "qrBackgroundWhite" : "qrBackgroundCard"]}</button>)}</div>
+            {settings.qrBackgroundMode === "white" && <ColorControl label={text.qrBackgroundColor} value={settings.qrBackgroundColor} onChange={(value) => updateColor("qrBackgroundColor", value)} />}
             <label className="qr-logo-toggle"><input type="checkbox" checked={settings.transparentCard} onChange={(event) => update("transparentCard", event.target.checked)} />{text.transparent}</label>
             <label className="qr-logo-toggle"><input type="checkbox" checked={settings.useGradient} onChange={(event) => update("useGradient", event.target.checked)} />{text.gradient}</label>
             {settings.useGradient && <div className="qr-colors"><ColorControl label={text.gradientStart} value={settings.gradientStart} onChange={(value) => update("gradientStart", value)} /><ColorControl label={text.gradientEnd} value={settings.gradientEnd} onChange={(value) => update("gradientEnd", value)} /></div>}
