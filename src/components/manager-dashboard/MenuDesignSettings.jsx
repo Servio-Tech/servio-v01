@@ -64,9 +64,9 @@ export default function MenuDesignSettings() {
       })}
     </Stack>
     <Paper variant="outlined" sx={{ mt: 2.5, p: { xs: 1.7, sm: 2.2 }, borderRadius: 3, bgcolor: "rgba(255,255,255,.02)" }}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" sx={{ width: "100%" }}>
         <Box><Typography fontWeight={850}>{ar ? "الفلاتر والتنقل" : "Filters and navigation"}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: .35 }}>{draft.style === "cards" ? (ar ? "سيظهر زر الفلترة ويفتح Drawer جانبي، مع شريط تنقل سفلي آمن." : "A filter button opens a side drawer with safe bottom navigation.") : (ar ? "ستظهر التصنيفات كأشرطة أفقية أعلى الأصناف." : "Categories stay as horizontal tabs above the items.")}</Typography></Box>
-        <Button variant="contained" startIcon={<SaveRoundedIcon />} onClick={save} disabled={saving} sx={{ minHeight: 44, fontWeight: 900, px: 3 }}>{saving ? (ar ? "جاري الحفظ..." : "Saving...") : (ar ? "حفظ التصميم" : "Save design")}</Button>
+        <Button variant="contained" startIcon={<SaveRoundedIcon />} onClick={save} disabled={saving} sx={{ alignSelf: { xs: "flex-end", sm: "auto" }, marginInlineStart: "auto", minHeight: 44, flexShrink: 0, whiteSpace: "nowrap", fontWeight: 900, px: 3 }}>{saving ? (ar ? "جاري الحفظ..." : "Saving...") : (ar ? "حفظ التصميم" : "Save design")}</Button>
       </Stack>
       {notice && <Typography role="status" color={notice.includes("تعذر") || notice.includes("Could not") ? "error" : "success.main"} sx={{ mt: 1.5, fontWeight: 750 }}>{notice}</Typography>}
     </Paper>
