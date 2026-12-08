@@ -298,8 +298,9 @@
 .customer-menu-filter-drawer { width: min(86vw, 350px); padding: 18px; }
 .customer-menu-filter-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; color: var(--customer-menu-ink); font-size: 1rem; }
 .customer-menu-filter-drawer .customer-menu-filter-tabs { display: block; overflow: visible; }
-.customer-menu-filter-drawer .customer-menu-filter-tabs > .MuiStack-root { width: 100%; min-width: 0; flex-direction: column; align-items: stretch; }
-.customer-menu-filter-drawer .customer-menu-filter-tabs .MuiChip-root { justify-content: flex-start; min-height: 46px; }
+.customer-menu-filter-drawer .customer-menu-filter-tabs > .MuiStack-root { width: 100%; min-width: 0; flex-direction: column; align-items: stretch; gap: 10px; }
+.customer-menu-filter-drawer .customer-menu-filter-tabs > .MuiStack-root > :not(style) ~ :not(style) { margin: 0; }
+.customer-menu-filter-drawer .customer-menu-filter-tabs .MuiChip-root { width: 100%; justify-content: flex-start; min-height: 46px; }
 
 .customer-menu-style-bars .customer-menu-items-grid { display: flex !important; flex-direction: column; gap: 10px; }
 .customer-menu-style-bars .customer-menu-item-card { display: grid !important; grid-template-columns: 104px minmax(0, 1fr); min-height: 118px; border-radius: 16px; }
@@ -339,7 +340,11 @@
 
 /* The three designs are intentionally different experiences, not just card skins. */
 .customer-menu-style-current .customer-menu-filter-shell,
-.customer-menu-style-bars .customer-menu-filter-shell { position: static; top: auto; }
+.customer-menu-style-bars .customer-menu-filter-shell {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
 .customer-menu-style-current .customer-menu-section-heading {
   padding-inline: 4px;
 }
@@ -365,7 +370,7 @@
   margin-bottom: 10px;
 }
 .customer-menu-style-bars .customer-menu-items-grid {
-  gap: 8px;
+  gap: 16px;
 }
 .customer-menu-style-bars .customer-menu-item-card {
   box-shadow: 0 2px 0 rgba(35, 29, 24, .04);
@@ -385,15 +390,20 @@
 }
 .customer-menu-style-cards .customer-menu-header-shell {
   position: sticky;
-  z-index: 1230;
+  z-index: 1240;
   top: env(safe-area-inset-top, 0px);
   background: var(--customer-menu-bg);
 }
-.customer-menu-style-cards .customer-page-header--cards { position: relative; top: auto; z-index: auto; }
 .customer-menu-style-cards .customer-menu-filter-toolbar {
   position: sticky;
   top: calc(env(safe-area-inset-top, 0px) + var(--customer-header-height, 78px) + var(--customer-nav-total, 78px) + 8px);
   z-index: 30;
+}
+.customer-menu-style-cards .customer-top-nav--cards.customer-top-nav--top {
+  box-sizing: border-box;
+  height: var(--customer-nav-total);
+  min-height: var(--customer-nav-total);
+  max-height: var(--customer-nav-total);
 }
 .customer-menu-style-cards #customer-menu-items { scroll-margin-top: calc(var(--customer-header-height, 78px) + var(--customer-nav-total, 78px) + 84px); }
 .customer-menu-style-cards .customer-menu-section-heading {

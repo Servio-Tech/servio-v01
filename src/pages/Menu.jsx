@@ -118,13 +118,13 @@ function Menu() {
             <IconButton aria-label={isEnglish ? "Open filters" : "فتح الفلاتر"} onClick={() => setFiltersOpen(true)}><FilterAltRoundedIcon /></IconButton>
           </div>
         ) : <div className="customer-menu-filter-shell"><MenuFilterTabs /></div>}
-        <Drawer anchor={isEnglish ? "right" : "left"} open={filtersOpen} onClose={() => setFiltersOpen(false)}>
+        <Drawer sx={{ zIndex: 1600 }} anchor={isEnglish ? "right" : "left"} open={filtersOpen} onClose={() => setFiltersOpen(false)}>
           <div className="customer-menu-filter-drawer" dir={isEnglish ? "ltr" : "rtl"}>
             <div className="customer-menu-filter-drawer-head"><strong>{isEnglish ? "Filter menu" : "فلترة المنيو"}</strong><IconButton aria-label={isEnglish ? "Close filters" : "إغلاق الفلاتر"} onClick={() => setFiltersOpen(false)}>×</IconButton></div>
             <MenuFilterTabs />
           </div>
         </Drawer>
-        {menuDesign.showHero && <MenuHero />}
+        {(menuDesign.style === "current" || menuDesign.showHero) && <MenuHero />}
         <div className="customer-menu-content">
           {!isLargeCards && <SuggestionBanner />}
           {menuError && items.length > 0 && (
