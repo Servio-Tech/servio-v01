@@ -69,7 +69,7 @@ svg {
 }
 
 /* أسطح العميل بسيطة ودافئة؛ التباين يأتي من الحبر الأسود والبرتقالي المحروق. */
-.MuiPaper-root:not(.MuiPopover-paper):not(.MuiMenu-paper):not(.MuiAutocomplete-paper):not(.MuiAlert-root),
+.MuiPaper-root:not(.MuiPopover-paper):not(.MuiMenu-paper):not(.MuiAutocomplete-paper):not(.MuiAlert-root):not(.MuiDrawer-paper):not(.MuiDialog-paper),
 .MuiCard-root {
   background-color: #ffffff;
 }
