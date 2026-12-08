@@ -4,6 +4,7 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { useLanguage } from "../../context/LanguageContext";
 import { useTenant } from "../../context/TenantContext";
 import LanguageToggle from "../LanguageToggle";
+import { getMenuDesign } from "../../utils/menuDesign";
 
 export default function CustomerPageHeader({ tableNumber = "" }) {
   const { language } = useLanguage();
@@ -14,9 +15,10 @@ export default function CustomerPageHeader({ tableNumber = "" }) {
   const storeName = storeInfo?.store_name || storeInfo?.name || tenant?.name
     || (isEnglish ? "Your restaurant" : "مطعمك");
   const isCashier = /^(cashier|كاشير)$/i.test(String(tableNumber || "").trim());
+  const isCardsDesign = getMenuDesign(storeInfo?.menu_design).style === "cards";
 
   return (
-    <Box className="customer-page-header">
+    <Box className={`customer-page-header${isCardsDesign ? " customer-page-header--cards" : ""}`}>
       <Box className="customer-page-header-brand">
         <Box component="img" className="customer-page-header-logo" src="/logo-icon.webp" alt="" />
         <Box sx={{ minWidth: 0 }}>

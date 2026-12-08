@@ -16,7 +16,7 @@ import { MENU_DESIGN_DEFAULT, getMenuDesign } from "../../utils/menuDesign";
 const OPTIONS = [
   { id: "current", icon: <ViewQuiltRoundedIcon />, ar: "الشبكة الكلاسيكية", en: "Classic grid", hintAr: "بحث ظاهر، تصنيفات سريعة، وبطاقات متوازنة للطلب السريع.", hintEn: "Visible search, quick categories, and balanced cards.", preview: "current", featureAr: "أفضل للمنيو المتنوع", featureEn: "Best for broad menus" },
   { id: "bars", icon: <ViewAgendaRoundedIcon />, ar: "القائمة السريعة", en: "Quick list", hintAr: "صف واحد لكل صنف؛ ممتاز للمقارنة والطلب المتكرر.", hintEn: "One row per item for fast scanning and repeat orders.", preview: "bars", featureAr: "أسرع في الاختيار", featureEn: "Fastest to scan" },
-  { id: "cards", icon: <CollectionsRoundedIcon />, ar: "التجربة البصرية", en: "Immersive cards", hintAr: "صور كبيرة، تنقل علوي، وفلاتر تفتح عند الطلب.", hintEn: "Large imagery, top navigation, and on-demand filters.", preview: "cards", featureAr: "أقوى للمطاعم", featureEn: "Best for visual brands" },
+  { id: "cards", icon: <CollectionsRoundedIcon />, ar: "التجربة البصرية", en: "Immersive cards", hintAr: "صور كبيرة، تنقل ثابت تحت الهيدر، وبحث يتمدد بجوار الفلاتر.", hintEn: "Large imagery, navigation below the header, and inline search beside filters.", preview: "cards", featureAr: "أقوى للمطاعم", featureEn: "Best for visual brands" },
 ];
 
 const DEFAULT = MENU_DESIGN_DEFAULT;
@@ -66,10 +66,10 @@ export default function MenuDesignSettings() {
       })}
     </Stack>
     <Paper variant="outlined" sx={{ mt: 2.5, p: { xs: 1.7, sm: 2.2 }, borderRadius: 3, bgcolor: "rgba(255,255,255,.02)" }}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" sx={{ width: "100%" }}>
-        <Box><Typography fontWeight={850}>{ar ? "تجربة العميل الناتجة" : "Resulting customer experience"}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: .35 }}>{draft.style === "cards" ? (ar ? "يتحول التنقل للأعلى، وتظهر الصور كواجهة أساسية، وتفتح الفلاتر والبحث عند الطلب." : "Navigation moves to the top, imagery becomes primary, and search/filters open on demand.") : draft.style === "bars" ? (ar ? "يبقى التنقل بالأسفل، بينما تتحول الأصناف إلى قائمة مضغوطة للتمرير والاختيار السريع." : "Bottom navigation stays familiar while items become a compact, fast-scanning list.") : (ar ? "تنقل سفلي مألوف مع بحث وتصنيفات ظاهرة وشبكة متوازنة." : "Familiar bottom navigation with visible search, categories, and a balanced grid.")}</Typography></Box>
-        <Button variant="contained" startIcon={<SaveRoundedIcon />} onClick={save} disabled={saving} sx={{ alignSelf: { xs: "flex-end", sm: "auto" }, marginInlineStart: "auto", minHeight: 44, flexShrink: 0, whiteSpace: "nowrap", fontWeight: 900, px: 3 }}>{saving ? (ar ? "جاري الحفظ..." : "Saving...") : (ar ? "حفظ التصميم" : "Save design")}</Button>
-      </Stack>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "minmax(0, 1fr) auto" }, columnGap: 1.5, rowGap: 1.5, alignItems: "center", width: "100%" }}>
+        <Box sx={{ minWidth: 0 }}><Typography fontWeight={850}>{ar ? "تجربة العميل الناتجة" : "Resulting customer experience"}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: .35 }}>{draft.style === "cards" ? (ar ? "يثبت التنقل أسفل الهيدر في الصفحات كلها، وتبقى الصور بارزة، ويتمدد البحث داخل شريط الأدوات." : "Navigation stays below the header on every page, imagery remains prominent, and search expands inline.") : draft.style === "bars" ? (ar ? "يبقى التنقل بالأسفل، بينما تتحول الأصناف إلى قائمة مضغوطة للتمرير والاختيار السريع." : "Bottom navigation stays familiar while items become a compact, fast-scanning list.") : (ar ? "تنقل سفلي مألوف مع بحث وتصنيفات ظاهرة وشبكة متوازنة." : "Familiar bottom navigation with visible search, categories, and a balanced grid.")}</Typography></Box>
+        <Button variant="contained" startIcon={<SaveRoundedIcon />} onClick={save} disabled={saving} sx={{ justifySelf: "end", gridColumn: { xs: "1 / -1", sm: "auto" }, minHeight: 44, flexShrink: 0, whiteSpace: "nowrap", fontWeight: 900, px: 3 }}>{saving ? (ar ? "جاري الحفظ..." : "Saving...") : (ar ? "حفظ التصميم" : "Save design")}</Button>
+      </Box>
       {notice && <Typography role="status" color={notice.includes("تعذر") || notice.includes("Could not") ? "error" : "success.main"} sx={{ mt: 1.5, fontWeight: 750 }}>{notice}</Typography>}
     </Paper>
   </Box>;

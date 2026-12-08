@@ -282,8 +282,17 @@
 .customer-menu-style-cards .customer-menu-card-nav .customer-top-nav-count { position: static; min-width: 15px; height: 15px; border: 0; font-size: .55rem; }
 .customer-menu .customer-menu-filter-label { display: none; }
 .customer-menu .customer-menu-filter-toolbar .MuiIconButton-root { color: var(--customer-menu-orange); background: rgba(217, 83, 30, .1); }
-.customer-menu-style-cards .customer-menu-filter-toolbar { justify-content: flex-end; margin-top: 4px; margin-bottom: 10px; border: 0; background: transparent; }
-.customer-menu-style-cards .customer-menu-filter-toolbar .MuiIconButton-root { min-width: 44px; min-height: 44px; border: 1px solid var(--customer-menu-line); background: var(--customer-menu-paper); box-shadow: 0 5px 14px rgba(35,29,24,.06); }
+.customer-menu-style-cards .customer-menu-filter-toolbar { justify-content: flex-start; gap: 6px; width: 100%; max-width: 116px; margin: 8px 0 12px auto; padding: 4px 6px; border: 1px solid var(--customer-menu-line); border-radius: 16px; background: var(--customer-menu-paper); box-shadow: 0 5px 16px rgba(35,29,24,.045); transition: max-width .28s ease; }
+.customer-menu-style-cards .customer-menu-filter-toolbar.is-search-open { max-width: 100%; }
+.customer-menu-style-cards .customer-menu-inline-search { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; }
+.customer-menu-style-cards .customer-menu-inline-search > .MuiIconButton-root,
+.customer-menu-style-cards .customer-menu-filter-toolbar > .MuiIconButton-root { min-width: 44px; min-height: 44px; flex: 0 0 44px; border: 1px solid var(--customer-menu-line); border-radius: 12px; background: var(--customer-menu-paper); box-shadow: 0 3px 10px rgba(35,29,24,.04); }
+.customer-menu-style-cards .customer-menu-inline-search-field { min-width: 0; max-width: 0; flex: 0 1 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-width .28s ease, flex-grow .28s ease, opacity .18s ease, visibility .18s ease; }
+.customer-menu-style-cards .customer-menu-filter-toolbar.is-search-open .customer-menu-inline-search-field { max-width: 720px; flex: 1 1 auto; margin-inline-start: 6px; opacity: 1; visibility: visible; }
+.customer-menu-style-cards .customer-menu-inline-search-field .MuiTextField-root { display: block; width: 100%; }
+.customer-menu-style-cards .customer-menu-inline-search-field .MuiOutlinedInput-root { min-height: 44px; border: 1px solid var(--customer-menu-line); border-radius: 12px; background: var(--customer-menu-bg); }
+.customer-menu-style-cards .customer-menu-inline-search-field .MuiOutlinedInput-notchedOutline { border: 0; }
+.customer-menu-style-cards .customer-menu-inline-search-field .MuiInputBase-input { min-width: 0; padding-block: 10px; font-size: .82rem; }
 .customer-menu-search-drawer { padding: 14px max(16px, env(safe-area-inset-inline-start, 0px)); background: var(--customer-menu-bg); }
 .customer-menu-search-drawer .MuiTextField-root { max-width: 720px; display: block; margin-inline: auto; }
 .customer-menu-filter-drawer { width: min(86vw, 350px); padding: 18px; }
@@ -329,6 +338,8 @@
 }
 
 /* The three designs are intentionally different experiences, not just card skins. */
+.customer-menu-style-current .customer-menu-filter-shell,
+.customer-menu-style-bars .customer-menu-filter-shell { position: static; top: auto; }
 .customer-menu-style-current .customer-menu-section-heading {
   padding-inline: 4px;
 }
@@ -372,14 +383,19 @@
 .customer-menu-style-cards .customer-menu-header-shell {
   padding-top: 10px;
 }
+.customer-menu-style-cards .customer-menu-header-shell {
+  position: sticky;
+  z-index: 1230;
+  top: env(safe-area-inset-top, 0px);
+  background: var(--customer-menu-bg);
+}
+.customer-menu-style-cards .customer-page-header--cards { position: relative; top: auto; z-index: auto; }
 .customer-menu-style-cards .customer-menu-filter-toolbar {
   position: sticky;
-  top: var(--customer-nav-total, 78px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--customer-header-height, 78px) + var(--customer-nav-total, 78px) + 8px);
   z-index: 30;
-  width: max-content;
-  margin-inline-start: auto;
-  padding: 8px 0;
 }
+.customer-menu-style-cards #customer-menu-items { scroll-margin-top: calc(var(--customer-header-height, 78px) + var(--customer-nav-total, 78px) + 84px); }
 .customer-menu-style-cards .customer-menu-section-heading {
   margin-top: 8px;
 }

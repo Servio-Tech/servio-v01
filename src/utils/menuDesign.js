@@ -24,7 +24,7 @@ export const MENU_DESIGNS = {
     id: "cards",
     navPlacement: "top",
     filterMode: "drawer",
-    showHero: false,
+    showHero: true,
     showInlineSearch: false,
     density: "immersive",
   },

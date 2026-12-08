@@ -43,6 +43,15 @@ function Menu() {
   const isLargeCards = menuDesign.density === "immersive";
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const toggleSearch = () => {
+    const nextOpen = !searchOpen;
+    setSearchOpen(nextOpen);
+    if (nextOpen) {
+      window.requestAnimationFrame(() => {
+        document.querySelector(".customer-menu-inline-search input")?.focus();
+      });
+    }
+  };
   const isCashierQr = new URLSearchParams(window.location.search).get("cashier") === "1";
   const orderLocation = isCashierQr ? (isEnglish ? "Cashier" : "كاشير") : tableNumber;
   const isValidTable = isCashierQr || (tableNumber
@@ -86,16 +95,29 @@ function Menu() {
         </div>
         <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />
         {isLargeCards ? (
-          <div className="customer-menu-filter-toolbar">
-            <IconButton aria-label={isEnglish ? "Open search" : "فتح البحث"} onClick={() => setSearchOpen(true)}><SearchRoundedIcon /></IconButton>
+          <div className={`customer-menu-filter-toolbar${searchOpen ? " is-search-open" : ""}`}>
+            <div className="customer-menu-inline-search">
+              <IconButton
+                aria-label={searchOpen
+                  ? (isEnglish ? "Close search" : "إغلاق البحث")
+                  : (isEnglish ? "Open search" : "فتح البحث")}
+                aria-expanded={searchOpen}
+                aria-controls="customer-menu-inline-search-field"
+                onClick={toggleSearch}
+              >
+                <SearchRoundedIcon />
+              </IconButton>
+              <div
+                id="customer-menu-inline-search-field"
+                className="customer-menu-inline-search-field"
+                aria-hidden={!searchOpen}
+              >
+                <MenuSearchBar disabled={!searchOpen} />
+              </div>
+            </div>
             <IconButton aria-label={isEnglish ? "Open filters" : "فتح الفلاتر"} onClick={() => setFiltersOpen(true)}><FilterAltRoundedIcon /></IconButton>
           </div>
         ) : <div className="customer-menu-filter-shell"><MenuFilterTabs /></div>}
-        <Drawer anchor="top" open={searchOpen} onClose={() => setSearchOpen(false)}>
-          <div className="customer-menu-search-drawer" dir={isEnglish ? "ltr" : "rtl"}>
-            <MenuSearchBar />
-          </div>
-        </Drawer>
         <Drawer anchor={isEnglish ? "right" : "left"} open={filtersOpen} onClose={() => setFiltersOpen(false)}>
           <div className="customer-menu-filter-drawer" dir={isEnglish ? "ltr" : "rtl"}>
             <div className="customer-menu-filter-drawer-head"><strong>{isEnglish ? "Filter menu" : "فلترة المنيو"}</strong><IconButton aria-label={isEnglish ? "Close filters" : "إغلاق الفلاتر"} onClick={() => setFiltersOpen(false)}>×</IconButton></div>

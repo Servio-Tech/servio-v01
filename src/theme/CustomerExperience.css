@@ -76,9 +76,27 @@
 .customer-experience-theme .customer-top-nav--cards.customer-top-nav--top { background:var(--customer-menu-ink); color:var(--customer-menu-cream); border-color:rgba(255,255,255,.12); }
 .customer-experience-theme .customer-top-nav--cards.customer-top-nav--top .customer-top-nav-item { color:rgba(255,255,255,.58); }
 .customer-experience-theme .customer-top-nav--cards.customer-top-nav--top .customer-top-nav-item.is-active { background:var(--customer-menu-orange); color:#fff; }
+.customer-experience-theme .customer-page-header--cards {
+  position: sticky;
+  z-index: 1230;
+  top: env(safe-area-inset-top, 0px);
+  margin-bottom: 0;
+  background: var(--customer-menu-bg);
+  background: color-mix(in srgb, var(--customer-menu-bg) 94%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.customer-experience-theme .customer-top-nav--cards.customer-top-nav--top {
+  position: sticky;
+  z-index: 1220;
+  top: calc(env(safe-area-inset-top, 0px) + var(--customer-header-height));
+  bottom: auto;
+  width: min(100%, 720px);
+  margin: 14px auto;
+}
 .customer-experience-theme .customer-menu[data-menu-nav-placement="top"],
 .customer-experience-theme .customer-experience-page[data-menu-nav-placement="top"] { padding-top:calc(var(--customer-nav-total) + 12px); }
-
+.customer-experience-theme .customer-menu[data-menu-nav-placement="top"] { padding-top: 0; }
 .customer-floating-cart {
   position:fixed; z-index:1180; inset-inline:14px; bottom:calc(88px + env(safe-area-inset-bottom,0px)); display:flex; align-items:center; justify-content:space-between; gap:12px;
   width:min(calc(100% - 28px),680px); margin-inline:auto; padding:8px 9px 8px 14px; border:1px solid rgba(217,83,30,.24); border-radius:18px;
@@ -129,6 +147,7 @@
 .customer-experience-theme {
   --customer-nav-height: 78px;
   --customer-nav-total: calc(var(--customer-nav-height) + env(safe-area-inset-bottom, 0px));
+  --customer-header-height: 80px;
   --customer-nav-gap: 10px;
   --customer-cart-height: 58px;
   --customer-cart-gap: 10px;
@@ -251,6 +270,7 @@
 @media (max-width: 540px) {
   .customer-experience-theme {
     --customer-nav-height: 78px;
+    --customer-header-height: 74px;
     --customer-cart-height: 56px;
     --customer-suggestion-height: 58px;
     --customer-suggestion-gap: 8px;

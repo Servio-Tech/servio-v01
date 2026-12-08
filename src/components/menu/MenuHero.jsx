@@ -53,7 +53,7 @@ export default function MenuHero() {
           className="customer-menu-hero-badge"
           icon={<LocalFireDepartmentRoundedIcon />}
           label={isBestSeller
-            ? (isEnglish ? "Most ordered" : "الأكثر طلبًا")
+            ? (isEnglish ? "Top seller today" : "الأكثر مبيعًا اليوم")
             : (isEnglish ? "A menu favorite" : "اختيار من قائمتنا")}
           size="small"
         />

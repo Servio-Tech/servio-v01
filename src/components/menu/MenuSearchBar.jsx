@@ -6,7 +6,7 @@ import { TextField } from "@mui/material";
 import { useMenu } from "../../context/MenuContext";
 import { useLanguage } from "../../context/LanguageContext";
 
-function MenuSearchBar() {
+function MenuSearchBar({ disabled = false }) {
   const { searchQuery, setSearchQuery } = useMenu();
   const { language } = useLanguage();
   const isEnglish = language === "en";
@@ -15,6 +15,7 @@ function MenuSearchBar() {
     <TextField
       fullWidth
       size="small"
+      disabled={disabled}
       value={searchQuery}
       onChange={(e) => setSearchQuery(e.target.value)}
       slotProps={{ htmlInput: { "aria-label": isEnglish ? "Search menu items" : "ابحث في أصناف المنيو" } }}
