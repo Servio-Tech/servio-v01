@@ -50,6 +50,7 @@ const content = {
     accent: "وتشغيل أوضح.",
     desc: "يجمع SERVIO المنيو الرقمي والطلبات والكاشير ونداءات الخدمة والتحليلات في مساحة واحدة، ليبقى فريقك على اتصال من أول طلب حتى نهاية اليوم.",
     create: "ابدأ تجربتك المجانية",
+    demo: "جرّب الديمو التفاعلي",
     heroNote: "للضيافة اليومية، من الطاولة إلى لوحة الإدارة",
     imageAlt: "مشهد بصري يعرّف بتجربة SERVIO الرقمية للضيافة",
     imageBadge: "كل تفاصيل التشغيل، في مكان واحد",
@@ -179,6 +180,7 @@ const content = {
     accent: "a clearer way to run.",
     desc: "SERVIO brings digital menus, orders, cashier workflows, service calls, and analytics together—keeping your team connected from the first order to the end of the day.",
     create: "Start your free trial",
+    demo: "Try the interactive demo",
     heroNote: "For everyday hospitality, from table to manager view",
     imageAlt:
       "A visual introduction to SERVIO's digital hospitality experience",
@@ -770,6 +772,25 @@ export default function Home() {
                 }}
               >
                 {c.create}
+              </Button>
+              <Button
+                component={RouterLink}
+                to="/demo"
+                variant="outlined"
+                size="large"
+                endIcon={<Arrow />}
+                sx={{
+                  mt: 1.5,
+                  px: 3,
+                  py: 1.2,
+                  borderRadius: "12px",
+                  borderColor: "#cfc6b7",
+                  color: "#171A2F",
+                  fontWeight: 800,
+                  "&:hover": { borderColor: "#A54700", bgcolor: "rgba(165,71,0,.04)" },
+                }}
+              >
+                {c.demo}
               </Button>
               <Typography
                 sx={{ mt: 1.5, color: "#788096", fontSize: ".82rem" }}

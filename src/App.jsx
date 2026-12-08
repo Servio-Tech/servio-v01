@@ -8,6 +8,7 @@ import { useLanguage } from "./context/LanguageContext";
 import "./App.css";
 
 const Home = lazy(() => import("./pages/Home"));
+const InteractiveDemoPage = lazy(() => import("./pages/InteractiveDemoPage"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AdminRegister = lazy(() => import("./pages/AdminRegister"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
@@ -51,6 +52,7 @@ function App() {
           <Route path="/login" element={<AdminLogin />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/register" element={<AdminRegister />} />
+          <Route path="/demo" element={<InteractiveDemoPage />} />
           <Route path="/owner-console/sign-in" element={<OwnerRoute />} />
           <Route path="/owner-console" element={<OwnerRoute dashboard />} />
           <Route path="/cashier/:slug" element={<CashierLoginRoute />} />
