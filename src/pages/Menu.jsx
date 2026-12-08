@@ -15,7 +15,8 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
-import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
+import FilterAltRoundedIcon from "@mui/icons-material/FilterAltRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { useCart } from "../context/CartContext";
 import { useTables } from "../context/TablesContext";
 import { useTenant } from "../context/TenantContext";
@@ -39,6 +40,7 @@ function Menu() {
   const menuStyle = storeInfo?.menu_design?.style || "current";
   const isLargeCards = menuStyle === "cards";
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const isCashierQr = new URLSearchParams(window.location.search).get("cashier") === "1";
   const orderLocation = isCashierQr ? (isEnglish ? "Cashier" : "كاشير") : tableNumber;
   const isValidTable = isCashierQr || (tableNumber
@@ -78,16 +80,21 @@ function Menu() {
       <div className="customer-menu-page-shell">
         <div className="customer-menu-header-shell">
           <CustomerPageHeader tableNumber={orderLocation} />
-          <div className="customer-menu-search"><MenuSearchBar /></div>
+          {!isLargeCards && <div className="customer-menu-search"><MenuSearchBar /></div>}
         </div>
+        {isLargeCards && <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
         {!isLargeCards && <CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} />}
         {isLargeCards ? (
           <div className="customer-menu-filter-toolbar">
-            <div className="customer-menu-card-nav"><CustomerTopNav activePage="menu" canCallWaiter={!isCashierQr && Boolean(tableNumber)} tableNumber={orderLocation} /></div>
-            <span className="customer-menu-filter-label">{isEnglish ? "Filter" : "الفلاتر"}</span>
-            <IconButton aria-label={isEnglish ? "Open filters" : "فتح الفلاتر"} onClick={() => setFiltersOpen(true)}><TuneRoundedIcon /></IconButton>
+            <IconButton aria-label={isEnglish ? "Open search" : "فتح البحث"} onClick={() => setSearchOpen(true)}><SearchRoundedIcon /></IconButton>
+            <IconButton aria-label={isEnglish ? "Open filters" : "فتح الفلاتر"} onClick={() => setFiltersOpen(true)}><FilterAltRoundedIcon /></IconButton>
           </div>
         ) : <div className="customer-menu-filter-shell"><MenuFilterTabs /></div>}
+        <Drawer anchor="top" open={searchOpen} onClose={() => setSearchOpen(false)}>
+          <div className="customer-menu-search-drawer" dir={isEnglish ? "ltr" : "rtl"}>
+            <MenuSearchBar />
+          </div>
+        </Drawer>
         <Drawer anchor={isEnglish ? "right" : "left"} open={filtersOpen} onClose={() => setFiltersOpen(false)}>
           <div className="customer-menu-filter-drawer" dir={isEnglish ? "ltr" : "rtl"}>
             <div className="customer-menu-filter-drawer-head"><strong>{isEnglish ? "Filter menu" : "فلترة المنيو"}</strong><IconButton aria-label={isEnglish ? "Close filters" : "إغلاق الفلاتر"} onClick={() => setFiltersOpen(false)}>×</IconButton></div>

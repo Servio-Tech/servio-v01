@@ -282,6 +282,10 @@
 .customer-menu-style-cards .customer-menu-card-nav .customer-top-nav-count { position: static; min-width: 15px; height: 15px; border: 0; font-size: .55rem; }
 .customer-menu .customer-menu-filter-label { display: none; }
 .customer-menu .customer-menu-filter-toolbar .MuiIconButton-root { color: var(--customer-menu-orange); background: color-mix(in srgb, var(--customer-menu-orange) 10%, transparent); }
+.customer-menu-style-cards .customer-menu-filter-toolbar { justify-content: flex-end; margin-top: 4px; margin-bottom: 10px; border: 0; background: transparent; }
+.customer-menu-style-cards .customer-menu-filter-toolbar .MuiIconButton-root { min-width: 44px; min-height: 44px; border: 1px solid var(--customer-menu-line); background: var(--customer-menu-paper); box-shadow: 0 5px 14px rgba(35,29,24,.06); }
+.customer-menu-search-drawer { padding: 14px max(16px, env(safe-area-inset-inline-start, 0px)); background: var(--customer-menu-bg); }
+.customer-menu-search-drawer .MuiTextField-root { max-width: 720px; display: block; margin-inline: auto; }
 .customer-menu-filter-drawer { width: min(86vw, 350px); padding: 18px; }
 .customer-menu-filter-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; color: var(--customer-menu-ink); font-size: 1rem; }
 .customer-menu-filter-drawer .customer-menu-filter-tabs { display: block; overflow: visible; }

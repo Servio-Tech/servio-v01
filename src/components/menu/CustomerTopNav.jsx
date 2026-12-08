@@ -18,12 +18,13 @@ import {
 
 export default function CustomerTopNav({ activePage = "menu", canCallWaiter = false, tableNumber: pageTableNumber }) {
   const { language } = useLanguage();
-  const { slug, tableNumber: routeTableNumber } = useTenant();
+  const { slug, tableNumber: routeTableNumber, storeInfo } = useTenant();
   const { branchSlug } = useBranch();
   const { cartItems = [] } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
   const isEnglish = language === "en";
+  const isLargeCards = storeInfo?.menu_design?.style === "cards";
   const tableNumber = pageTableNumber ?? routeTableNumber;
   const latestOrder = getRecentCustomerOrders(slug, branchSlug, Date.now(), tableNumber)[0] || null;
   const canRequestService = canCallWaiter && Boolean(tableNumber) && !/^(cashier|كاشير)$/i.test(String(tableNumber).trim());
@@ -41,7 +42,7 @@ export default function CustomerTopNav({ activePage = "menu", canCallWaiter = fa
   };
 
   return (
-    <nav className="customer-top-nav" style={{ "--customer-nav-count": items.length }} aria-label={isEnglish ? "Customer navigation" : "تنقل العميل"}>
+    <nav className={`customer-top-nav${isLargeCards ? " customer-top-nav--large-cards" : ""}`} style={{ "--customer-nav-count": items.length }} aria-label={isEnglish ? "Customer navigation" : "تنقل العميل"}>
       {items.map((item) => (
         <button
           key={item.key}
