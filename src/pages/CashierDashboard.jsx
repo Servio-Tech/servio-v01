@@ -215,7 +215,7 @@ function Dashboard() {
         "@supports (min-height: 100dvh)": { minHeight: "100dvh" },
         display: "flex",
         flexDirection: "column",
-        background: "radial-gradient(circle at 88% 0%, rgba(244,121,32,.10), transparent 24%), radial-gradient(circle at 0% 60%, rgba(145,182,206,.035), transparent 28%), #111110",
+        backgroundColor: "background.default",
         py: { xs: 1.5, sm: 2.5, md: 3 },
         px: { xs: 1.25, sm: 2.5, md: 3.5 },
       }}
@@ -227,8 +227,9 @@ function Dashboard() {
             sx={{
               p: { xs: 1.5, sm: 2.25, md: 2.75 },
               borderRadius: { xs: 3, md: 4 },
-              border: "1px solid rgba(233,222,207,.12)",
-              background: "linear-gradient(135deg, rgba(32,30,27,.98), rgba(25,25,23,.98))",
+              border: "1px solid",
+              borderColor: "divider",
+              backgroundColor: "background.paper",
               boxShadow: "none",
             }}
           >
@@ -247,7 +248,7 @@ function Dashboard() {
                 <CashierShiftGate compact requireStart={false} />
               </Box>
             )}
-            <Paper elevation={0} sx={{ flex: activeTab === "shifts" ? "1 1 auto" : "0 1 auto", minWidth: 0, px: 1.2, py: .35, borderRadius: 2.5, border: "1px solid", borderColor: "divider", bgcolor: "rgba(255,255,255,.025)" }}>
+            <Paper elevation={0} sx={{ flex: activeTab === "shifts" ? "1 1 auto" : "0 1 auto", minWidth: 0, px: 1.2, py: .35, borderRadius: 2.5, border: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
               <PrinterBridgeStatus language={language} categoryPrinterNames={categoryPrinterNames} />
             </Paper>
           </Stack>
@@ -258,8 +259,9 @@ function Dashboard() {
               sx={{
                 p: { xs: 1.35, sm: 1.9, md: 2.4 },
                 borderRadius: { xs: 3, md: 4 },
-                border: "1px solid rgba(233,222,207,.12)",
-                background: "#1b1a18",
+                border: "1px solid",
+                borderColor: "divider",
+                backgroundColor: "background.paper",
                 boxShadow: "none",
                 flex: 1,
                 display: "flex",

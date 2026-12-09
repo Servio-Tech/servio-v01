@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { useUser } from "../../context/UserContext";
 import { useWaiterCalls } from "../../context/WaiterCallsContext";
 import { logout } from "../../utils/logout";
+import DashboardThemeToggle from "../common/DashboardThemeToggle";
 
 function stringAvatar(name) {
   if (!name) return { children: "C" };
@@ -105,8 +106,9 @@ function DashboardHeader({ handleNotificationOpen, totalSales = 0, currency = "S
             </Button>
           </Tooltip>
 
-          <Box sx={{ flex: "0 0 auto", "& .MuiToggleButton-root.Mui-selected": { color: "#20130d" } }}>
-            <LanguageToggle compact dark />
+          <DashboardThemeToggle compact />
+          <Box sx={{ flex: "0 0 auto" }}>
+            <LanguageToggle compact />
           </Box>
           <IconButton
             aria-label={ar ? "نداءات النادل" : "Waiter calls"}

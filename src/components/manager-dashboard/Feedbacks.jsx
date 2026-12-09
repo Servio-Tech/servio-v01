@@ -70,8 +70,8 @@ function Feedbacks() {
               sx={{
                 borderRadius: "10px",
                 border: "1px solid",
-                borderColor: "rgba(255,255,255,.75)",
-                background: "rgba(255,255,255,.86)",
+                borderColor: "divider",
+                bgcolor: "background.paper",
                 backdropFilter: "blur(14px)",
                 WebkitBackdropFilter: "blur(14px)",
                 boxShadow: "0 14px 38px rgba(23,26,47,.055)",
@@ -81,7 +81,7 @@ function Feedbacks() {
                 transition: "all 0.2s ease-in-out",
                 "&:hover": {
                   boxShadow: "0px 10px 25px -5px rgba(0, 0, 0, 0.05)",
-                  borderColor: "#cbd5e1",
+                  borderColor: "primary.main",
                 },
               }}
             >
@@ -167,9 +167,10 @@ function Feedbacks() {
                         size="small"
                         sx={{
                           borderRadius: "6px",
-                          backgroundColor: "#f8fafc",
-                          color: "#475569",
-                          border: "1px solid #e2e8f0",
+                          backgroundColor: "action.hover",
+                          color: "text.secondary",
+                          border: "1px solid",
+                          borderColor: "divider",
                           fontWeight: "500",
                           fontSize: "0.75rem",
                         }}
@@ -184,7 +185,7 @@ function Feedbacks() {
                       mt: "auto",
                       p: 1.8,
                       borderRadius: "10px",
-                      backgroundColor: "#f8fafc",
+                      backgroundColor: "action.hover",
                       borderRight: "3px solid #ff6b00",
                     }}
                   >

@@ -23,16 +23,16 @@ import {
 } from "./out-of-stock/availabilityModel";
 
 const palette = {
-  ink: "#141513", panel: "#1d1f1b", raised: "#252722", line: "#393a33",
-  cream: "#f5f0e5", muted: "#b8b3a6", orange: "#f47920", paleOrange: "#fdba74",
-  green: "#a8c7aa",
+  ink: "var(--dashboard-bg)", panel: "var(--dashboard-paper)", raised: "var(--dashboard-card)", line: "var(--dashboard-line)",
+  cream: "var(--dashboard-text)", muted: "var(--dashboard-muted)", orange: "var(--dashboard-accent)", paleOrange: "var(--dashboard-accent-soft)",
+  green: "var(--dashboard-success)",
 };
 
 const fieldSx = {
   "& .MuiOutlinedInput-root": {
-    color: palette.cream, backgroundColor: "#191b18", borderRadius: 2,
+    color: palette.cream, backgroundColor: "var(--dashboard-input-bg)", borderRadius: 2,
     "& fieldset": { borderColor: palette.line },
-    "&:hover fieldset": { borderColor: "#777367" },
+    "&:hover fieldset": { borderColor: "var(--dashboard-muted)" },
     "&.Mui-focused fieldset": { borderColor: palette.orange },
   },
   "& .MuiInputLabel-root, & .MuiSvgIcon-root": { color: palette.muted },
@@ -42,7 +42,7 @@ const fieldSx = {
 const switchSx = {
   "& .MuiSwitch-switchBase.Mui-checked": { color: palette.green },
   "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: palette.green },
-  "& .MuiSwitch-track": { backgroundColor: "#8b7f70" },
+  "& .MuiSwitch-track": { backgroundColor: "var(--dashboard-muted)" },
 };
 
 function StateChip({ available, children }) {
@@ -260,7 +260,7 @@ function IngredientInventory({ canManage = false }) {
               <Stack direction="row" useFlexGap spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", mb: 1.5 }}>
                 <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: palette.orange }} />
                 <Typography sx={{ color: palette.paleOrange, fontSize: ".73rem", fontWeight: 900, letterSpacing: ".04em" }}>{tr("متابعة التوفر", "AVAILABILITY OVERVIEW")}</Typography>
-                <Typography sx={{ color: "#6f7067", fontSize: ".8rem" }}>/</Typography>
+                <Typography sx={{ color: "text.secondary", fontSize: ".8rem" }}>/</Typography>
                 <Typography sx={{ color: palette.muted, fontSize: ".75rem", fontWeight: 700 }}>{selectedBranch?.name || tr("لم يُحدد فرع", "No branch selected")}</Typography>
               </Stack>
               <Typography component="h1" sx={{ color: palette.cream, fontWeight: 900, fontSize: { xs: "1.65rem", md: "2.15rem" }, lineHeight: 1.2 }}>{tr("إدارة النفاد", "Availability management")}</Typography>
@@ -269,7 +269,7 @@ function IngredientInventory({ canManage = false }) {
               </Typography>
             </Box>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ width: { xs: "100%", md: "auto" } }}>
-              {canManage && <Button onClick={openAdd} disabled={writesDisabled} startIcon={<AddRoundedIcon />} variant="contained" sx={{ minHeight: 44, px: 2, borderRadius: 2, whiteSpace: "nowrap", fontWeight: 900, color: "#21140e", bgcolor: palette.orange, boxShadow: "none", "&:hover": { bgcolor: "#e68c5b", boxShadow: "none" }, "&.Mui-disabled": { color: "#77736a", bgcolor: "#393a33" } }}>{tr("إضافة مكون", "Add ingredient")}</Button>}
+              {canManage && <Button onClick={openAdd} disabled={writesDisabled} startIcon={<AddRoundedIcon />} variant="contained" sx={{ minHeight: 44, px: 2, borderRadius: 2, whiteSpace: "nowrap", fontWeight: 900, color: "primary.contrastText", bgcolor: palette.orange, boxShadow: "none", "&:hover": { bgcolor: "primary.dark", boxShadow: "none" }, "&.Mui-disabled": { color: "text.disabled", bgcolor: "action.disabledBackground" } }}>{tr("إضافة مكون", "Add ingredient")}</Button>}
               <ManagerExportMenu language={language} disabled={!selectedBranchId || branchLoading || menuLoading || Boolean(menuError) || !displayedRows.length} busy={exportBusy} onExport={handleExport} />
             </Stack>
           </Stack>
@@ -298,7 +298,7 @@ function IngredientInventory({ canManage = false }) {
                 <Typography component="h2" sx={{ fontSize: "1.08rem", fontWeight: 900 }}>{tr("حالة التوفر", "Availability status")}</Typography>
                 <Typography sx={{ color: palette.muted, fontSize: ".77rem", mt: 0.5 }}>{tr("اختر عرض الأصناف أو المكونات لإدارة حالتها.", "Choose items or ingredients to manage their status.")}</Typography>
               </Box>
-              <Stack direction="row" spacing={0.5} role="group" aria-label={tr("نوع العرض", "View type")} sx={{ p: 0.5, borderRadius: 2, bgcolor: "#141613", alignSelf: { xs: "stretch", sm: "auto" } }}>
+              <Stack direction="row" spacing={0.5} role="group" aria-label={tr("نوع العرض", "View type")} sx={{ p: 0.5, borderRadius: 2, bgcolor: "background.default", alignSelf: { xs: "stretch", sm: "auto" } }}>
                 {[["items", tr("الأصناف", "Items"), summary.itemTotal], ["ingredients", tr("المكونات", "Ingredients"), summary.ingredientTotal]].map(([key, label, total]) => (
                   <Button key={key} onClick={() => setView(key)} aria-pressed={view === key} sx={{ flex: 1, color: view === key ? palette.cream : palette.muted, bgcolor: view === key ? palette.raised : "transparent", borderRadius: 1.5, minWidth: 105, fontWeight: 800, px: 1.5, "&:hover": { bgcolor: palette.raised } }}>{label} <Box component="span" sx={{ color: view === key ? palette.paleOrange : palette.muted, mx: 0.75, fontSize: ".75rem" }}>{count(total)}</Box></Button>
                 ))}
@@ -334,7 +334,7 @@ function IngredientInventory({ canManage = false }) {
                   const linked = isIngredient ? (linkedItems.get(String(record.id)) || []) : (record.ingredients || []);
                   const unavailableIngredients = record.unavailableIngredients || [];
                   return (
-                      <Box key={record.id} sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2, border: `1px solid ${available ? palette.line : "rgba(244,121,32,.38)"}`, bgcolor: available ? "#20221e" : "#28211d" }}>
+                  <Box key={record.id} sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2, border: `1px solid ${available ? palette.line : "rgba(244,121,32,.38)"}`, bgcolor: available ? "background.paper" : "action.selected" }}>
                       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}>
                         <Stack direction="row" spacing={1.25} sx={{ minWidth: 0, alignItems: "flex-start" }}>
                           <Box sx={{ display: "grid", placeItems: "center", flexShrink: 0, width: 40, height: 40, borderRadius: 1.75, bgcolor: available ? "rgba(168,199,170,.09)" : "rgba(244,121,32,.12)", color: available ? palette.green : palette.paleOrange }}>{isIngredient ? <Inventory2OutlinedIcon fontSize="small" /> : <StorefrontOutlinedIcon fontSize="small" />}</Box>
@@ -362,7 +362,7 @@ function IngredientInventory({ canManage = false }) {
                       </Stack>
                       <Box sx={{ borderTop: `1px solid ${palette.line}`, mt: 1.5, pt: 1.25 }}>
                         <Typography sx={{ color: palette.muted, fontSize: ".72rem", fontWeight: 800, mb: 0.8 }}>{isIngredient ? tr("الأصناف المرتبطة", "Linked items") : tr("المكونات المرتبطة", "Linked ingredients")}</Typography>
-                        {linked.length ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>{linked.map((entry) => <Chip key={entry.id} size="small" label={entry.name} sx={{ maxWidth: "100%", color: !isIngredient && entry.available !== true ? palette.paleOrange : palette.cream, bgcolor: "#30312b", borderRadius: 1.25, fontSize: ".72rem" }} />)}</Stack> : <Typography sx={{ color: palette.muted, fontSize: ".75rem" }}>{isIngredient ? tr("لا توجد أصناف مرتبطة بهذا المكون.", "No items are linked to this ingredient.") : record.hasUnknownIngredient ? tr("تعذّر عرض المكون المرتبط.", "The linked ingredient could not be displayed.") : tr("لا توجد مكونات مرتبطة بهذا الصنف.", "No ingredients are linked to this item.")}</Typography>}
+                        {linked.length ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>{linked.map((entry) => <Chip key={entry.id} size="small" label={entry.name} sx={{ maxWidth: "100%", color: !isIngredient && entry.available !== true ? palette.paleOrange : palette.cream, bgcolor: "action.hover", borderRadius: 1.25, fontSize: ".72rem" }} />)}</Stack> : <Typography sx={{ color: palette.muted, fontSize: ".75rem" }}>{isIngredient ? tr("لا توجد أصناف مرتبطة بهذا المكون.", "No items are linked to this ingredient.") : record.hasUnknownIngredient ? tr("تعذّر عرض المكون المرتبط.", "The linked ingredient could not be displayed.") : tr("لا توجد مكونات مرتبطة بهذا الصنف.", "No ingredients are linked to this item.")}</Typography>}
                       </Box>
                     </Box>
                   );
@@ -395,7 +395,7 @@ function IngredientInventory({ canManage = false }) {
           </DialogContent>
           <DialogActions sx={{ p: 2, gap: 1 }}>
             <Button onClick={closeDialog} disabled={saving} sx={{ color: palette.muted }}>{tr("إلغاء", "Cancel")}</Button>
-            <Button type="submit" variant="contained" disabled={writesDisabled || !draftName.trim()} sx={{ bgcolor: palette.orange, color: "#21140e", fontWeight: 900, "&:hover": { bgcolor: "#e68c5b" } }}>{saving ? tr("جارٍ الحفظ…", "Saving…") : tr("حفظ", "Save")}</Button>
+            <Button type="submit" variant="contained" disabled={writesDisabled || !draftName.trim()} sx={{ bgcolor: palette.orange, color: "primary.contrastText", fontWeight: 900, "&:hover": { bgcolor: "primary.dark" } }}>{saving ? tr("جارٍ الحفظ…", "Saving…") : tr("حفظ", "Save")}</Button>
           </DialogActions>
         </Box>
       </Dialog>

@@ -16,14 +16,15 @@ import { useShift } from "../../context/ShiftContext";
 import { useStore } from "../../context/StoreInfoContext";
 
 function ShiftMetric({ icon, label, value }) {
+  const theme = useTheme();
   return (
     <Box
       sx={{
         minWidth: 0,
         p: { xs: 1.1, sm: 1.35 },
         borderRadius: 2.5,
-        border: "1px solid rgba(233,222,207,.12)",
-        bgcolor: "rgba(255,255,255,.035)",
+        border: `1px solid ${theme.palette.divider}`,
+        bgcolor: "action.hover",
       }}
     >
       <Stack direction="row" spacing={0.75}  sx={{ color: "text.secondary" , alignItems: "center"}}>
@@ -89,7 +90,7 @@ function ShiftDialog({
       maxWidth="sm"
       aria-labelledby="shift-dialog-title"
     >
-      <Box sx={{ bgcolor: "secondary.main", color: "common.white" }}>
+      <Box sx={{ bgcolor: "secondary.main", color: "secondary.contrastText" }}>
         <Stack direction="row"  spacing={1.25} sx={{ px: { xs: 2, sm: 2.5 }, py: 2 , alignItems: "center"}}>
           <Box
             sx={{
@@ -349,7 +350,7 @@ export default function CashierShiftGate({ compact = false, requireStart = true 
             component="section"
             aria-label={ar ? "ملخص الوردية النشطة" : "Active shift summary"}
             elevation={0}
-            sx={{ px: { xs: 1.1, sm: 1.5 }, py: .85, borderRadius: 2.5, border: "1px solid rgba(22,163,74,.2)", background: "linear-gradient(110deg, rgba(29,41,34,.94), rgba(27,26,24,.96))" }}
+            sx={{ px: { xs: 1.1, sm: 1.5 }, py: .85, borderRadius: 2.5, border: "1px solid", borderColor: "success.main", bgcolor: "background.paper" }}
           >
             <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
               <Stack direction="row" spacing={.9} sx={{ minWidth: 0, alignItems: "center" }}>
@@ -377,7 +378,7 @@ export default function CashierShiftGate({ compact = false, requireStart = true 
             component="section"
             aria-label={ar ? "الوردية غير نشطة" : "Shift not active"}
             elevation={0}
-            sx={{ px: { xs: 1.1, sm: 1.5 }, py: .85, borderRadius: 2.5, border: "1px solid rgba(244,121,32,.2)", background: "rgba(52,37,29,.65)" }}
+            sx={{ px: { xs: 1.1, sm: 1.5 }, py: .85, borderRadius: 2.5, border: "1px solid", borderColor: "warning.main", bgcolor: "background.paper" }}
           >
             <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
               <Typography variant="body2" fontWeight={850}>{ar ? "الوردية غير نشطة" : "Shift not active"}</Typography>
@@ -450,8 +451,10 @@ export default function CashierShiftGate({ compact = false, requireStart = true 
             position: "relative",
             overflow: "hidden",
             borderRadius: 3.5,
-            color: "common.white",
-            background: "linear-gradient(118deg, #211d1a 0%, #34251d 100%)",
+            color: "text.primary",
+            bgcolor: "background.paper",
+            border: "1px solid",
+            borderColor: "divider",
             boxShadow: "none",
             "&::after": {
               content: '""',
@@ -468,18 +471,18 @@ export default function CashierShiftGate({ compact = false, requireStart = true 
         >
           <Stack direction={{ xs: "column", sm: "row" }}    sx={{ position: "relative", zIndex: 1 , alignItems: { xs: "stretch", sm: "center" }, justifyContent: "space-between", gap: 2}}>
             <Stack direction="row" spacing={1.5}  sx={{ minWidth: 0 , alignItems: "flex-start"}}>
-              <Box sx={{ width: 46, height: 46, display: "grid", placeItems: "center", flex: "0 0 auto", borderRadius: 2.7, color: "primary.light", bgcolor: "rgba(255,255,255,.10)" }}>
+              <Box sx={{ width: 46, height: 46, display: "grid", placeItems: "center", flex: "0 0 auto", borderRadius: 2.7, color: "primary.main", bgcolor: "action.hover" }}>
                 <AccessTimeRoundedIcon />
               </Box>
               <Box sx={{ minWidth: 0 }}>
                 <Stack direction="row"  spacing={1}  useFlexGap sx={{ mb: .55 , alignItems: "center", flexWrap: "wrap"}}>
-                  <Chip size="small" label={ar ? "غير نشطة" : "NOT STARTED"} sx={{ height: 23, color: "#fff", bgcolor: "rgba(244,121,32,.22)", fontWeight: 850, borderRadius: 1.5 }} />
-                  {schedule && <Typography variant="caption" sx={{ color: "#fff" }}>{ar ? "الدوام" : "Hours"}: {schedule}</Typography>}
+                  <Chip size="small" label={ar ? "غير نشطة" : "NOT STARTED"} sx={{ height: 23, color: "primary.contrastText", bgcolor: "primary.main", fontWeight: 850, borderRadius: 1.5 }} />
+                  {schedule && <Typography variant="caption" color="text.secondary">{ar ? "الدوام" : "Hours"}: {schedule}</Typography>}
                 </Stack>
                 <Typography id="shift-gate-title" variant="h6" fontWeight={950} sx={{ fontSize: { xs: "1.05rem", sm: "1.2rem" }, lineHeight: 1.35 }}>
                   {ar ? "ابدأ ورديتك لتسجيل المبيعات" : "Start your shift to record sales"}
                 </Typography>
-                <Typography variant="body2" sx={{ mt: .5, maxWidth: 620, color: "#fff", lineHeight: 1.65 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: .5, maxWidth: 620, lineHeight: 1.65 }}>
                   {ar ? "أدخل رصيد درج النقدية أولاً؛ بعدها يمكنك اعتماد المبيعات ومراجعة تقرير الوردية." : "Record the opening cash first, then complete sales and review the shift report."}
                 </Typography>
               </Box>
@@ -504,8 +507,9 @@ export default function CashierShiftGate({ compact = false, requireStart = true 
             mb: 1.7,
             p: { xs: 1.5, sm: 2 },
             borderRadius: 3.5,
-            border: "1px solid rgba(22,163,74,.18)",
-            background: "linear-gradient(115deg, #1d2922, #1b1a18 65%)",
+            border: "1px solid",
+            borderColor: "success.main",
+            bgcolor: "background.paper",
             boxShadow: "none",
           }}
         >

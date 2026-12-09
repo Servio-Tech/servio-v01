@@ -31,14 +31,17 @@ export default function NewTableOrderAlert() {
           pointerEvents: "auto",
           alignItems: "flex-start",
           borderRadius: { xs: 3, sm: 4 },
-          color: "#171A2F",
-          background: "linear-gradient(115deg, rgba(255,248,241,.98), rgba(255,224,194,.96) 58%, rgba(244,121,32,.94))",
-          border: "2px solid rgba(244,121,32,.72)",
+          color: "text.primary",
+          background: (theme) => theme.palette.mode === "dark"
+            ? "linear-gradient(115deg, rgba(36,33,30,.99), rgba(71,45,28,.98) 58%, rgba(244,121,32,.94))"
+            : "linear-gradient(115deg, rgba(255,250,245,.99), rgba(255,232,211,.98) 58%, rgba(244,121,32,.94))",
+          border: "2px solid",
+          borderColor: "primary.main",
           boxShadow: "0 18px 55px rgba(244,121,32,.32), 0 8px 22px rgba(23,26,47,.14)",
           backdropFilter: "blur(18px)",
           WebkitBackdropFilter: "blur(18px)",
           animation: "servioAlertPulse 1.65s ease-in-out infinite",
-          "& .MuiAlert-icon": { color: "#D96210", mt: .2 },
+          "& .MuiAlert-icon": { color: "primary.main", mt: .2 },
           "& .MuiAlert-message": { width: "100%", minWidth: 0 },
           "@keyframes servioAlertPulse": { "0%, 100%": { transform: "scale(1)", boxShadow: "0 18px 55px rgba(244,121,32,.28), 0 8px 22px rgba(23,26,47,.14)" }, "50%": { transform: "scale(1.012)", boxShadow: "0 20px 70px rgba(244,121,32,.48), 0 8px 22px rgba(23,26,47,.18)" } },
         }}
@@ -46,10 +49,10 @@ export default function NewTableOrderAlert() {
         <Stack spacing={.65} sx={{ pr: .5 }}>
           <Typography sx={{ fontWeight: 950, fontSize: { xs: "1rem", sm: "1.15rem" } }}>{language === "ar" ? "طلب جديد من الطاولة" : "New table order"}</Typography>
           <Stack direction="row" spacing={1}   useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
-            <Stack direction="row" spacing={.45}  sx={{ alignItems: "center" }}><TableRestaurantRoundedIcon sx={{ fontSize: 19, color: "#D96210" }} /><Typography variant="body2" fontWeight={900}>{language === "ar" ? `طاولة ${table}` : `Table ${table}`}</Typography></Stack>
+            <Stack direction="row" spacing={.45}  sx={{ alignItems: "center" }}><TableRestaurantRoundedIcon sx={{ fontSize: 19, color: "primary.main" }} /><Typography variant="body2" fontWeight={900}>{language === "ar" ? `طاولة ${table}` : `Table ${table}`}</Typography></Stack>
             <Typography variant="body2" fontWeight={900}>{language === "ar" ? `طلب #${orderNumber}` : `Order #${orderNumber}`}</Typography>
           </Stack>
-          <Button size="small" variant="contained" endIcon={<ArrowBackRoundedIcon />} onClick={goToLiveOrders} sx={{ alignSelf: "flex-start", mt: .35, minHeight: 38, borderRadius: 2, bgcolor: "#171A2F", color: "#fff", fontWeight: 900, "&:hover": { bgcolor: "#0B0D1A" } }}>
+          <Button size="small" variant="contained" endIcon={<ArrowBackRoundedIcon />} onClick={goToLiveOrders} sx={{ alignSelf: "flex-start", mt: .35, minHeight: 38, borderRadius: 2, bgcolor: "secondary.main", color: "secondary.contrastText", fontWeight: 900, "&:hover": { bgcolor: "secondary.dark" } }}>
             {language === "ar" ? "فتح اللايف أوردرز" : "Open live orders"}
           </Button>
         </Stack>

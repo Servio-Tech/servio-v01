@@ -31,6 +31,7 @@ import Collapse from "@mui/material/Collapse";
 import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
+import { useTheme } from "@mui/material/styles";
 
 // ICONS
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -76,6 +77,7 @@ const orderLocation = (order) => {
 const printSafe = (value) => String(value ?? "—").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
 
 function OrderRow({ order, currency, t, language }) {
+  const theme = useTheme();
   const [open, setOpen] = useState(false);
   const [openInvoice, setOpenInvoice] = useState(false);
   const shortOrderId = order.order_number || order.displayOrderNumber || "—";
@@ -85,7 +87,7 @@ function OrderRow({ order, currency, t, language }) {
       <TableRow
         sx={{
           "& > *": { borderBottom: "unset" },
-          "&:hover": { bgcolor: "rgba(244,121,32,.025)" },
+          "&:hover": { bgcolor: "action.hover" },
         }}
       >
         <TableCell width={50}>
@@ -100,8 +102,8 @@ function OrderRow({ order, currency, t, language }) {
             sx={{
               borderRadius: 2,
               fontWeight: 900,
-              bgcolor: "rgba(244,121,32,.08)",
-              color: "primary.dark",
+              bgcolor: "action.selected",
+              color: theme.palette.mode === "dark" ? "primary.light" : "primary.dark",
               letterSpacing: ".04em",
             }}
           />

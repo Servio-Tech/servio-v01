@@ -1,9 +1,12 @@
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { useLanguage } from "../context/LanguageContext";
 
 /** زر لغة موحّد يعمل على الخلفيات الفاتحة والداكنة. */
 export default function LanguageToggle({ compact = false, dark = false }) {
   const { language, setLanguage, t } = useLanguage();
+  const theme = useTheme();
+  const darkMode = dark || theme.palette.mode === "dark";
   const buttonSize = compact ? 30 : 38;
   const buttonStyles = {
     border: 0,
@@ -14,17 +17,17 @@ export default function LanguageToggle({ compact = false, dark = false }) {
     py: compact ? 0.25 : 0.35,
     fontSize: compact ? ".67rem" : ".72rem",
     fontWeight: 900,
-    color: dark ? "rgba(255,255,255,.78)" : "text.secondary",
+    color: darkMode ? "text.secondary" : "text.secondary",
     transition: "background-color .18s ease, color .18s ease, box-shadow .18s ease",
     "&.Mui-selected": {
-      bgcolor: dark ? "primary.main" : "secondary.main",
-      color: "#fff",
-      boxShadow: dark ? "0 3px 10px rgba(244,121,32,.28)" : "none",
-      "&:hover": { bgcolor: dark ? "primary.dark" : "secondary.dark" },
+      bgcolor: "primary.main",
+      color: "primary.contrastText",
+      boxShadow: darkMode ? "0 3px 10px rgba(244,121,32,.28)" : "none",
+      "&:hover": { bgcolor: "primary.dark" },
     },
     "&:focus-visible": {
       outline: "2px solid",
-      outlineColor: dark ? "primary.light" : "secondary.main",
+      outlineColor: "primary.main",
       outlineOffset: 2,
     },
   };
@@ -38,10 +41,11 @@ export default function LanguageToggle({ compact = false, dark = false }) {
       aria-label={t("language")}
       sx={{
         direction: "ltr",
-        border: `1px solid ${dark ? "rgba(255,255,255,.24)" : "rgba(23,26,47,.14)"}`,
+        border: "1px solid",
+        borderColor: "divider",
         borderRadius: 99,
         p: "2px",
-        backgroundColor: dark ? "#292b31" : "#ffffff",
+        backgroundColor: "background.paper",
       }}
     >
       <ToggleButton value="ar" aria-label={t("arabicLanguage")} sx={buttonStyles}>

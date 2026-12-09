@@ -1,9 +1,10 @@
 import { Box, Button, CircularProgress, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, Tooltip, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
 import AddShoppingCartRoundedIcon from "@mui/icons-material/AddShoppingCartRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
-const buttonSx = (selected) => ({
+const buttonSx = (selected, theme) => ({
   minHeight: 40,
   px: 1.15,
   borderRadius: "10px",
@@ -12,8 +13,8 @@ const buttonSx = (selected) => ({
   whiteSpace: "nowrap",
   flex: "0 0 auto",
   ...(selected
-    ? { bgcolor: "#f47920", color: "#171a2f", borderColor: "#f47920", "&:hover": { bgcolor: "#d96816", borderColor: "#d96816" } }
-    : { color: "#e9dac7", borderColor: "#4a4e62", "&:hover": { borderColor: "#fdba74", bgcolor: "#292e43" } }),
+    ? { bgcolor: theme.palette.primary.main, color: theme.palette.primary.contrastText, borderColor: theme.palette.primary.main, "&:hover": { bgcolor: theme.palette.primary.dark, borderColor: theme.palette.primary.dark } }
+    : { color: theme.palette.text.secondary, borderColor: theme.palette.divider, "&:hover": { borderColor: theme.palette.primary.main, bgcolor: theme.palette.action.hover } }),
 });
 
 export default function OrderQueueFilters({
@@ -29,6 +30,7 @@ export default function OrderQueueFilters({
   announcement,
   language,
 }) {
+  const theme = useTheme();
   const ar = language === "ar";
   const statusFilters = [
     { value: "all", label: ar ? "الكل" : "All" },
@@ -62,13 +64,13 @@ export default function OrderQueueFilters({
                   data-lit={bell.lit ? "true" : "false"}
                   sx={{
                     width: 36, height: 36, flex: "0 0 auto", display: "grid", placeItems: "center",
-                    borderRadius: "11px", border: "1px solid", borderColor: bell.lit ? "#fdba74" : "#4a4e62",
-                    color: bell.lit ? "#171a2f" : "#c4c8d2", backgroundColor: bell.lit ? "#f47920" : "#292e43",
+                    borderRadius: "11px", border: "1px solid", borderColor: bell.lit ? "primary.light" : "divider",
+                    color: bell.lit ? "primary.contrastText" : "text.secondary", backgroundColor: bell.lit ? "primary.main" : "action.hover",
                     boxShadow: bell.lit ? "0 0 0 3px rgba(244,121,32,.18), 0 0 18px rgba(244,121,32,.3)" : "none",
                     transition: "none",
                     "@media (prefers-reduced-motion: reduce)": {
-                      borderColor: bell.active ? "#fdba74" : "#4a4e62",
-                      color: bell.active ? "#171a2f" : "#c4c8d2", backgroundColor: bell.active ? "#f47920" : "#292e43", boxShadow: "none",
+                      borderColor: bell.active ? "primary.light" : "divider",
+                      color: bell.active ? "primary.contrastText" : "text.secondary", backgroundColor: bell.active ? "primary.main" : "action.hover", boxShadow: "none",
                     },
                   }}
                 ><NotificationsNoneRoundedIcon fontSize="small" /></Box>
@@ -157,7 +159,7 @@ export default function OrderQueueFilters({
                     variant={statusValue === filter.value ? "contained" : "outlined"}
                     aria-pressed={statusValue === filter.value}
                     onClick={() => onStatusChange?.(filter.value)}
-                    sx={{ ...buttonSx(statusValue === filter.value), minHeight: 42, px: 1 }}
+                    sx={{ ...buttonSx(statusValue === filter.value, theme), minHeight: 42, px: 1 }}
                   >
                     {filter.label} <Box component="span" sx={{ marginInlineStart: .45, opacity: .8, fontVariantNumeric: "tabular-nums" }}>{statusCounts[filter.value] ?? 0}</Box>
                   </Button>
@@ -177,7 +179,7 @@ export default function OrderQueueFilters({
                     variant={ageValue === filter.value ? "contained" : "outlined"}
                     aria-pressed={ageValue === filter.value}
                     onClick={() => onAgeChange?.(filter.value)}
-                    sx={{ ...buttonSx(ageValue === filter.value), minHeight: 42, px: 1 }}
+                    sx={{ ...buttonSx(ageValue === filter.value, theme), minHeight: 42, px: 1 }}
                   >{filter.label}</Button>
                 ))}
               </Stack>

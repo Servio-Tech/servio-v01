@@ -13,6 +13,7 @@ import LanguageToggle from "../components/LanguageToggle";
 import { useLanguage } from "../context/LanguageContext";
 import { DashboardThemeProvider } from "../theme/DashboardTheme";
 import OwnerAuthLayout from "../components/owner/OwnerAuthLayout";
+import DashboardThemeToggle from "../components/common/DashboardThemeToggle";
 import { resolveSubscriptionProfile, subscriptionStatusMessage } from "../utils/subscriptionStatus";
 
 const authErrorMessage = (message, t) => { const normalized = String(message || "").toLowerCase(); if (normalized.includes("email not confirmed") || normalized.includes("email_not_confirmed")) return t("confirmEmail"); if (normalized.includes("invalid login credentials")) return t("invalidCredentials"); return message || t("genericLoginError"); };
@@ -217,7 +218,7 @@ function AdminLoginContent({ cashierSlug: routeSlug }) {
   };
   const fieldSx = { mb: 1.8 };
   return (
-    <OwnerAuthLayout arabic={arabic} toggle={<LanguageToggle dark />}>
+    <OwnerAuthLayout arabic={arabic} toggle={<><DashboardThemeToggle compact /><LanguageToggle /></>}>
       <AuthCard>
         <Tabs
           value={role}
