@@ -19,7 +19,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import { createTheme, ThemeProvider, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import Analytics from "./Analytics";
 import ManagerExportMenu from "./ManagerExportMenu";
 import { useAnalytics } from "../../context/AnalyticsContext";
@@ -146,7 +146,6 @@ function MetricCard({ title, value, detail }) {
 
 function Reports() {
   const theme = useTheme();
-  const darkTheme = useMemo(() => createTheme(theme, { palette: { mode: "dark", primary: { main: "#f47920", dark: "#c65b0a", contrastText: "#171a2f" }, secondary: { main: "#302923" }, background: { default: "#191714", paper: "#24211e" }, text: { primary: "#f7efe4", secondary: "#bdb0a2" }, divider: "#433a33" } }), [theme]);
   const reportRef = useRef(null);
   const analytics = useAnalytics();
   const [exportBusy, setExportBusy] = useState("");
@@ -276,8 +275,7 @@ function Reports() {
   ];
 
   return (
-    <ThemeProvider theme={darkTheme}>
-    <Box ref={reportRef} component="section" dir={language === "ar" ? "rtl" : "ltr"} className="reports-print-page" sx={{ width: "100%", minWidth: 0, bgcolor: "#191714", color: "#f7efe4", borderRadius: { xs: 2, md: 3 }, p: { xs: 2, sm: 3, lg: 4 }, "& .MuiCard-root": { bgcolor: "#24211e", borderColor: "#433a33" }, "& .MuiTableCell-root": { borderColor: "#433a33" }, "& .MuiDivider-root": { borderColor: "#433a33" } }}>
+    <Box ref={reportRef} component="section" dir={language === "ar" ? "rtl" : "ltr"} className="reports-print-page" sx={{ width: "100%", minWidth: 0, bgcolor: "background.default", color: "text.primary", borderRadius: { xs: 2, md: 3 }, p: { xs: 2, sm: 3, lg: 4 }, "& .MuiCard-root": { bgcolor: "background.paper", borderColor: "divider" }, "& .MuiTableCell-root": { borderColor: "divider" }, "& .MuiDivider-root": { borderColor: "divider" } }}>
       <style>{`@media print { @page { size: A4 portrait; margin: 12mm; } .reports-no-print { display: none !important; } .reports-print-page { background: #fff !important; padding: 0 !important; } .reports-print-card { box-shadow: none !important; break-inside: avoid; } }`}</style>
       <Stack spacing={{ xs: 2, md: 2.5 }}>
         <Stack data-pdf-section direction={{ xs: "column", md: "row" }}    sx={{ alignItems: { xs: "stretch", md: "center" }, justifyContent: "space-between", gap: 1.5 }}>
@@ -295,8 +293,8 @@ function Reports() {
 
         <Analytics />
 
-        <Box data-pdf-section sx={{ borderTop: "1px solid #433a33", pt: 3, mt: 1 }}>
-          <Typography sx={{ color: "#ec8a4b", fontSize: ".72rem", letterSpacing: ".12em", fontWeight: 800, mb: .5 }}>SERVIO / {language === "ar" ? "تفاصيل التقرير" : "REPORT DETAILS"}</Typography>
+        <Box data-pdf-section sx={{ borderTop: "1px solid", borderColor: "divider", pt: 3, mt: 1 }}>
+          <Typography sx={{ color: "primary.main", fontSize: ".72rem", letterSpacing: ".12em", fontWeight: 800, mb: .5 }}>SERVIO / {language === "ar" ? "تفاصيل التقرير" : "REPORT DETAILS"}</Typography>
           <Typography component="h2" sx={{ fontSize: "1.35rem", fontWeight: 800 }}>{language === "ar" ? "تقرير المبيعات" : "Sales report"}</Typography>
           <Typography sx={{ fontSize: ".84rem", color: "text.secondary", mt: .5 }}>{language === "ar" ? "اختر فترة التقرير للاطلاع على المبيعات والطاولات والأصناف." : "Choose a report period to explore sales, tables and items."}</Typography>
         </Box>
@@ -397,15 +395,15 @@ function Reports() {
                     series={[{
                       data: series.map((point) => point.total),
                       label: period === "daily" ? text.dailyTrend : text.periodTrend,
-                      color: "#d97a3b",
+                      color: theme.palette.primary.main,
                       valueFormatter: (value) => formatMoney(Number(value) || 0),
                     }]}
                     grid={{ horizontal: false }}
                     margin={{ left: 0, right: 24, top: 12, bottom: 24 }}
                     borderRadius={8}
                     sx={{
-                      ".MuiChartsAxis-bottom .MuiChartsAxis-tickLabel": { fill: "#b4a99d", fontSize: "0.72rem", fontWeight: 600, fontFamily: theme.typography.fontFamily },
-                      ".MuiChartsAxis-bottom .MuiChartsAxis-line": { stroke: "#5d5147", strokeWidth: 1, opacity: 0.7 },
+                      ".MuiChartsAxis-bottom .MuiChartsAxis-tickLabel": { fill: theme.palette.text.secondary, fontSize: "0.72rem", fontWeight: 600, fontFamily: theme.typography.fontFamily },
+                      ".MuiChartsAxis-bottom .MuiChartsAxis-line": { stroke: theme.palette.divider, strokeWidth: 1, opacity: 0.9 },
                       ".MuiChartsAxis-left": { display: "none" },
                     }}
                   />
@@ -436,7 +434,7 @@ function Reports() {
                   <Chip size="small" label={tableTurnoverDetails.reduce((count, table) => count + table.orders.length, 0)} variant="outlined" sx={{ fontWeight: 800, borderColor: "primary.main", color: "primary.main", bgcolor: "background.paper" }} />
                 </Box>
                 <TableContainer sx={{ width: "100%", overflowX: "auto" }}>
-                  <Table size="small" sx={{ width: "100%", minWidth: 850, tableLayout: "fixed", "& th, & td": { px: { xs: 1.25, sm: 2 }, py: 1.4 }, "& tbody tr:nth-of-type(even)": { bgcolor: "rgba(255,244,231,.025)" }, "& tbody tr:hover": { bgcolor: "rgba(244,121,32,.08)" } }}>
+                  <Table size="small" sx={{ width: "100%", minWidth: 850, tableLayout: "fixed", "& th, & td": { px: { xs: 1.25, sm: 2 }, py: 1.4 }, "& tbody tr:nth-of-type(even)": { bgcolor: "var(--dashboard-table-stripe)" }, "& tbody tr:hover": { bgcolor: "action.hover" } }}>
                     <TableHead>
                       <TableRow sx={{ bgcolor: "secondary.main", "& th": { color: "#fff", fontWeight: 900, borderBottom: 0 } }}>
                         <TableCell sx={{ width: "13%" }}>{text.table}</TableCell>
@@ -451,7 +449,7 @@ function Reports() {
                       {tableTurnoverDetails.flatMap((table) => table.orders.map((order) => (
                         <TableRow key={order.id} hover>
                           <TableCell sx={{ fontWeight: 850 }}>{table.table}</TableCell>
-                          <TableCell align="right"><Chip size="small" label={`#${order.orderNumber}`} sx={{ fontWeight: 850, bgcolor: "rgba(244,121,32,.1)", color: "primary.dark" }} /></TableCell>
+                          <TableCell align="right"><Chip size="small" label={`#${order.orderNumber}`} sx={{ fontWeight: 850, bgcolor: "action.selected", color: theme.palette.mode === "dark" ? "primary.light" : "primary.dark" }} /></TableCell>
                           <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>{formatOrderDateTime(order.createdAt, locale)}</TableCell>
                           <TableCell align="right">{formatDuration(order.gapMinutes, locale, text.minutes)}</TableCell>
                           <TableCell align="right">{formatDuration(order.durationMinutes, locale, text.minutes)}</TableCell>
@@ -516,7 +514,6 @@ function Reports() {
         </Alert>
       </Stack>
     </Box>
-    </ThemeProvider>
   );
 }
 

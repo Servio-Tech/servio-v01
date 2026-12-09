@@ -37,12 +37,12 @@ function ManagerDashboard() {
           minHeight: "100dvh",
           width: "100%",
           minWidth: 0,
-          background: "radial-gradient(circle at 8% 0%, rgba(244,121,32,.08), transparent 25%), #111110",
+          backgroundColor: "background.default",
         }}
       >
         <ManagerSidebar mobileOpen={mobileOpen} handleDrawerToggle={handleDrawerToggle} activeTab={activeTab} onSelectTab={setActiveTab} />
         <Box component="main" sx={{ flex: "1 1 0", minWidth: 0, minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
-          <Box sx={{ position: "sticky", top: 0, zIndex: (theme) => theme.zIndex.appBar, borderBottom: "1px solid", borderColor: "divider", bgcolor: "rgba(17,17,16,.94)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}>
+          <Box sx={{ position: "sticky", top: 0, zIndex: (theme) => theme.zIndex.appBar, borderBottom: "1px solid", borderColor: "divider", bgcolor: "background.default" }}>
             <ManagerHeader activeTab={activeTab} onDrawerToggle={handleDrawerToggle} />
           </Box>
           <Box sx={{ flexGrow: 1, width: "100%", minWidth: 0, px: { xs: 1.5, sm: 2.5, lg: 3.5, xl: 4 }, py: { xs: 2, md: 3 } }}>

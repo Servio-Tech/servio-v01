@@ -72,6 +72,34 @@
 .owner-surface .owner-table th, .owner-surface .owner-table td { border-color: rgba(235, 220, 198, .09); }
 .owner-surface .owner-table th { color: #aaa69d; }
 .owner-surface .owner-account-card { background: #22231f; border: 1px solid var(--owner-border); }
+
+/* Admin/cashier sign-in inherits the shared dashboard mode; owner console remains dark by default. */
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface { --owner-bg: #f5f4f0; --owner-panel: #ffffff; --owner-panel-raised: #faf8f4; --owner-field: #ffffff; --owner-border: rgba(61,51,41,.17); --owner-cream: #24211d; --owner-muted: #625c54; --owner-orange: #b8520a; --owner-accent-soft: #984509; --owner-shadow: rgba(48,38,28,.08); }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-auth-intro { background: radial-gradient(circle at 12% 90%, rgba(175,88,40,.09), transparent 43%), #fff; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-auth-main { background: radial-gradient(circle at 100% 0%, rgba(132,71,38,.045), transparent 38%), var(--owner-bg); }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-auth-art { background: rgba(248,246,241,.9); border-color: rgba(61,51,41,.14); }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-auth-art-line { border-color: rgba(61,51,41,.16); }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-auth-footnote,
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-auth-bottom { color: #777168; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiOutlinedInput-root { color: #24211d; background-color: #fff; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiOutlinedInput-notchedOutline { border-color: rgba(61,51,41,.22); }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline { border-color: rgba(61,51,41,.45); }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiInputLabel-root,
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiFormHelperText-root,
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiInputAdornment-root,
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiSvgIcon-colorAction,
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiIconButton-root { color: #625c54; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiButton-containedPrimary { color: #fffaf5; background-color: #b8520a; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiButton-containedPrimary:hover { background-color: #984509; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiTab-root { color: #625c54; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .MuiTab-root.Mui-selected,
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-auth-link { color: #984509; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-auth-link:hover { color: #713407; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-auth-card.MuiPaper-root,
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-auth-card.MuiCard-root { background: #fff; color: #24211d; border-color: rgba(61,51,41,.17); }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-brand-name { color: #24211d; }
+.dashboard-theme-scope[data-dashboard-mode="light"] .owner-surface .owner-brand-caption { color: #625c54; }
+
 /* Dialogs render in a portal, so scope their dark styling to the dialog itself. */
 .owner-dialog .MuiDialog-paper { color: #f3eadc; background-color: #22231f !important; border: 1px solid rgba(235, 220, 198, .16); box-shadow: 0 25px 80px rgba(0, 0, 0, .5); }
 .owner-dialog .MuiDialogTitle-root, .owner-dialog .MuiTypography-root { color: #f3eadc; }

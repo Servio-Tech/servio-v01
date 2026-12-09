@@ -70,7 +70,7 @@ function ManagerSidebar({ mobileOpen, handleDrawerToggle, activeTab, onSelectTab
           width: sidebarWidth,
           boxSizing: "border-box",
           color: "text.primary",
-          backgroundColor: "#161615",
+          backgroundColor: "background.paper",
           border: 0,
           borderInlineEnd: "1px solid rgba(233,222,207,.12)",
           boxShadow: "none",
@@ -81,15 +81,15 @@ function ManagerSidebar({ mobileOpen, handleDrawerToggle, activeTab, onSelectTab
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.3, px: 0.75, pt: 1.1, pb: 3.2, borderBottom: "1px solid", borderColor: "divider" }}>
           <Box component="img" src="/logo192.png" alt="" sx={{ width: 38, height: 38, objectFit: "contain", borderRadius: 1.4, flexShrink: 0 }} />
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography component="div" sx={{ color: "#f5f0e8", fontSize: "1.18rem", fontWeight: 900, letterSpacing: ".09em", lineHeight: 1.15 }}>SERVIO</Typography>
-            <Typography component="div" sx={{ color: "#a9a095", fontSize: ".68rem", fontWeight: 700, letterSpacing: ar ? 0 : ".1em", mt: 0.35 }}>{ar ? "مساحة الإدارة" : "MANAGEMENT"}</Typography>
+            <Typography component="div" sx={{ color: "text.primary", fontSize: "1.18rem", fontWeight: 900, letterSpacing: ".09em", lineHeight: 1.15 }}>SERVIO</Typography>
+            <Typography component="div" sx={{ color: "text.secondary", fontSize: ".68rem", fontWeight: 700, letterSpacing: ar ? 0 : ".1em", mt: 0.35 }}>{ar ? "مساحة الإدارة" : "MANAGEMENT"}</Typography>
           </Box>
           {isMobile && <IconButton aria-label={ar ? "إغلاق القائمة" : "Close menu"} onClick={handleDrawerToggle} size="small" sx={{ color: "text.secondary" }}><CloseRoundedIcon /></IconButton>}
         </Box>
         <Box sx={{ flexGrow: 1, pt: 2.5 }}>
           {groups.map((group) => (
             <Box key={group.en} sx={{ mb: 2.4 }}>
-              <Typography component="div" sx={{ px: 1.4, mb: 1, color: "#a69e93", fontSize: ".74rem", fontWeight: 800, letterSpacing: ar ? 0 : ".12em" }}>
+              <Typography component="div" sx={{ px: 1.4, mb: 1, color: "text.secondary", fontSize: ".74rem", fontWeight: 800, letterSpacing: ar ? 0 : ".12em" }}>
                 {ar ? group.ar : group.en}
               </Typography>
               <List disablePadding sx={{ display: "flex", flexDirection: "column", gap: 0.35 }}>
@@ -101,7 +101,7 @@ function ManagerSidebar({ mobileOpen, handleDrawerToggle, activeTab, onSelectTab
           ))}
         </Box>
         <Box sx={{ borderTop: "1px solid", borderColor: "divider", pt: 2, px: 1.1, pb: 0.5 }}>
-          <Typography sx={{ fontSize: ".7rem", color: "#a69e93", lineHeight: 1.6 }}>
+          <Typography sx={{ fontSize: ".7rem", color: "text.secondary", lineHeight: 1.6 }}>
             {ar ? "كل ما تحتاجه لإدارة نشاطك في مكان واحد." : "Your business, all in one place."}
           </Typography>
         </Box>

@@ -14,7 +14,7 @@ function Analytics() {
   return (
     <Stack spacing={2}>
       <Box data-pdf-section><AnalyticsOverview /></Box>
-      {ordersLoading && <Stack data-pdf-section direction="row" spacing={1.5} sx={{ alignItems: "center", p: 3, color: "#c8bcae" }}><CircularProgress size={20} sx={{ color: "#ed8b4a" }} /><Typography>{ar ? "جارٍ تحميل اللمحة…" : "Loading overview…"}</Typography></Stack>}
+      {ordersLoading && <Stack data-pdf-section direction="row" spacing={1.5} sx={{ alignItems: "center", p: 3, color: "text.secondary" }}><CircularProgress size={20} color="primary" /><Typography>{ar ? "جارٍ تحميل اللمحة…" : "Loading overview…"}</Typography></Stack>}
       {ordersLoadError && <Alert data-pdf-section severity="error" action={<Button color="inherit" size="small" onClick={reloadOrders}>{ar ? "إعادة المحاولة" : "Retry"}</Button>}>{ar ? "تعذر تحميل بيانات اللمحة. أعد المحاولة." : "Could not load overview data. Please retry."}</Alert>}
       {analyticsReady && <>
         <Box data-pdf-section><SalesTrendChart /></Box>

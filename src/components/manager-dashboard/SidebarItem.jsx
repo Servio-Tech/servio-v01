@@ -12,11 +12,11 @@ function SidebarItem({ navItem, isSelected, onSelect }) {
         aria-current={isSelected ? "page" : undefined}
         sx={{
           position: "relative", minHeight: 48, borderRadius: 2, px: 1.5, py: 0.9, gap: 1.5,
-          color: isSelected ? "#f1a678" : "#c6beb2",
+          color: isSelected ? "primary.main" : "text.secondary",
           transition: "background-color .18s ease, color .18s ease",
-          "&:hover": { bgcolor: "rgba(255,255,255,.055)", color: "#f4f0e8" },
-          "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "rgba(218,119,65,.14)", color: "#f1a678" },
-          "&.Mui-selected::before": { content: '\"\"', position: "absolute", insetInlineStart: 0, top: 9, bottom: 9, width: 3, borderRadius: 3, bgcolor: "#e99462" },
+          "&:hover": { bgcolor: "action.hover", color: "text.primary" },
+          "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "action.selected", color: "primary.main" },
+          "&.Mui-selected::before": { content: '\"\"', position: "absolute", insetInlineStart: 0, top: 9, bottom: 9, width: 3, borderRadius: 3, bgcolor: "primary.main" },
         }}
       >
         <ListItemIcon sx={{ minWidth: 0, color: "inherit", "& .MuiSvgIcon-root": { fontSize: 21 } }}>{navItem.icon}</ListItemIcon>
