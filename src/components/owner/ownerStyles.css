@@ -123,3 +123,10 @@
   .owner-content { padding: 24px 16px; }
   .owner-stat { min-height: 112px; }
 }
+
+/* Keep the authentication card dark despite the dashboard-wide MUI Paper rule. */
+.dashboard-theme-scope[data-dashboard-mode="dark"] .owner-surface .owner-auth-card.MuiPaper-root.MuiCard-root {
+  background-color: #1b1a18 !important;
+  color: #f4f0e8 !important;
+  border-color: rgba(233, 222, 207, .16) !important;
+}
