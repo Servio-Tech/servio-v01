@@ -84,7 +84,7 @@ function LiveOrders({
           </AnimatePresence>
         </Box>
       ) : (
-        <Paper elevation={0} sx={{ minHeight: 180, display: "grid", placeItems: "center", p: 3, border: "1px dashed rgba(233,222,207,.22)", borderRadius: 3, bgcolor: "rgba(255,255,255,.018)" }}>
+        <Paper elevation={0} sx={{ minHeight: 180, display: "grid", placeItems: "center", p: 3, border: "1px dashed", borderRadius: 3, bgcolor: "action.hover" }}>
           <Box sx={{ textAlign: "center" }}>
             <Typography fontWeight={850} color="text.primary">
               {hasActiveFilters

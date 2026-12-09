@@ -301,7 +301,7 @@ export default function PrinterSetupDialog({ open, onClose, language = "ar", aut
               <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>{text.noPrinters}</Typography>
             )}
           </Box>
-          <Box sx={{ p: 1.5, borderRadius: 2.5, border: "1px solid", borderColor: "divider", bgcolor: "rgba(23,26,47,.025)" }}>
+          <Box sx={{ p: 1.5, borderRadius: 2.5, border: "1px solid", borderColor: "divider", bgcolor: "action.hover" }}>
             <Typography fontWeight={850} sx={{ mb: 0.35 }}>{text.kitchenPrinter}</Typography>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>{text.kitchenHelp}</Typography>
             <FormControl fullWidth size="small">
@@ -346,7 +346,7 @@ export default function PrinterSetupDialog({ open, onClose, language = "ar", aut
             </Button>
           </Stack>
           <FormControlLabel control={<Switch checked={autoPrint} onChange={onAutoPrintChange} />} label={text.autoPrint} />
-          <Box sx={{ p: 1.25, borderRadius: 2, bgcolor: "rgba(244,121,32,.07)", border: "1px solid rgba(244,121,32,.18)" }}>
+          <Box sx={{ p: 1.25, borderRadius: 2, bgcolor: "action.selected", border: "1px solid", borderColor: "primary.main" }}>
             <FormControlLabel control={<Switch checked={Boolean(settings.autoPrintPublicOrders)} onChange={(event) => setSettings((current) => ({ ...current, autoPrintPublicOrders: event.target.checked }))} />} label={text.autoPrintPublic} />
             <Typography variant="caption" color="text.secondary" display="block">{text.autoPrintPublicHelp}</Typography>
           </Box>

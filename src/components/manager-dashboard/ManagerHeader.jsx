@@ -54,7 +54,7 @@ function ManagerHeader({ onDrawerToggle, activeTab }) {
         </Box>
         <Avatar {...stringAvatar(userName)} sx={{ width: { xs: 34, sm: 38 }, height: { xs: 34, sm: 38 }, fontSize: ".78rem", fontWeight: 800, bgcolor: "action.selected", color: "primary.main", border: "1px solid", borderColor: "divider" }} />
         <Tooltip title={t("logout")}>
-          <IconButton aria-label={t("logout")} onClick={() => logout(navigate)} sx={{ color: "text.secondary", border: "1px solid", borderColor: "divider", borderRadius: 2, "&:hover": { color: "primary.light", borderColor: "primary.dark", bgcolor: "rgba(233,148,98,.08)" } }}><LogoutRoundedIcon fontSize="small" /></IconButton>
+          <IconButton aria-label={t("logout")} onClick={() => logout(navigate)} sx={{ color: "text.secondary", border: "1px solid", borderColor: "divider", borderRadius: 2, "&:hover": { color: "primary.light", borderColor: "primary.dark", bgcolor: "action.hover" } }}><LogoutRoundedIcon fontSize="small" /></IconButton>
         </Tooltip>
       </Box>
     </Stack>

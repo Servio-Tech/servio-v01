@@ -154,7 +154,7 @@ function OrderItemCard({ order }) {
           borderColor: statusVisual.accent,
           borderTopWidth: 3,
           borderRadius: "10px",
-          background: "#211f1c",
+          background: "var(--dashboard-card)",
           boxShadow: "none",
           transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease",
           overflow: "hidden",

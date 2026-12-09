@@ -50,7 +50,7 @@ export default function OrderQueueFilters({
   const orderDescription = order?.order_number ? `#${order.order_number}` : (order?.table_number || "");
 
   return (
-    <Box sx={{ mb: 1.5, pb: 1.5, borderBottom: "1px solid rgba(233,222,207,.12)" }}>
+    <Box sx={{ mb: 1.5, pb: 1.5, borderBottom: "1px solid", borderColor: "divider" }}>
       <Stack spacing={1}>
         <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1, minWidth: 0 }}>
           <Stack direction="row" sx={{ alignItems: "center", gap: .85, minWidth: 0 }}>

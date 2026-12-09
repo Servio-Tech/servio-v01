@@ -80,7 +80,7 @@ function DashboardHeader({ handleNotificationOpen, totalSales = 0, currency = "S
             <Box
               role="group"
               aria-label={`${salesLabel}: ${formattedSales} ${currency}`}
-              sx={{ display: "flex", alignItems: "center", gap: 0.85, px: 1.25, py: 0.75, flex: { xs: "1 1 145px", sm: "0 0 auto" }, minHeight: 44, border: "1px solid", borderColor: "rgba(244,121,32,.3)", borderRadius: 2.4, bgcolor: "rgba(244,121,32,.08)", whiteSpace: "nowrap" }}
+              sx={{ display: "flex", alignItems: "center", gap: 0.85, px: 1.25, py: 0.75, flex: { xs: "1 1 145px", sm: "0 0 auto" }, minHeight: 44, border: "1px solid", borderColor: "primary.main", borderRadius: 2.4, bgcolor: "action.selected", whiteSpace: "nowrap" }}
             >
               <PointOfSaleRoundedIcon sx={{ color: "primary.main", fontSize: 21 }} />
               <Box>
@@ -113,7 +113,7 @@ function DashboardHeader({ handleNotificationOpen, totalSales = 0, currency = "S
           <IconButton
             aria-label={ar ? "نداءات النادل" : "Waiter calls"}
             onClick={handleNotificationOpen}
-            sx={{ color: "text.secondary", border: "1px solid", borderColor: "divider", borderRadius: 2.4, width: 42, height: 42, flex: "0 0 auto", "&:hover": { color: "primary.main", backgroundColor: "rgba(244,121,32,.06)" } }}
+            sx={{ color: "text.secondary", border: "1px solid", borderColor: "divider", borderRadius: 2.4, width: 42, height: 42, flex: "0 0 auto", "&:hover": { color: "primary.main", backgroundColor: "action.hover" } }}
           >
             <Badge badgeContent={calls.length} color="error">
               <NotificationsIcon sx={{ fontSize: { xs: 19, md: 21 } }} />
@@ -122,7 +122,7 @@ function DashboardHeader({ handleNotificationOpen, totalSales = 0, currency = "S
           <Avatar
             {...stringAvatar(userName)}
             aria-label={userName}
-            sx={{ width: 40, height: 40, fontSize: ".9rem", fontWeight: 800, backgroundColor: "primary.main", color: "primary.contrastText", boxShadow: "0 8px 20px rgba(244,121,32,.16)", flex: "0 0 auto" }}
+            sx={{ width: 40, height: 40, fontSize: ".9rem", fontWeight: 800, backgroundColor: "primary.main", color: "primary.contrastText", boxShadow: "0 8px 20px rgba(244,121,32,.18)", flex: "0 0 auto" }}
           />
           <Tooltip title={t("logout")}>
             <IconButton

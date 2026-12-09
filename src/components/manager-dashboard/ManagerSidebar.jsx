@@ -72,7 +72,7 @@ function ManagerSidebar({ mobileOpen, handleDrawerToggle, activeTab, onSelectTab
           color: "text.primary",
           backgroundColor: "background.paper",
           border: 0,
-          borderInlineEnd: "1px solid rgba(233,222,207,.12)",
+          borderInlineEnd: "1px solid",
           boxShadow: "none",
         },
       }}

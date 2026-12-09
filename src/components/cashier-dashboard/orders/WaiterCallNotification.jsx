@@ -67,8 +67,8 @@ function WaiterCallNotification({ open, close }) {
             p: 4,
             textAlign: "center",
             borderRadius: "10px",
-            border: "1px dashed rgba(233,222,207,.20)",
-            backgroundColor: "#211f1c",
+            border: "1px dashed", borderColor: "divider",
+            backgroundColor: "background.paper",
             mt: 2,
           }}
         >
@@ -85,8 +85,8 @@ function WaiterCallNotification({ open, close }) {
                 elevation={0}
                 sx={{
                   borderRadius: "8px",
-                  border: "1px solid rgba(233,222,207,.12)",
-                  backgroundColor: "#211f1c",
+                  border: "1px solid", borderColor: "divider",
+                  backgroundColor: "background.paper",
                 }}
               >
                 <CardContent sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
