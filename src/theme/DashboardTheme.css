@@ -171,6 +171,41 @@
 .dashboard-theme-scope :focus-visible,
 .dashboard-theme-portal :focus-visible { outline: 2px solid #f47920; outline-offset: 2px; }
 
+/* Dark means dark across every dashboard surface, including portalled MUI layers. */
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiPaper-root:not(.qr-output-card),
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiDialog-paper,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiMenu-paper,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiPopover-paper,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiDrawer-paper,
+body:has(.dashboard-theme-scope[data-dashboard-mode="dark"]) .dashboard-theme-portal .MuiPaper-root {
+  background-color: #191b19 !important;
+  color: #f5f1e8;
+  background-image: none !important;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiCard-root { background-color: #1e211e !important; }
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiOutlinedInput-root,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .MuiInputBase-root,
+body:has(.dashboard-theme-scope[data-dashboard-mode="dark"]) .dashboard-theme-portal .MuiOutlinedInput-root {
+  background-color: #141714 !important;
+  color: #f5f1e8;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] select,
+.dashboard-theme-scope[data-dashboard-mode="dark"] option { background-color: #141714; color: #f5f1e8; }
+
+/* QR controls are part of the dashboard editor; only the generated QR quiet zone stays white. */
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-editor,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-preview { background: #191b19; }
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-text-control input,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-color-well,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-frame-choice,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-choice-row button,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-preview-empty,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-storage-note {
+  background: #141714;
+  color: #f5f1e8;
+  border-color: var(--dashboard-line-strong);
+}
+
 /* Intentional illustrative previews; their colors are not product surfaces. */
 .menu-design-preview { position: relative; display: flex; min-height: 112px; gap: 8px; overflow: hidden; border: 1px solid rgba(244,121,32,.22); border-radius: 16px; background: #29241f; padding: 10px; }
 .menu-design-preview-image { width: 38%; border-radius: 11px; background: linear-gradient(135deg, #be713d, #4e3025 58%, #241b18); }
