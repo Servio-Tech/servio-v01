@@ -91,3 +91,75 @@
   body.printing-cashier #cashier-qr-card * { visibility: visible !important; }
   .qr-card-design, .qr-card-design * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* The generated QR card is user-designed output; darken the editor around it. */
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio {
+  --qr-ink: #f4f0e8;
+  --qr-muted: #bfb7a9;
+  --qr-orange: #fdba74;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-editor {
+  color: var(--qr-ink);
+  background: #1b1a18;
+  border-color: rgba(233, 222, 207, .16);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-editor-head,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-control-section {
+  border-color: rgba(233, 222, 207, .12);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-editor-head p,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-preview > p,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-preview-hint,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-print-tip,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-logo-empty {
+  color: var(--qr-muted);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-reset,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-remove-logo,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-upload {
+  color: #fdba74;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-control-heading strong {
+  color: #fdba74;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-text-control input {
+  color: #f4f0e8;
+  background: #111110;
+  border-color: rgba(233, 222, 207, .2);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-color-well,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-frame-choice,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-choice-row button {
+  color: #e9e2d6;
+  background: #24211e;
+  border-color: rgba(233, 222, 207, .2);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-frame-choice.is-selected,
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-choice-row button.is-selected {
+  color: #fdba74;
+  background: #35261c;
+  border-color: #c65b0a;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-preview {
+  background: #161615;
+  border-color: rgba(233, 222, 207, .12);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-preview-dot {
+  box-shadow: 0 0 0 4px rgba(191, 88, 41, .22);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-preview-empty {
+  color: #bfb7a9;
+  background: #24211e;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-storage-note {
+  color: #bfb7a9;
+  background: #161615;
+  border-color: rgba(233, 222, 207, .12);
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-storage-note strong {
+  color: #e9e2d6;
+}
+.dashboard-theme-scope[data-dashboard-mode="dark"] .qr-studio .qr-logo-thumb {
+  background: #24211e;
+  border-color: rgba(233, 222, 207, .2);
+}
