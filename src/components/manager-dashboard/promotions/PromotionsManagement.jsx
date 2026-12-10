@@ -5,6 +5,8 @@ import { useLanguage } from "../../../context/LanguageContext";
 import { useStore } from "../../../context/StoreInfoContext";
 import { useBranch } from "../../../context/BranchContext";
 import { useTenant } from "../../../context/TenantContext";
+import { useHistory } from "../../../context/HistoryContext";
+import { calculatePromotionAnalytics } from "../../../utils/promotionAnalytics";
 import dayjs from "dayjs";
 import "dayjs/locale/ar";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -28,6 +30,10 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
+import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
+import ShoppingCartRoundedIcon from "@mui/icons-material/ShoppingCartRounded";
+import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 
 const emptyForm = { id: "", name: "", startsDate: "", startsTime: "", endsDate: "", endsTime: "", discountType: "percentage", discountValue: "10", enabled: true, items: [] };
 const calculateSalePrice = (price, discountType, discountValue) => {
@@ -50,12 +56,24 @@ const localInputValue = (value) => {
 };
 const dateLabel = (value, locale) => value ? new Date(value).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : "—";
 
+function PromotionKpiCard({ icon, label, value, hint }) {
+  return <Box sx={{ p: 1.6, minWidth: 0, border: "1px solid", borderColor: "divider", borderRadius: 2.5, bgcolor: "background.paper" }}>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "primary.main" }}>
+      <Box sx={{ width: 34, height: 34, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 1.75, bgcolor: "rgba(244,121,32,.12)" }}>{icon}</Box>
+      <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.45 }}>{label}</Typography>
+    </Box>
+    <Typography variant="h5" fontWeight={950} sx={{ mt: 1, fontVariantNumeric: "tabular-nums" }}>{value}</Typography>
+    {hint && <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: .25 }}>{hint}</Typography>}
+  </Box>;
+}
+
 export default function PromotionsManagement() {
   const { language } = useLanguage();
   const { storeInfo } = useStore();
   const { tenantId } = useTenant();
   const { selectedBranchId, selectedBranch } = useBranch();
   const { items: menuItems = [], categoriesList = [], refreshMenu } = useMenu();
+  const { finishedOrders = [], ordersLoading, ordersLoadError } = useHistory();
   const ar = language === "ar";
   const currency = storeInfo?.currency || (ar ? "ر.س" : "SAR");
   const [promotions, setPromotions] = useState([]);
@@ -79,6 +97,7 @@ export default function PromotionsManagement() {
     saved: "تم حفظ العرض بنجاح.", deleted: "تم حذف العرض.", itemRequired: "اختر صنفًا واحدًا على الأقل.",
     invalidDates: "تحقق من وقت البداية والنهاية؛ يجب أن تكون النهاية بعد البداية.", invalidPrices: "يجب أن يكون سعر العرض أقل من السعر الأصلي وألا يقل عن صفر.", invalidDiscount: "أدخل خصمًا أكبر من صفر، وبحد أقصى 100٪، ويجب أن يقل المبلغ الثابت عن سعر كل صنف.",
     deleteConfirm: "هل تريد حذف هذا العرض؟", loadError: "تعذر تحميل العروض.", emptyItems: "لا توجد أصناف متاحة في هذا الفرع.",
+    kpiTitle: "قراءة أداء العروض", kpiHint: "محسوبة من الطلبات المدفوعة غير الملغاة داخل مدة العرض.", totalPromotions: "إجمالي العروض", livePromotions: "العروض السارية الآن", beneficiaries: "الطلبات المستفيدة", orderedUnits: "مرات طلب أصناف العرض", discountedRevenue: "مبيعات أصناف العروض", savings: "الوفر الممنوح", ordersLoading: "جارٍ تحميل مؤشرات الطلبات…", ordersError: "تعذّر تحميل سجل الطلبات؛ مؤشرات العروض غير متاحة حاليًا.", beneficiariesShort: "طلبات مستفيدة", orderedUnitsShort: "وحدة مباعة", revenueShort: "مبيعات الأصناف", savingsShort: "وفر للعميل",
   } : {
     eyebrow: "MENU PROMOTIONS", title: "Manage promotions", intro: "Schedule limited-time offers, choose menu items and set a percentage or fixed-amount discount.",
     create: "Create promotion", edit: "Edit", delete: "Delete", name: "Promotion name", nameHint: "e.g. Weekend offer", allCategories: "All", categoryLabel: "Menu categories", noMatchingItems: "No menu items match this search or category.",
@@ -90,6 +109,7 @@ export default function PromotionsManagement() {
     saved: "Promotion saved.", deleted: "Promotion deleted.", itemRequired: "Choose at least one menu item.",
     invalidDates: "Check the start and end times; the end must be later than the start.", invalidPrices: "Offer prices must be non-negative and below each regular price.", invalidDiscount: "Enter a discount greater than zero and no more than 100%; a fixed amount must be below every item price.",
     deleteConfirm: "Delete this promotion?", loadError: "Could not load promotions.", emptyItems: "No available menu items in this branch.",
+    kpiTitle: "Promotion performance", kpiHint: "Calculated from paid, non-cancelled orders placed during each promotion.", totalPromotions: "Total promotions", livePromotions: "Live now", beneficiaries: "Beneficiary orders", orderedUnits: "Promoted units ordered", discountedRevenue: "Promotion item sales", savings: "Customer savings", ordersLoading: "Loading order metrics…", ordersError: "Order history could not be loaded; promotion metrics are unavailable.", beneficiariesShort: "beneficiary orders", orderedUnitsShort: "units sold", revenueShort: "item sales", savingsShort: "customer savings",
   };
 
   const loadPromotions = useCallback(async () => {
@@ -115,6 +135,11 @@ export default function PromotionsManagement() {
     ));
   }, [availableItems, search, categoryFilter]);
   const selectedIds = useMemo(() => new Set(form.items.map((item) => String(item.menu_item_id))), [form.items]);
+  const promotionAnalytics = useMemo(() => calculatePromotionAnalytics(promotions, finishedOrders), [promotions, finishedOrders]);
+  const livePromotions = useMemo(() => {
+    const now = Date.now();
+    return promotions.filter((promotion) => promotion.enabled && new Date(promotion.starts_at).getTime() <= now && new Date(promotion.ends_at).getTime() > now).length;
+  }, [promotions]);
   const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 
   const beginEdit = (promotion) => {
@@ -233,6 +258,22 @@ export default function PromotionsManagement() {
     {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
     {success && <Alert severity="success" onClose={() => setSuccess("")} sx={{ mb: 2 }}>{success}</Alert>}
 
+    <Box sx={{ mb: 3 }}>
+      <Box sx={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 1, flexWrap: "wrap", mb: 1.25 }}>
+        <Typography variant="h6" fontWeight={900}>{copy.kpiTitle}</Typography>
+        <Typography variant="caption" color="text.secondary">{copy.kpiHint}</Typography>
+      </Box>
+      {ordersLoadError && <Alert severity="warning" sx={{ mb: 1.25 }}>{copy.ordersError}</Alert>}
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(2,minmax(0,1fr))", sm: "repeat(3,minmax(0,1fr))", xl: "repeat(6,minmax(0,1fr))" }, gap: 1 }}>
+        <PromotionKpiCard icon={<LocalOfferOutlinedIcon fontSize="small" />} label={copy.totalPromotions} value={promotions.length} />
+        <PromotionKpiCard icon={<EventRoundedIcon fontSize="small" />} label={copy.livePromotions} value={livePromotions} />
+        <PromotionKpiCard icon={<PeopleAltRoundedIcon fontSize="small" />} label={copy.beneficiaries} value={ordersLoading || ordersLoadError ? "—" : promotionAnalytics.summary.beneficiaryOrders} />
+        <PromotionKpiCard icon={<ShoppingCartRoundedIcon fontSize="small" />} label={copy.orderedUnits} value={ordersLoading || ordersLoadError ? "—" : promotionAnalytics.summary.orderedUnits} />
+        <PromotionKpiCard icon={<PaymentsRoundedIcon fontSize="small" />} label={copy.discountedRevenue} value={ordersLoading || ordersLoadError ? "—" : `${amount(promotionAnalytics.summary.discountedRevenue)} ${currency}`} />
+        <PromotionKpiCard icon={<SavingsRoundedIcon fontSize="small" />} label={copy.savings} value={ordersLoading || ordersLoadError ? "—" : `${amount(promotionAnalytics.summary.savings)} ${currency}`} />
+      </Box>
+    </Box>
+
     {formOpen && <Box component="form" onSubmit={handleSave} sx={{ mb: 3, p: { xs: 1.5, sm: 2.25 }, border: "1px solid", borderColor: "primary.main", borderRadius: 3, bgcolor: "background.paper", boxShadow: "0 12px 35px rgba(244,121,32,.08)" }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1, mb: 2 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}><LocalOfferOutlinedIcon color="primary" /><Typography variant="h6" fontWeight={900}>{form.id ? copy.edit : copy.create}</Typography></Box>
@@ -295,6 +336,17 @@ export default function PromotionsManagement() {
               const item = availableItems.find((row) => String(row.id) === String(entry.menu_item_id));
               return <Chip key={entry.id} variant="outlined" size="small" label={`${item?.name || (ar ? "صنف" : "Item")}: ${amount(entry.original_price)} → ${amount(entry.sale_price)} ${currency}`} />;
             })}</Box>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(2,minmax(0,1fr))", sm: "repeat(4,minmax(0,1fr))" }, gap: .75, mt: 1.25 }}>
+              {[
+                [<PeopleAltRoundedIcon fontSize="small" />, copy.beneficiariesShort, "beneficiaryOrders", false],
+                [<ShoppingCartRoundedIcon fontSize="small" />, copy.orderedUnitsShort, "orderedUnits", false],
+                [<PaymentsRoundedIcon fontSize="small" />, copy.revenueShort, "discountedRevenue", true],
+                [<SavingsRoundedIcon fontSize="small" />, copy.savingsShort, "savings", true],
+              ].map(([icon, label, key, monetary]) => <Box key={key} sx={{ p: .9, borderRadius: 1.75, bgcolor: "action.hover", minWidth: 0 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: .5, color: "primary.main" }}>{icon}<Typography variant="caption" color="text.secondary" noWrap>{label}</Typography></Box>
+                <Typography variant="body2" fontWeight={900} sx={{ mt: .35, fontVariantNumeric: "tabular-nums" }}>{ordersLoading || ordersLoadError ? "—" : `${monetary ? amount(promotionAnalytics.byPromotion[promotion.id]?.[key]) : (promotionAnalytics.byPromotion[promotion.id]?.[key] || 0)}${monetary ? ` ${currency}` : ""}`}</Typography>
+              </Box>)}
+            </Box>
             <Divider sx={{ my: 1.25 }} />
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><Typography variant="body2" fontWeight={800}>{promotion.enabled ? copy.enabled : copy.disabled}</Typography><Switch checked={Boolean(promotion.enabled)} onChange={() => void togglePromotion(promotion)} color="success" slotProps={{ input: { "aria-label": `${copy.publish} ${promotion.name}` } }} /></Box>
           </Box>;
