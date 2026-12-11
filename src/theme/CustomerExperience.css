@@ -395,3 +395,39 @@
     transition-duration: .01ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* Template system: identity, component language and Safari-safe navigation. */
+.customer-experience-theme {
+  --customer-menu-orange: var(--customer-design-primary);
+  --customer-menu-bg: var(--customer-design-surface);
+  --customer-menu-soft: color-mix(in srgb, var(--customer-design-primary) 14%, transparent);
+  --customer-menu-line: color-mix(in srgb, var(--customer-design-primary) 18%, transparent);
+  --customer-menu-paper: color-mix(in srgb, var(--customer-design-surface) 78%, white);
+}
+.customer-page-header--center { justify-content: center; text-align: center; }
+.customer-page-header--center .customer-page-header-brand { flex-direction: column; gap: 3px; }
+.customer-page-header--center .customer-page-header-actions { position: absolute; inset-inline-end: 0; }
+.customer-page-header-logo { border-radius: 12px; background: var(--customer-menu-paper); }
+.customer-design-noir, .customer-design-bars { --customer-menu-paper: #202027; --customer-menu-bg: #111116; --customer-menu-ink: #fff; --customer-menu-line: rgba(255,255,255,.14); }
+.customer-design-signal, .customer-design-market { --customer-menu-paper: color-mix(in srgb, var(--customer-design-surface) 80%, white); }
+.customer-design-mono .customer-experience-page .MuiPaper-root, .customer-design-mono .customer-experience-page .MuiCard-root { border-radius: 2px !important; box-shadow: none; }
+.customer-design-atelier .customer-experience-page, .customer-design-terrace .customer-experience-page { letter-spacing: .01em; }
+.customer-button-outline .customer-experience-page .MuiButton-contained, .customer-button-outline .customer-floating-cart { background: transparent; color: var(--customer-menu-orange); border: 1.5px solid var(--customer-menu-orange); }
+.customer-button-outline .customer-experience-page .MuiButton-contained:hover { background: var(--customer-menu-soft); }
+.customer-button-outline .customer-floating-cart .MuiButton-root { background: var(--customer-menu-orange); color: #fff; }
+.customer-button-soft .customer-experience-page .MuiButton-contained, .customer-button-soft .customer-floating-cart { background: var(--customer-menu-soft); color: var(--customer-menu-orange); box-shadow: none; }
+.customer-button-soft .customer-experience-page .MuiButton-outlined { border-color: transparent; background: var(--customer-menu-soft); }
+.customer-icon-filled .customer-experience-page svg, .customer-icon-filled .customer-top-nav-item svg { stroke-width: 2.5px; }
+.customer-icon-filled .customer-top-nav-item.is-active svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
+.customer-nav-top .customer-experience-page { padding-top: calc(92px + env(safe-area-inset-top, 0px)); }
+.customer-nav-top .customer-top-nav { position: sticky; top: env(safe-area-inset-top, 0px); bottom: auto; border-radius: 0 0 18px 18px; }
+.customer-nav-top .customer-floating-cart { bottom: 18px; }
+.customer-nav-top .customer-suggestion-dock, .customer-nav-top .customer-suggestion-reopen { bottom: 18px; }
+.customer-nav-top .customer-experience-page { padding-bottom: calc(34px + env(safe-area-inset-bottom, 0px)); }
+.customer-design-bars .customer-top-nav-item, .customer-design-mono .customer-top-nav-item { border-radius: 4px; }
+.customer-design-bars .customer-top-nav { border-radius: 0; }
+@supports not (color: color-mix(in srgb, red, white)) {
+  .customer-experience-theme { --customer-menu-soft: rgba(217,83,30,.12); --customer-menu-paper: #fff; }
+}
+@media (max-width: 540px) { .customer-page-header--center .customer-page-header-actions { position: static; } }
+@media (min-width: 721px) { .customer-nav-top .customer-top-nav { width: min(100%, 720px); margin-inline: auto; } }

@@ -8,21 +8,5 @@ import { AIChatProvider } from "../context/AIChatContext";
 import { CustomerCheckoutProvider } from "../context/CustomerCheckoutContext";
 
 export default function CustomerExperienceRoute() {
-  return (
-    <CustomerExperienceTheme>
-      <TenantProvider>
-        <BranchProvider>
-          <MenuProvider>
-            <CartProvider>
-              <CustomerCheckoutProvider>
-                <AIChatProvider>
-                  <Outlet />
-                </AIChatProvider>
-              </CustomerCheckoutProvider>
-            </CartProvider>
-          </MenuProvider>
-        </BranchProvider>
-      </TenantProvider>
-    </CustomerExperienceTheme>
-  );
+  return <TenantProvider><BranchProvider><CustomerExperienceTheme><MenuProvider><CartProvider><CustomerCheckoutProvider><AIChatProvider><Outlet /></AIChatProvider></CustomerCheckoutProvider></CartProvider></MenuProvider></CustomerExperienceTheme></BranchProvider></TenantProvider>;
 }
