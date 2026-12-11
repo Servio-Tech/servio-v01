@@ -4,7 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 
 /** زر لغة موحّد يعمل على الخلفيات الفاتحة والداكنة. */
 export default function LanguageToggle({ compact = false, dark = false }) {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, scope, setLanguage, t, customerLocales = {} } = useLanguage();
   const theme = useTheme();
   const darkMode = dark || theme.palette.mode === "dark";
   const buttonSize = compact ? 30 : 38;
@@ -48,12 +48,11 @@ export default function LanguageToggle({ compact = false, dark = false }) {
         backgroundColor: "background.paper",
       }}
     >
-      <ToggleButton value="ar" aria-label={t("arabicLanguage")} sx={buttonStyles}>
-        ع
-      </ToggleButton>
-      <ToggleButton value="en" aria-label={t("englishLanguage")} sx={buttonStyles}>
-        EN
-      </ToggleButton>
+      {(scope === "menu" ? Object.entries(customerLocales) : [["ar", { label: t("arabicLanguage") }], ["en", { label: t("englishLanguage") }]]).map(([code, locale]) => (
+        <ToggleButton key={code} value={code} aria-label={locale.label} sx={buttonStyles}>
+          {code === "ar" ? "ع" : code.toUpperCase()}
+        </ToggleButton>
+      ))}
     </ToggleButtonGroup>
   );
 }

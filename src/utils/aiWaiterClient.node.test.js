@@ -11,7 +11,7 @@ test("client sends scope and bounded conversation only, accepts available IDs an
     body = JSON.parse(options.body);
     return new Response(JSON.stringify({ reply: "جرب هذا", item_ids: ["a", "a", "b", "other"], checkout: true, mode: "ai" }), { headers: { "content-type": "application/json" } });
   } });
-  assert.deepEqual(body, { slug: "restaurant", branch_slug: "main", messages: [{ role: "user", content: "مشروب بارد" }] });
+  assert.deepEqual(body, { slug: "restaurant", branch_slug: "main", language: "ar", messages: [{ role: "user", content: "مشروب بارد" }] });
   assert.deepEqual(result.item_ids, ["a"]);
   assert.equal(result.checkout, false);
   assert.equal(result.mode, "ai");

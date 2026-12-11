@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { CUSTOMER_LOCALES, customerLocaleDirection, normalizeCustomerLocale } from "../utils/customerTranslation";
 
 const LanguageContext = createContext(null);
 const GLOBAL_KEY = "servio_language";
@@ -54,6 +55,16 @@ function readLanguage(key, fallback = "ar") {
   }
 }
 
+function readCustomerLanguage() {
+  try {
+    const saved = localStorage.getItem(CUSTOMER_LANGUAGE_KEY);
+    if (saved) return normalizeCustomerLocale(saved);
+  } catch {
+    // Browser storage is optional.
+  }
+  return normalizeCustomerLocale(globalThis.navigator?.language, "ar");
+}
+
 // رسائل موحدة لإدارة إعدادات الحسابات دون تكرارها داخل المكونات.
 const ACCOUNT_SETTINGS_TRANSLATIONS = {
   ar: {
@@ -90,14 +101,14 @@ export function LanguageProvider({ children }) {
   const { pathname } = useLocation();
   const scope = getScope(pathname);
   const [language, setLanguageState] = useState(() => scope === "menu"
-    ? readLanguage(CUSTOMER_LANGUAGE_KEY, "ar")
+    ? readCustomerLanguage()
     : readLanguage(SCOPE_KEYS[scope] || GLOBAL_KEY, readLanguage(GLOBAL_KEY)));
 
   // عند الانتقال بين الهوم والكاشير والمدير نحمّل إعداد النطاق المناسب.
   useEffect(() => {
     const scopedKey = SCOPE_KEYS[scope];
     const nextLanguage = scope === "menu"
-      ? readLanguage(CUSTOMER_LANGUAGE_KEY, "ar")
+      ? readCustomerLanguage()
       : readLanguage(scopedKey || GLOBAL_KEY, readLanguage(GLOBAL_KEY));
     setLanguageState(nextLanguage);
     document.documentElement.lang = nextLanguage;
@@ -105,7 +116,7 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = scope === "menu" ? customerLocaleDirection(language) : (language === "ar" ? "rtl" : "ltr");
     const metadata = PAGE_METADATA[language] || PAGE_METADATA.ar;
     document.title = metadata.title;
     const description = document.querySelector('meta[name="description"]');
@@ -114,10 +125,10 @@ export function LanguageProvider({ children }) {
     if (openGraphTitle) openGraphTitle.setAttribute("content", metadata.title);
     const openGraphDescription = document.querySelector('meta[property="og:description"]');
     if (openGraphDescription) openGraphDescription.setAttribute("content", metadata.description);
-  }, [language]);
+  }, [language, scope]);
 
   const setLanguage = useCallback((nextLanguage) => {
-    const next = nextLanguage === "ar" ? "ar" : "en";
+    const next = scope === "menu" ? normalizeCustomerLocale(nextLanguage) : (nextLanguage === "ar" ? "ar" : "en");
     try {
       if (scope === "menu") {
         localStorage.setItem(CUSTOMER_LANGUAGE_KEY, next);
@@ -140,14 +151,18 @@ export function LanguageProvider({ children }) {
     scope,
     setLanguage,
     toggleLanguage: () => setLanguage(language === "ar" ? "en" : "ar"),
-    t: (key) => TRANSLATIONS[language][key] || EXTRA_TRANSLATIONS[language][key] || ACCOUNT_SETTINGS_TRANSLATIONS[language][key] || key,
+    t: (key) => (TRANSLATIONS[language] || TRANSLATIONS.en)[key] || (EXTRA_TRANSLATIONS[language] || EXTRA_TRANSLATIONS.en)[key] || (ACCOUNT_SETTINGS_TRANSLATIONS[language] || ACCOUNT_SETTINGS_TRANSLATIONS.en)[key] || key,
+    customerLocales: CUSTOMER_LOCALES,
   }), [language, scope, setLanguage]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
-export const useLanguage = () => {
-  const context = useContext(LanguageContext);
-  if (!context) throw new Error("useLanguage must be used within LanguageProvider");
-  return context;
+export const useLanguage = () => useContext(LanguageContext) || {
+  language: "ar",
+  scope: "menu",
+  setLanguage: () => {},
+  toggleLanguage: () => {},
+  t: (key) => key,
+  customerLocales: CUSTOMER_LOCALES,
 };
