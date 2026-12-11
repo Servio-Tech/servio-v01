@@ -58,11 +58,11 @@ Scan a table QR → Browse the menu → Place an order → Team manages the requ
 ### Setup
 
 ```bash
-git clone https://github.com/Tappo-Tech/servio-v01.git
+git clone https://github.com/Servio-Tech/servio-v01.git
 cd servio-v01
 npm ci
 cp .env.example .env
-npm start
+npm run dev
 ```
 
 Configure local values using `.env.example` as a guide. Do not commit credentials or customer data. The development server runs at `http://localhost:3000`.
@@ -70,7 +70,7 @@ Configure local values using `.env.example` as a guide. Do not commit credential
 ### Common commands
 
 ```bash
-npm start       # Start the development server
+npm run dev     # Start the development server
 npm test        # Run tests
 npm run build   # Build the production bundle
 ```
