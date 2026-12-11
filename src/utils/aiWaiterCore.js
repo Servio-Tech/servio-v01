@@ -11,6 +11,41 @@ function normalize(text) {
 }
 
 /** A checkout signal only; never creates, submits, or pays for an order. */
+function getEnglishFallbackWaiterResponse(text, items, categories = []) {
+  const safeItems = (Array.isArray(items) ? items : []).filter((item) => item?.available !== false && item?.id != null && String(item.name || "").trim());
+  if (isCheckoutIntent(text)) return result(safeItems.length ? "Please review your cart and confirm from the checkout page. No order or payment was sent from chat." : "Your cart is empty. Choose an item first, then review and confirm it from checkout.", [], true);
+  const normalized = normalize(text);
+  if (ALLERGY.test(normalized) || INGREDIENT_EXCLUSION.test(normalized)) return result("Your safety comes first. I cannot guarantee allergy-free items. Please confirm ingredients and cross-contact with the restaurant team.");
+  if (!safeItems.length) return result("I cannot see available items right now. Refresh the menu or ask the restaurant team.");
+  const selected = safeItems.slice(0, 3);
+  const labels = selected.map((item) => `${item.name.slice(0, 120)} (${Number(item.price || 0).toLocaleString("en-SA", { maximumFractionDigits: 2 })} SAR)`);
+  return result(`I recommend ${labels.join(", ")}. Tell me what you prefer and I can narrow it down.`, selected.map((item) => String(item.id)));
+}
+
+const SIMPLE_FALLBACKS = {
+  ur: { checkout: "براہ کرم اپنی ٹوکری کا جائزہ لیں اور چیک آؤٹ صفحے سے تصدیق کریں۔ چیٹ سے کوئی آرڈر یا ادائیگی نہیں بھیجی گئی۔", empty: "اس وقت دستیاب اشیاء نظر نہیں آ رہیں۔ مینو تازہ کریں یا عملے سے پوچھیں۔", recommend: "میری تجویز ہے: ", suffix: "۔ اپنی پسند بتائیں تاکہ میں مزید بہتر تجویز دوں۔" },
+  fil: { checkout: "Pakisuri ang iyong cart at kumpirmahin sa checkout. Walang order o bayad na ipinadala mula sa chat.", empty: "Walang available na item ngayon. I-refresh ang menu o magtanong sa staff.", recommend: "Inirerekomenda ko: ", suffix: ". Sabihin ang gusto mo para mas mapaliit ko ang mga pagpipilian." },
+  id: { checkout: "Silakan periksa keranjang dan konfirmasi melalui halaman checkout. Tidak ada pesanan atau pembayaran yang dikirim dari chat.", empty: "Item yang tersedia belum terlihat. Segarkan menu atau tanyakan kepada staf.", recommend: "Saya menyarankan: ", suffix: ". Beri tahu preferensi Anda agar saya dapat mempersempit pilihan." },
+  tr: { checkout: "Sepetinizi kontrol edip ödeme sayfasından onaylayın. Sohbetten sipariş veya ödeme gönderilmedi.", empty: "Şu anda uygun ürünleri göremiyorum. Menüyü yenileyin veya personele sorun.", recommend: "Şunları öneriyorum: ", suffix: ". Tercihinizi söyleyin, seçenekleri daraltayım." },
+};
+
+function getSimpleLocalizedFallback(text, items, language) {
+  const copy = SIMPLE_FALLBACKS[language];
+  const safeItems = (Array.isArray(items) ? items : []).filter((item) => item?.available !== false && item?.id != null && String(item.name || "").trim());
+  const normalized = normalize(text);
+  const checkout = language === "ur" ? /آرڈر|ادائیگی|چیک آؤٹ/.test(normalized) : language === "fil" ? /\b(?:order|umorder|checkout|bayad)\b/.test(normalized) : language === "id" ? /pesan|bayar|checkout/.test(normalized) : /sipariş|öde|ödeme|checkout/.test(normalized);
+  if (checkout) return result(copy.checkout, [], true);
+  if (!safeItems.length) return result(copy.empty);
+  const labels = safeItems.slice(0, 3).map((item) => `${item.name.slice(0, 120)} (${Number(item.price || 0).toLocaleString("en-SA", { maximumFractionDigits: 2 })} SAR)`);
+  return result(`${copy.recommend}${labels.join(", ")}${copy.suffix}`, safeItems.slice(0, 3).map((item) => String(item.id)));
+}
+
+export function getFallbackWaiterResponse(text, items, categories = [], language = "ar") {
+  if (language === "en") return getEnglishFallbackWaiterResponse(text, items, categories);
+  if (SIMPLE_FALLBACKS[language]) return getSimpleLocalizedFallback(text, items, language);
+  return getArabicFallbackWaiterResponse(text, items, categories);
+}
+
 export function isCheckoutIntent(text) {
   const value = normalize(text);
   if (/(?:لا|مو|ما|ليس|لسه|للحين)\s+(?:ابي\s+|ابغي\s+|تبغي\s+)?(?:تطلب|اطلب|طلب|تجهز|جهز|تعتمد|اعتمد|اعتماد|ترسل|ارسل|دفع|ادفع)|(?:don't|do not|not ready|cancel)\b|(?:كيف|شلون|كيفيه)\s+(?:اطلب|الطلب|ادفع)|\bhow (?:do i|to) (?:order|pay|checkout)\b/.test(value)) return false;
@@ -168,7 +203,7 @@ function result(reply, itemIds = [], checkout = false) {
 }
 
 /** Local fallback is stateless and uses only supplied current-menu names/descriptions/categories. */
-export function getFallbackWaiterResponse(text, items, categories = []) {
+function getArabicFallbackWaiterResponse(text, items, categories = []) {
   const value = normalize(text);
   const checkout = isCheckoutIntent(text);
   if (ALLERGY.test(value) || INGREDIENT_EXCLUSION.test(value)) {

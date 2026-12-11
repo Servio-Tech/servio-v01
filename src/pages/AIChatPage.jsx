@@ -15,6 +15,7 @@ import { useMenu } from "../context/MenuContext";
 import { useTenant } from "../context/TenantContext";
 import { useBranch } from "../context/BranchContext";
 import { useCustomerCheckout } from "../context/CustomerCheckoutContext";
+import { useLanguage } from "../context/LanguageContext";
 import { buildCustomerPagePath } from "../utils/customerMenuNavigation.js";
 import { buildAddonChoices, normalizeAddonLimit } from "../utils/menuItemOptions";
 import { getCustomerItem, getFallbackWaiterResponse, isCheckoutIntent } from "../utils/aiWaiterCore.js";
@@ -45,6 +46,7 @@ function getMenuRevision(items, categories) {
 export default function AIChatPage() {
   const { slug, tableNumber, loading: tenantLoading } = useTenant();
   const { branchSlug, loading: branchLoading } = useBranch();
+  const { language } = useLanguage();
   const { cartItems, addToCart, setTable } = useCart();
   const { items, categoriesList, menuLoading, menuError, menuRefreshing, refreshMenu } = useMenu();
   const { scope, messages, appendMessage, checkout, setCheckout, resetChat } = useAIChat();
@@ -94,23 +96,23 @@ export default function AIChatPage() {
     }
     setBusy(true);
     try {
-      const result = await requestAIWaiter({ slug, branchSlug, messages: [...messages, userMessage], items: waiterItems, categories: categoriesList, signal: controller.signal });
+      const result = await requestAIWaiter({ slug, branchSlug, language, messages: [...messages, userMessage], items: waiterItems, categories: categoriesList, signal: controller.signal });
       if (controller.signal.aborted) return;
       // Prices and cards always resolve from the latest menu, never from model text.
       const currentItems = menuRef.current.items;
       if (menuRef.current.revision !== expectedMenuRevision) {
-        const currentFallback = getFallbackWaiterResponse(text, currentItems, menuRef.current.categoriesList);
+        const currentFallback = getFallbackWaiterResponse(text, currentItems, menuRef.current.categoriesList, language);
         appendMessage({ role: "assistant", content: currentFallback.reply, item_ids: currentFallback.item_ids, mode: "fallback" }, expectedScope);
         return;
       }
       const availableIds = new Set(currentItems.filter((item) => item.available === true).map((item) => String(item.id)));
       const response = result.mode === "fallback"
-        ? getFallbackWaiterResponse(text, currentItems, menuRef.current.categoriesList)
+        ? getFallbackWaiterResponse(text, currentItems, menuRef.current.categoriesList, language)
         : result;
       appendMessage({ role: "assistant", content: response.reply, item_ids: response.item_ids.filter((id) => availableIds.has(String(id))), mode: response.mode }, expectedScope);
     } catch {
       if (!controller.signal.aborted) {
-        const fallback = getFallbackWaiterResponse(text, menuRef.current.items, menuRef.current.categoriesList);
+        const fallback = getFallbackWaiterResponse(text, menuRef.current.items, menuRef.current.categoriesList, language);
         appendMessage({ role: "assistant", content: fallback.reply, item_ids: fallback.item_ids, mode: "fallback" }, expectedScope);
       }
     } finally {

@@ -1,6 +1,7 @@
 import { useCallback, useState, useContext, useMemo, createContext, useEffect, useRef } from "react";
 import supabase from "../supabase";
 import { useTenant } from "./TenantContext";
+import { useLanguage } from "./LanguageContext";
 import { useBranch } from "./BranchContext";
 import { createRequestGuard } from "../utils/requestGuard";
 import { normalizeAddonItemIds, normalizeAddonLimit, normalizeAddonOptions } from "../utils/menuItemOptions";
@@ -8,12 +9,14 @@ import { getCustomerMenuItems, withIngredientAvailability } from "../utils/menuA
 import { isCompleteMenuOrder } from "../utils/menuOrder";
 
 import { createMenuImageCache, warmMenuImage } from "../utils/menuImageCache";
+import { applyCustomerTranslations, collectCustomerTranslationEntries, requestStoredCustomerTranslations } from "../utils/customerTranslation";
 
 const MenuContext = createContext();
 const MENU_ITEM_COLUMNS = "id,created_at,name,price,category_id,description,allergens,available,tenant_id,branch_id,sort_order,recommendation_item_ids,addon_options,free_addon_item_ids,max_addons";
 
 export const MenuProvider = ({ children }) => {
   const { slug, tenantId, isPublic, isTracking, loading: tenantLoading } = useTenant();
+  const { language } = useLanguage();
   const { selectedBranchId: branchId, branchSlug, loading: branchLoading } = useBranch();
   const [items, setItems] = useState([]);
   const [categoriesList, setCategoriesList] = useState([]);
@@ -138,6 +141,7 @@ export const MenuProvider = ({ children }) => {
       try {
         let itemsResult;
         let categoriesResult;
+        let publicTranslationItems = [];
         let ingredientsResult = null;
         let ingredientLinksResult = null;
         if (isPublic) {
@@ -183,7 +187,7 @@ export const MenuProvider = ({ children }) => {
         if (isPublic) {
           // اعرض بيانات الأصناف النصية أولًا؛ الصور تُحمّل في طلب منفصل كي لا تحجب المنيو.
           const publicItems = (itemsResult.data || []).filter((item) => item.available === true);
-          setItems(publicItems.map((item) => {
+          publicTranslationItems = publicItems.map((item) => {
             const cached = imageCache.peek(item.id);
             const promotion = publicPromotions.get(String(item.id));
             return {
@@ -197,7 +201,8 @@ export const MenuProvider = ({ children }) => {
               imageLoading: !cached,
               imageError: cached?.error ?? false,
             };
-          }));
+          });
+          setItems(publicTranslationItems);
           setIngredients([]);
           setMenuItemIngredients([]);
         } else {
@@ -213,6 +218,20 @@ export const MenuProvider = ({ children }) => {
         }
         const nextCategories = categoriesResult.data || [];
         setCategoriesList(nextCategories);
+        if (isPublic && language && publicTranslationItems.length) {
+          void requestStoredCustomerTranslations({
+            supabaseClient: supabase,
+            slug,
+            branchSlug,
+            locale: language,
+            entries: collectCustomerTranslationEntries({ tenantId, branchId, locale: language, items: publicTranslationItems, categories: nextCategories }),
+          }).then(({ rows, entries }) => {
+            if (!active || !rows.length) return;
+            const localized = applyCustomerTranslations({ items: publicTranslationItems, categories: nextCategories, rows, entries, tenantId, branchId, locale: language });
+            setItems(localized.items);
+            setCategoriesList(localized.categories);
+          }).catch(() => {});
+        }
         setSelectedCategory((current) => (
           current === "all" || nextCategories.some((category) => category.id === current)
             ? current
@@ -306,7 +325,7 @@ export const MenuProvider = ({ children }) => {
       if (reloadRef.current === fetchMenu) reloadRef.current = null;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [scope, imageCache, slug, tenantId, branchId, branchSlug, isPublic, isTracking, tenantLoading, branchLoading]);
+  }, [scope, imageCache, slug, tenantId, branchId, branchSlug, language, isPublic, isTracking, tenantLoading, branchLoading]);
 
   // تستدعيها شاشة إدارة المنيو عند فتح تبويبها؛ مزود المنيو يبقى مركبًا في الخلفية.
   const refreshMenu = useCallback(() => {

@@ -12,13 +12,14 @@ import LanguageToggle from "../LanguageToggle";
 // CONTEXTS
 import { useStore } from "../../context/StoreInfoContext";
 import { useLanguage } from "../../context/LanguageContext";
+import { customerLocaleDirection } from "../../utils/customerTranslation";
 
 function MenuHeader({ table }) {
   // Context: استخراج بيانات المحل (الاسم والوصف) لعرضها في الهيدر الرئيسي للمنيو
   const { storeInfo } = useStore();
   const { language } = useLanguage();
   const theme = useTheme();
-  const isArabic = language !== "en";
+  const isRtl = customerLocaleDirection(language) === "rtl";
 
   return (
     <Box className="customer-menu-header" sx={{ pb: 0.7 }}>
@@ -41,7 +42,7 @@ function MenuHeader({ table }) {
             className="customer-menu-title"
             sx={{ fontWeight: 900, letterSpacing: "-0.7px", mb: 0.5, fontSize: { xs: "1.65rem", sm: "2rem" }, overflowWrap: "anywhere" }}
           >
-            {storeInfo?.store_name || (isArabic ? "قائمة الطعام" : "Menu")}
+            {storeInfo?.store_name || (isRtl ? "قائمة الطعام" : "Menu")}
           </Typography>
         </Box>
 
@@ -50,8 +51,8 @@ function MenuHeader({ table }) {
             className="customer-menu-table-chip"
             icon={<PlaceOutlinedIcon sx={{ fontSize: "1.1rem !important" }} />}
             label={table === "كاشير" || table === "Cashier"
-              ? (isArabic ? "طلب الكاشير" : "Cashier order")
-              : (isArabic ? `طاولة ${table}` : `Table ${table}`)}
+              ? (isRtl ? "طلب الكاشير" : "Cashier order")
+              : (isRtl ? `طاولة ${table}` : `Table ${table}`)}
             sx={{ m: 0, borderRadius: "8px", fontWeight: 700, fontSize: ".8rem", "& .MuiChip-label": { px: 1.25 } }}
           />}
           <LanguageToggle compact dark={theme.palette.mode === "dark"} />
