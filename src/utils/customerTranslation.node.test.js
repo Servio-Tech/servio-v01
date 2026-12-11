@@ -6,6 +6,7 @@ import {
   buildTranslationCacheKey,
   collectCustomerTranslationEntries,
   prepareTranslationEntries,
+  requestStoredCustomerTranslations,
   sourceFingerprint,
 } from "./customerTranslation.js";
 
@@ -39,4 +40,24 @@ test("translation application falls back to source text and never crosses tenant
   assert.equal(result.items[0].name, "Latte Türkçe");
   const missingSourceMatch = applyCustomerTranslations({ items, categories, entries, tenantId: "tenant-a", branchId: "branch-a", locale: "tr", rows: [{ ...translated, source_hash: "0".repeat(64), translated_text: "Wrong source" }] });
   assert.equal(missingSourceMatch.items[0].name, "Latte");
+});
+
+test("generated translations are returned and can be applied without a second page load", async () => {
+  const items = [{ id: "i1", name: "Latte", description: "Cold coffee" }];
+  const entries = collectCustomerTranslationEntries({ tenantId: "tenant-a", branchId: "branch-a", locale: "tr", items, categories: [] });
+  const result = await requestStoredCustomerTranslations({
+    supabaseClient: { rpc: async () => ({ data: [], error: null }) },
+    slug: "cafe",
+    branchSlug: "main",
+    locale: "tr",
+    entries,
+    fetchImpl: async () => new Response(JSON.stringify({ translations: [
+      { entity_type: "menu_item", entity_id: "i1", field: "name", locale: "tr", source_hash: await sourceFingerprint("Latte"), translation_version: 1, translated_text: "Latte Türkçe" },
+      { entity_type: "menu_item", entity_id: "i1", field: "description", locale: "tr", source_hash: await sourceFingerprint("Cold coffee"), translation_version: 1, translated_text: "Soğuk kahve" },
+    ] }), { status: 200, headers: { "content-type": "application/json" } }),
+  });
+  const localized = applyCustomerTranslations({ items, categories: [], rows: result.rows, entries: result.entries, tenantId: "tenant-a", branchId: "branch-a", locale: "tr" });
+  assert.equal(localized.items[0].name, "Latte Türkçe");
+  assert.equal(localized.items[0].description, "Soğuk kahve");
+  assert.equal(result.missing.length, 0);
 });

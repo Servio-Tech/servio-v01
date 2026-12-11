@@ -77,12 +77,20 @@ export async function requestStoredCustomerTranslations({ supabaseClient, slug, 
   const found = new Set(data.map((row) => buildTranslationCacheKey({ tenantId: entries[0]?.tenant_id, branchId: entries[0]?.branch_id, entityType: row.entity_type, entityId: row.entity_id, field: row.field, locale: row.locale, sourceHash: row.source_hash, translationVersion: row.translation_version })));
   const missing = prepared.filter((entry) => !found.has(buildTranslationCacheKey({ tenantId: entry.tenant_id, branchId: entry.branch_id, entityType: entry.entity_type, entityId: entry.entity_id, field: entry.field, locale: entry.locale, sourceHash: entry.source_hash, translationVersion: entry.translation_version })));
   if (missing.length) {
-    void fetchImpl("/api/customer-translations", {
+    try {
+      const response = await fetchImpl("/api/customer-translations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
       body: JSON.stringify({ slug, branch_slug: branchSlug || "", locale, entries: missing.map(({ tenant_id, branch_id, ...entry }) => entry) }),
-    }).catch(() => {});
+      });
+      if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+        const generated = await response.json();
+        if (Array.isArray(generated.translations)) data.push(...generated.translations);
+      }
+    } catch {
+      // The source text remains visible when the translation service is unavailable.
+    }
   }
-  return { rows: data, missing, entries: prepared };
+  return { rows: data, missing: missing.filter((entry) => !data.some((row) => row.entity_type === entry.entity_type && String(row.entity_id) === String(entry.entity_id) && row.field === entry.field && row.source_hash === entry.source_hash)), entries: prepared };
 }

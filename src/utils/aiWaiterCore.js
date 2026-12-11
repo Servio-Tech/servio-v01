@@ -49,7 +49,7 @@ export function getFallbackWaiterResponse(text, items, categories = [], language
 export function isCheckoutIntent(text) {
   const value = normalize(text);
   if (/(?:لا|مو|ما|ليس|لسه|للحين)\s+(?:ابي\s+|ابغي\s+|تبغي\s+)?(?:تطلب|اطلب|طلب|تجهز|جهز|تعتمد|اعتمد|اعتماد|ترسل|ارسل|دفع|ادفع)|(?:don't|do not|not ready|cancel)\b|(?:كيف|شلون|كيفيه)\s+(?:اطلب|الطلب|ادفع)|\bhow (?:do i|to) (?:order|pay|checkout)\b/.test(value)) return false;
-  return /(?:^|[\s،.!؟])(?:جهز(?:وا)? لي|اطلب(?:وا)? لي|خلاص\s+(?:اعتمد|اعتماد)(?:\s+الطلب)?|اعتمد\s+(?:الطلب|طلبي)|اكد\s+(?:الطلب|طلبي)|ارسل\s+(?:الطلب|طلبي)|ابغ[يى]\s+(?:اخلص|اكمل)\s+الطلب|ابي\s+(?:اخلص|اكمل)\s+الطلب)(?:$|[\s،.!؟])|\b(?:checkout|check out|place (?:my |the )?order|confirm (?:my |the )?order|ready to order)\b/.test(value);
+  return /(?:^|[\s،.!؟])(?:جهز(?:وا)? لي|اطلب(?:وا)? لي|خلاص\s+(?:اعتمد|اعتماد)(?:\s+الطلب)?|اعتمد\s+(?:الطلب|طلبي)|اكد\s+(?:الطلب|طلبي)|ارسل\s+(?:الطلب|طلبي)|ابغ[يى]\s+(?:اخلص|اكمل)\s+الطلب|ابي\s+(?:اخلص|اكمل)\s+الطلب)(?:$|[\s،.!؟])|\b(?:checkout|check out|place (?:my |the )?order|confirm (?:my |the )?order|ready to order|pesan sekarang|konfirmasi pesanan|buat pesanan|umorder na|kumpirmahin ang order|sipariş ver|siparişi onayla|آرڈر بھیجیں|آرڈر کی تصدیق کریں)\b/.test(value);
 }
 
 /** Exactly the customer price rule in MenuItemCard; never mutates the source item. */
