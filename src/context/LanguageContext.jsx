@@ -55,8 +55,10 @@ function readLanguage(key, fallback = "ar") {
   }
 }
 
-function readCustomerLanguage() {
+function readCustomerLanguage(search = "") {
   try {
+    const urlLanguage = new URLSearchParams(search).get("lang");
+    if (urlLanguage) return normalizeCustomerLocale(urlLanguage);
     const saved = localStorage.getItem(CUSTOMER_LANGUAGE_KEY);
     if (saved) return normalizeCustomerLocale(saved);
   } catch {
@@ -98,21 +100,21 @@ const ACCOUNT_SETTINGS_TRANSLATIONS = {
 };
 
 export function LanguageProvider({ children }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const scope = getScope(pathname);
   const [language, setLanguageState] = useState(() => scope === "menu"
-    ? readCustomerLanguage()
+    ? readCustomerLanguage(search)
     : readLanguage(SCOPE_KEYS[scope] || GLOBAL_KEY, readLanguage(GLOBAL_KEY)));
 
-  // عند الانتقال بين الهوم والكاشير والمدير نحمّل إعداد النطاق المناسب.
+  // عند الانتقال بين الصفحات نحمّل إعداد النطاق المناسب، ونتبع lang في روابط العميل.
   useEffect(() => {
     const scopedKey = SCOPE_KEYS[scope];
     const nextLanguage = scope === "menu"
-      ? readCustomerLanguage()
+      ? readCustomerLanguage(search)
       : readLanguage(scopedKey || GLOBAL_KEY, readLanguage(GLOBAL_KEY));
     setLanguageState(nextLanguage);
     document.documentElement.lang = nextLanguage;
-  }, [scope]);
+  }, [scope, search]);
 
   useEffect(() => {
     document.documentElement.lang = language;

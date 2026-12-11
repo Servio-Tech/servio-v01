@@ -24,20 +24,31 @@ export default function CustomerCardsTopNav({ activePage = "menu", canCallWaiter
   const navigate = useNavigate();
   const location = useLocation();
   const isEnglish = language === "en";
+  const navCopy = {
+    ar: { menu: "المنيو", cart: "السلة", chat: "مساعد", track: "التتبع", service: "المساعدة" },
+    en: { menu: "Menu", cart: "Cart", chat: "Assist", track: "Track", service: "Help" },
+    ur: { menu: "مینو", cart: "کارٹ", chat: "مددگار", track: "ٹریک", service: "مدد" },
+    fil: { menu: "Menu", cart: "Cart", chat: "Tulong", track: "Subaybay", service: "Tulong" },
+    id: { menu: "Menu", cart: "Keranjang", chat: "Asisten", track: "Lacak", service: "Bantuan" },
+    tr: { menu: "Menü", cart: "Sepet", chat: "Asistan", track: "Takip", service: "Yardım" },
+  }[language] || {};
+  const navigationSearch = new URLSearchParams(location.search);
+  navigationSearch.set("lang", language);
+  const customerSearch = `?${navigationSearch.toString()}`;
   const tableNumber = pageTableNumber ?? routeTableNumber;
   const latestOrder = getRecentCustomerOrders(slug, branchSlug, Date.now(), tableNumber)[0] || null;
   const canRequestService = canCallWaiter && Boolean(tableNumber) && !/^(cashier|كاشير)$/i.test(String(tableNumber).trim());
   const items = [
-    { key: "menu", label: isEnglish ? "Menu" : "المنيو", icon: <RestaurantMenuOutlinedIcon />, path: buildCustomerMenuPath(slug, tableNumber, location.search) },
-    { key: "cart", label: isEnglish ? "Cart" : "السلة", icon: <ShoppingBagOutlinedIcon />, path: buildCustomerPagePath("cart", slug, tableNumber, location.search), count: cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) },
-    { key: "chat", label: isEnglish ? "Assist" : "مساعد", icon: <ChatBubbleOutlineRoundedIcon />, path: buildCustomerPagePath("chat", slug, tableNumber, location.search) },
-    { key: "track", label: isEnglish ? "Track" : "التتبع", icon: <ReceiptLongOutlinedIcon /> },
-    ...(canRequestService ? [{ key: "service", label: isEnglish ? "Help" : "المساعدة", icon: <RoomServiceOutlinedIcon />, path: buildCustomerPagePath("service", slug, tableNumber, location.search) }] : []),
+    { key: "menu", label: navCopy.menu, icon: <RestaurantMenuOutlinedIcon />, path: buildCustomerMenuPath(slug, tableNumber, customerSearch) },
+    { key: "cart", label: navCopy.cart, icon: <ShoppingBagOutlinedIcon />, path: buildCustomerPagePath("cart", slug, tableNumber, customerSearch), count: cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) },
+    { key: "chat", label: navCopy.chat, icon: <ChatBubbleOutlineRoundedIcon />, path: buildCustomerPagePath("chat", slug, tableNumber, customerSearch) },
+    { key: "track", label: navCopy.track, icon: <ReceiptLongOutlinedIcon /> },
+    ...(canRequestService ? [{ key: "service", label: navCopy.service, icon: <RoomServiceOutlinedIcon />, path: buildCustomerPagePath("service", slug, tableNumber, customerSearch) }] : []),
   ];
 
   const openTracking = () => {
     const target = buildCustomerMenuTrackingTarget(slug, latestOrder, tableNumber);
-    navigate(preserveCustomerContext(target.path, location.search), target.state ? { state: target.state } : undefined);
+    navigate(preserveCustomerContext(target.path, customerSearch), target.state ? { state: target.state } : undefined);
   };
 
   return (
